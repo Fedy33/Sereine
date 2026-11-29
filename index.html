@@ -311,6 +311,13 @@ nav.tabs .in{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) repeat(4,minma
 /* Message « Noté » avec Annuler */
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:15;width:calc(100% - 32px);max-width:448px;background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:15px}
 .toast span{flex:1;min-width:0}
+/* Tour du 29/11 (2) : couleurs plus calmes */
+:root{--m-ok:#A9BFA0;--m-tired:#C9B08E;--m-over:#D8BE86;--m-sad:#B8ADA2;--m-out:#D49A8C}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--m-ok:#A9C7A2;--m-tired:#C8AA84;--m-over:#E2C178;--m-sad:#C4BAAE;--m-out:#EC9384}}
+:root[data-theme="dark"]{--m-ok:#A9C7A2;--m-tired:#C8AA84;--m-over:#E2C178;--m-sad:#C4BAAE;--m-out:#EC9384}
+.moods button .dot{width:18px;height:18px}
+.tcards .item.hot{background:var(--surface);border-color:var(--line);box-shadow:inset 3px 0 0 var(--accent)}
+.tcards .item.hot.urg{background:var(--c-sand);border-color:transparent;box-shadow:none}
 .toast button{flex:none;min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:var(--bg);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 nav.tabs .pip{right:8px}
 @media (prefers-reduced-motion:no-preference){.panel{animation:in .25s ease-out}@keyframes in{from{transform:translateY(6px)}to{transform:none}}.ring .fg{transition:stroke-dashoffset .8s ease}}
@@ -802,7 +809,8 @@ function vAccueil(){
       <div class="heroH">${ring(pct,rN,rL)}<div class="txt"><span class="label">${pill}</span><h1>${big}</h1>${born?`<span class="muted small">${sub}</span>`:`<span class="sr">${sub}</span>`}${!born?'<button type="button" class="lnk" id="suivi-open" data-go="suivi" style="align-self:flex-start;padding:0">Voir mon suivi ›</button>':''}</div></div>
     </section>
     ${askBlock}${bornAsk}${first?focus:''}
-    <button type="button" class="newrow" data-go="aide"><span class="wt"><b>Aide et urgences</b><span>15, 3114 et numéros utiles</span></span><span class="chev muted" aria-hidden="true">›</span></button>${tiles}${csnCard}</div>`;
+    <button type="button" class="newrow" data-go="aide"><span class="wt"><b>Aide et urgences</b><span>15, 3114 et numéros utiles</span></span><span class="chev muted" aria-hidden="true">›</span></button>${tiles}${csnCard}
+    <button type="button" class="newrow" id="openSettings2" data-opensettings="1"><span class="wt"><b>Mes dates</b><span>${born?'Naissance, travail, enfants':'Terme, semaines, travail'}</span></span><span class="chev muted" aria-hidden="true">›</span></button></div>`;
 }
 
 /* ---------- Démarches ---------- */
@@ -810,7 +818,7 @@ const phero=(bg,ic,kick,title,sub,pct)=>`<div class="phero" style="background:li
 function stepRow(s){
   const [c,l]=stepState(s);
   const hot=!S.done[s.id]&&diff(s.d,today)<=7;
-  return `<div class="item ${S.done[s.id]?'done':''}${hot?' hot':''}">
+  return `<div class="item ${S.done[s.id]?'done':''}${hot?' hot':''}${hot&&c==='late'?' urg':''}">
     <input type="checkbox" class="check" id="st-${s.id}" data-step="${s.id}" ${S.done[s.id]?'checked':''} aria-label="C'est fait : ${esc(s.t)}">
     <div class="body"><label class="title" for="st-${s.id}">${esc(s.t)}</label>
       <div class="meta"><span class="st ${c}">${l}</span><span>· ${esc(s.org)}</span>${s.ph==='n'&&!S.birth&&!S.done[s.id]?'<span>· date estimée</span>':''}</div>
@@ -1513,7 +1521,7 @@ function vSuivi(){
 }
 
 /* ---------- Aide ---------- */
-const MOODS=[['bien','Ça va','var(--ok)'],['fatigue','Fatiguée','var(--accent)'],['deborde','Débordée','var(--soon)'],['triste','Triste','var(--muted)'],['bout','À bout','var(--late)']];
+const MOODS=[['bien','Ça va','var(--m-ok)'],['fatigue','Fatiguée','var(--m-tired)'],['deborde','Débordée','var(--m-over)'],['triste','Triste','var(--m-sad)'],['bout','À bout','var(--m-out)']];
 const PH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
 const callRow=(t,num,tel,s)=>`<a class="call" href="tel:${tel}" aria-label="Appeler le ${num}, ${t}"><span class="body"><span class="title" style="font-weight:700">${t}</span><span class="num">${num}</span><span class="small muted">${s}</span></span><span class="callbtn" aria-hidden="true">${PH}</span></a>`;
 function vAide(){
@@ -1641,7 +1649,8 @@ view.addEventListener('input',e=>{
 view.addEventListener('click',e=>{
   const pt=e.target.closest('[data-pt]'); if(pt){nearSel=+pt.dataset.pt;const m=document.getElementById('near-map');if(m){m.innerHTML=nearMapHTML();const q=m.querySelector('[data-pt="'+nearSel+'"]');if(q)q.focus({preventScroll:true})}return}
   const b=e.target.closest('button'); if(!b)return;
-  if(b.dataset.go){if(b.id==='tile-argent')argView='versements';go(b.dataset.go)}
+  if(b.dataset.opensettings){openSettings()}
+  else if(b.dataset.go){if(b.id==='tile-argent')argView='versements';go(b.dataset.go)}
   else if(b.dataset.fq){foodQ=b.dataset.fq;const i=document.getElementById('food-q');if(i){i.value=foodQ;i.focus({preventScroll:true})}const r=document.getElementById('food-res');if(r)r.innerHTML=foodResHTML()}
   else if(b.dataset.bcgo){bcLookup(document.getElementById('bc-code').value)}
   else if(b.dataset.bcphoto){scanStop();const f=document.getElementById('bc-photo');if(f)f.click()}
