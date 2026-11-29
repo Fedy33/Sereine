@@ -18,31 +18,30 @@
 <script>window.SEREINE_SITE=true;</script>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head><body>
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
 /* Layout: app mobile — en-tête collant, un écran par onglet, barre d'onglets fixe. Carnet crème sous lumière d'après-midi : blanc et beige, encre brune. */
 :root{
   --bg:#FBF8F3; --surface:#FFFFFF; --ink:#2E2822; --muted:#5A5149; --line:#EEE7DC;
-  --accent:#8A6D4E; --accent-soft:#F4EDE3; --on-accent:#FFFFFF; --accent-ink:#7A5E40;
+  --accent:#8A6D4E; --accent-soft:#F4EDE3; --on-accent:#FFFFFF; --accent-ink:#6F5438;
   --hero-a:#F7F0E6; --hero-b:#EADCC8; --hero-line:transparent;
   --late:#B0473A; --late-soft:#F9EAE6; --soon:#7A5C17; --soon-soft:#F8F0DC; --ok:#46663F; --ok-soft:#EDF3EA;
   --display:"Fraunces", "Iowan Old Style", Georgia, serif;
   --body:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --r-card:20px; --r-ctl:12px; --c-sand:#F1E6D6; --c-sage:#E7EDE3; --c-sky:#E6EBF1; --c-rose:#F6E8E2; --field-line:#8F8275; --t-mam:#4A6FA5; --t-micro:#3F7A52; --t-autre:#8A7E72;
+  --r-card:20px; --r-ctl:12px; --c-sand:#F1E6D6; --c-sage:#EEE8DE; --c-sky:#ECE6DE; --c-rose:#F5EAE2; --field-line:#8F8275; --t-mam:#4A6FA5; --t-micro:#3F7A52; --t-autre:#8A7E72;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#1A1714; --surface:#221E1A; --ink:#F3EDE5; --muted:#C4BAAE; --line:#332D27; --field-line:#7D7266; --t-mam:#8FB0DC; --t-micro:#8CC79C; --t-autre:#9A8F84;
   --accent:#C8AA84; --accent-soft:#2D2620; --on-accent:#1A1714; --accent-ink:#C8AA84;
   --hero-a:#342A21; --hero-b:#221D18; --hero-line:rgba(211,182,144,.18);
-  --late:#EC9384; --late-soft:#3A221E; --soon:#E2C178; --soon-soft:#2E2718; --ok:#A9C7A2; --ok-soft:#232E21; --c-sand:#2E261E; --c-sage:#232A21; --c-sky:#21262D; --c-rose:#2E2321; color-scheme:dark}}
+  --late:#EC9384; --late-soft:#3A221E; --soon:#E2C178; --soon-soft:#2E2718; --ok:#A9C7A2; --ok-soft:#232E21; --c-sand:#2E261E; --c-sage:#2A251F; --c-sky:#26221E; --c-rose:#2D2420; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#1A1714; --surface:#221E1A; --ink:#F3EDE5; --muted:#C4BAAE; --line:#332D27; --field-line:#7D7266; --t-mam:#8FB0DC; --t-micro:#8CC79C; --t-autre:#9A8F84;
   --accent:#C8AA84; --accent-soft:#2D2620; --on-accent:#1A1714; --accent-ink:#C8AA84;
   --hero-a:#342A21; --hero-b:#221D18; --hero-line:rgba(211,182,144,.18);
-  --late:#EC9384; --late-soft:#3A221E; --soon:#E2C178; --soon-soft:#2E2718; --ok:#A9C7A2; --ok-soft:#232E21; --c-sand:#2E261E; --c-sage:#232A21; --c-sky:#21262D; --c-rose:#2E2321; color-scheme:dark}
+  --late:#EC9384; --late-soft:#3A221E; --soon:#E2C178; --soon-soft:#2E2718; --ok:#A9C7A2; --ok-soft:#232E21; --c-sand:#2E261E; --c-sage:#2A251F; --c-sky:#26221E; --c-rose:#2D2420; color-scheme:dark}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -174,7 +173,7 @@ textarea.tpl{width:100%;min-height:150px;font:inherit;font-size:15px;padding:12p
 .item .how{font-size:15px;margin:0}
 /* Barre d'onglets */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-nav.tabs .in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:66px}
+nav.tabs .in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));height:66px}
 nav.tabs button{border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px;font-weight:500;cursor:pointer;position:relative}
 nav.tabs .ic{width:min(56px,100%);height:30px;border-radius:15px;display:grid;place-items:center;position:relative}
 nav.tabs svg{width:24px;height:24px}
@@ -199,11 +198,12 @@ nav.tabs .pip.soft{background:var(--soon)}
 #near-list:empty{display:none}
 .nmap .sel{stroke:var(--ink);stroke-width:3}
 .pop{font-family:var(--body);font-size:14px;line-height:1.4;color:#2E2822}
-.pop .btn.sm{min-height:36px;padding:4px 10px;font-size:13px}
+.pop .btn.sm{min-height:44px;font-size:15px;padding:8px 14px}
+.pop .btn.ghost{box-shadow:inset 0 0 0 1.5px #6F5438}
 #lmap{aspect-ratio:1;z-index:0}
 #lmap .leaflet-tile-pane{filter:saturate(.55) sepia(.12)}
 #lmap.dark-tiles .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.85) saturate(.5)}
-.leaflet-popup-content a.btn{color:var(--accent)}
+.leaflet-popup-content a.btn,.pop .lnk{color:#6F5438}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
@@ -218,7 +218,7 @@ nav.tabs .pip.soft{background:var(--soon)}
 .lnk{border:0;background:transparent;color:var(--accent);font-weight:700;font-size:15px;min-height:44px;padding:0 4px;cursor:pointer;display:inline-flex;align-items:center}
 .callbtn{width:48px;height:48px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
 .callbtn svg{width:22px;height:22px}
-.focus a.small,.item a.small,.detail a,.card a.small{display:inline-flex;align-items:center;min-height:44px}
+.focus a.small,.item a.small,.detail a,.card a.small,.fcard a.small{display:inline-flex;align-items:center;min-height:44px}
 .field input,.field select,select.inl,.choices:not(.seg) button{border-color:var(--field-line)}
 .field select,select.inl{appearance:none;-webkit-appearance:none;padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238F8275' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
 select.inl{border-radius:999px;background-color:var(--accent-soft);border-color:transparent;font-weight:700}
@@ -283,13 +283,43 @@ select.inl{border-radius:999px;background-color:var(--accent-soft);border-color:
 .heroH .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .heroH h1{font-size:26px;line-height:1.15}
 @media (max-width:340px){.heroH{flex-direction:column;align-items:flex-start}}
+/* Lisibilité et cibles tactiles */
+.heroH .lnk,.tcards .item.hot summary,.tcards .item.hot a{color:var(--accent-ink)}
+.leaflet-container a.leaflet-popup-close-button{width:44px;height:44px;font:24px/44px var(--body)}
+.leaflet-touch .leaflet-bar a,.leaflet-control-zoom a{width:44px;height:44px;line-height:44px}
+html{scroll-padding-top:72px;scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+a.call{color:var(--ink);text-decoration:none}
+::placeholder{color:var(--muted);opacity:1}
+header.top .iconbtn{white-space:nowrap}
+@media (max-width:400px){.brand{font-size:21px;gap:8px}.brand svg{width:22px;height:22px}header.top .topbtns{gap:6px}header.top .iconbtn{padding:0 10px;gap:5px}}
+/* Tour du 24/11 : boutons de choix plus légers, choix actif bien visible, onglets à 6 */
+.choices:not(.seg) button{font-weight:500;background:var(--bg);border-color:transparent;box-shadow:inset 0 0 0 1px var(--field-line)}
+.choices:not(.seg) button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);box-shadow:none;font-weight:700}
+.choices.jobs{display:flex;flex-wrap:wrap;gap:8px}
+.choices.jobs button{min-height:44px;border-radius:999px;padding:0 16px}
+.choices.seg button{white-space:nowrap}
+.choices.seg button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent);font-weight:700}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .choices.seg button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}}
+:root[data-theme="dark"] .choices.seg button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
+.note b{font-weight:500;font-size:19px}
+/* Tour du 26/11 : rien ne dépasse de l'écran */
+.grid2>*{min-width:0} .grid2 input{min-width:0;max-width:100%}
+nav.tabs button{font-size:14px;letter-spacing:-.02em;padding:0;min-width:0}
+/* Tour du 29/11 : libellés à 14px, « Démarches » a un peu plus de place */
+nav.tabs .in{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) repeat(4,minmax(0,1fr))}
+@media (max-width:359px){nav.tabs button{font-size:13px}}
+/* Message « Noté » avec Annuler */
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:15;width:calc(100% - 32px);max-width:448px;background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:15px}
+.toast span{flex:1;min-width:0}
+.toast button{flex:none;min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:var(--bg);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+nav.tabs .pip{right:8px}
 @media (prefers-reduced-motion:no-preference){.panel{animation:in .25s ease-out}@keyframes in{from{transform:translateY(6px)}to{transform:none}}.ring .fg{transition:stroke-dashoffset .8s ease}}
 </style>
 
 <div class="app" id="app">
   <header class="top" id="topbar">
     <div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke="var(--accent)" stroke-width="1.5"/><circle cx="13" cy="13" r="4" fill="var(--accent)"/></svg>Sereine</div>
-    <div class="topbtns"><button class="iconbtn" id="openHelp" type="button" aria-label="Aide et urgences"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z"/></svg><span class="tl">Aide</span></button>
+    <div class="topbtns"><button class="iconbtn" id="openHelp" type="button" aria-label="Aide et numéros d'urgence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z"/></svg><span class="tl">Aide · 15</span></button>
     <button class="iconbtn" id="openSettings" type="button" aria-label="Mes dates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><span class="tl">Mes dates</span></button></div>
   </header>
   <main id="view"></main>
@@ -299,6 +329,7 @@ select.inl{border-radius:999px;background-color:var(--accent-soft);border-color:
   <div class="in" id="tabs"></div>
 </nav>
 <p id="sr-status" class="sr" aria-live="polite"></p>
+<div id="toast" class="toast" role="status" hidden><span id="toast-t"></span><button type="button" id="toast-undo">Annuler</button></div>
 
 <div class="sheet" id="settings" hidden>
   <form class="inner" id="settingsForm" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -309,24 +340,26 @@ select.inl{border-radius:999px;background-color:var(--accent-soft);border-color:
     <label class="field" id="f-sa-l">Tu en es à combien de semaines ?
       <input type="number" inputmode="numeric" id="f-sa" min="3" max="42" step="1">
       <span class="hint">Le chiffre donné par ta sage-femme ou ton médecin. Il corrige le calcul, surtout pour des jumeaux.</span></label>
-    <div class="grid2">
-      <label class="field">Bébés attendus
-        <select id="f-nb"><option value="1">1 bébé</option><option value="2">Jumeaux</option><option value="3">Triplés ou plus</option></select></label>
-      <label class="field">Enfants déjà à la maison
-        <select id="f-rank"><option value="0">Aucun</option><option value="1">1</option><option value="2">2 ou plus</option></select></label>
-    </div>
-    <label class="field">Date de naissance (si déjà né·e·s)
-      <input type="date" id="f-birth"></label>
-    <label class="field">Ton travail
-      <select id="f-job"></select>
-      <span class="hint">Les congés, les indemnités et les démarches s'adaptent à ton statut.</span></label>
-    <label class="field">Le travail du second parent
-      <select id="f-job2"></select>
-      <span class="hint">Papa ou co-parent : son congé et ses indemnités s'adaptent aussi.</span></label>
+    <label class="field">Bébés attendus
+      <select id="f-nb"><option value="1">1 bébé</option><option value="2">Jumeaux</option><option value="3">Triplés ou plus</option></select></label>
     <div class="btns">
       <button class="btn" type="submit">Enregistrer</button>
       <button class="btn ghost" type="button" id="closeSettings">Fermer</button>
     </div>
+    <details class="more" id="f-more"><summary>Plus de précisions</summary>
+      <div class="detail" style="gap:16px">
+        <label class="field">Enfants déjà à la maison
+          <select id="f-rank"><option value="0">Aucun</option><option value="1">1</option><option value="2">2 ou plus</option></select></label>
+        <label class="field">Bébé déjà né ? Sa date de naissance
+          <input type="date" id="f-birth"></label>
+        <label class="field">Ton travail
+          <select id="f-job"></select>
+          <span class="hint">Les congés, les indemnités et les démarches s'adaptent à ton statut.</span></label>
+        <label class="field">Le travail du second parent
+          <select id="f-job2"></select>
+          <span class="hint">Papa ou co-parent : son congé et ses indemnités s'adaptent aussi.</span></label>
+        <button class="btn" type="submit" style="align-self:flex-start">Enregistrer</button>
+      </div></details>
     <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:4px 0">
     <div class="btns" style="align-items:center"><button class="btn ghost sm" type="button" id="resetAll">Tout effacer</button><span class="small muted" id="resetMsg" aria-live="polite"></span></div>
     <button class="lnk" type="button" id="openPrivacy" style="align-self:flex-start">Confidentialité de tes données</button>
@@ -353,11 +386,11 @@ function defaults(){
   return {dpa:'', birth:'', example:false, nb:1, rank:0,
     done:{}, received:{}, asked:{}, nounouCheck:{}, mood:{},
     nounou:{h:40,w:46,t:4.2,k:0}, garde:[], suivi:{},
-    aides:{sit:'',rev:'',kids:'',brut:'',brut2:''}, job:'', job2:'', reviewed:false, csn:false, cp:'', nn:{}, nnQ:{}, pjm:{}, nnH:{}, nnC:[]};
+    aides:{sit:'',rev:'',kids:'',brut:'',brut2:''}, job:'', job2:'', me:{}, reviewed:false, csn:false, cp:'', nn:{}, nnQ:{}, pjm:{}, nnH:{}, nnC:[]};
 }
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defaults()}catch(e){S=defaults()}
-S=Object.assign(defaults(),S); S.nn=S.nn||{}; S.nnQ=S.nnQ||{}; S.pjm=S.pjm||{}; S.nnH=S.nnH||{}; S.nnC=S.nnC||[]; S.suivi=S.suivi||{}; S.aides=Object.assign(defaults().aides,S.aides||{}); if(S.aides.rev==='')S.aides.sit=''; S.asked=S.asked||{}; S.rvLater=S.rvLater||{}; S.notif=Object.assign({on:false,steps:true,pay:true,garde:true,days:3},S.notif||{}); S.notifSeen=S.notifSeen||{}; S.nb=+S.nb||1; S.rank=+S.rank||0;
+S=Object.assign(defaults(),S); S.nn=S.nn||{}; S.nnQ=S.nnQ||{}; S.pjm=S.pjm||{}; S.nnH=S.nnH||{}; S.nnC=S.nnC||[]; S.suivi=S.suivi||{}; S.aides=Object.assign(defaults().aides,S.aides||{}); if(S.aides.rev==='')S.aides.sit=''; S.asked=S.asked||{}; S.rvLater=S.rvLater||{}; S.notif=Object.assign({on:false,steps:true,pay:true,garde:true,days:3},S.notif||{}); S.notifSeen=S.notifSeen||{}; S.nb=+S.nb||1; S.rank=+S.rank||0; S.me=(S.me&&typeof S.me==='object')?S.me:{};
 /* Anciennes données d'exemple : on repart de l'écran de démarrage */
 if(S.example){S.dpa='';S.example=false;S.garde=(S.garde||[]).filter(g=>!g.ex)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -379,6 +412,7 @@ const jobK=()=>JOBL.some(j=>j[0]===S.job)?S.job:'';
 const job=()=>jobK()||'sal';
 const jobName2=()=>{const k=job2K();return k?JOBL2[k].replace(/ \(.*\)$/,'').replace(/^Fonctionnaire ou contractuel·le du public$/,'fonctionnaire').replace(/^Sans emploi.*/,'sans emploi').replace(/^./,c=>c.toLowerCase()):''};
 const jobName=()=>{const j=JOBL.find(x=>x[0]===jobK());return j?j[1].replace(/ \(.*\)$/,''):''};
+const JOBS_SHORT=[['sal','Salariée'],['fp','Fonctionnaire'],['ind','Indépendante'],['micro','Micro-entrepreneuse'],['agri','Agricultrice'],['cho','Au chômage'],['sans','Sans emploi'],['','Je ne sais pas']];
 const jobOpts=v=>`<option value="" ${v?'':'selected'}>Je ne sais pas encore</option>`+JOBL.map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('');
 const IJF=65.84, AFRM=4005;
 const JOBL2={sal:'Salarié·e (CDI, CDD, intérim…)',fp:'Fonctionnaire ou contractuel·le du public',ind:'Indépendant·e (artisan, commerçant, libéral)',micro:'Micro-entrepreneur·se (auto-entrepreneur)',agri:'Agriculteur·rice (MSA)',cho:"Demandeur·se d'emploi (France Travail)",sans:'Sans emploi, étudiant·e ou au foyer'};
@@ -514,7 +548,7 @@ function askCard(p){
   return `<div class="focus"><span class="label">Rappel · ${p.org}</span>
     <h3>${esc(p.t)} : c'est arrivé ?</h3>
     <span class="small muted">${n===0?"Prévu aujourd'hui":"Prévu le "+fmtL(p.d)}. Regarde ton compte bancaire.</span>
-    <div class="btns"><button class="btn" type="button" id="ay-${p.id}" data-ans-yes="${p.id}">Oui, reçu</button><button class="btn ghost" type="button" id="an-${p.id}" data-ans-no="${p.id}">Pas encore</button></div>
+    <div class="btns"><button class="btn" type="button" id="ay-${p.id}" data-ans-yes="${p.id}">C'est arrivé</button><button class="btn ghost" type="button" id="an-${p.id}" data-ans-no="${p.id}">Pas encore</button></div>
     ${toAsk().length>1?`<button class="lnk" type="button" id="ans-all" data-ans-all="1" style="align-self:flex-start">Tout est arrivé (${toAsk().length} versements)</button>`:''}</div>`;
 }
 
@@ -640,15 +674,16 @@ const ICONS={
   plate:sv('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>'),
   care:sv('<path d="M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z"/>')
 };
-const TABS=[['accueil','Accueil','home'],['demarches','Démarches','steps'],['garde','Garde','garde'],['argent','Argent','money'],['manger','Assiette','plate']];
+const TABS=[['accueil','Accueil','home'],['demarches','Démarches','steps'],['garde','Garde','garde'],['argent','Argent','money'],['manger','Assiette','plate'],['aide','Aide','care']];
 let tab=(location.hash||'').slice(1); if(tab==='soutien')tab='aide'; if(!TABS.some(t=>t[0]===tab)&&tab!=='aide'&&tab!=='suivi')tab='accueil';
 let stepFilter='todo', stepMore=false;
 
 function renderTabs(){
   const lateSteps=steps().filter(s=>stepState(s)[0]==='late').length;
+  const dueSteps=steps().filter(s=>!S.done[s.id]&&diff(s.d,today)<=0).length;
   const latePay=payments().filter(p=>payState(p)[0]==='late').length;
-  const badges={accueil:toAsk().length,demarches:lateSteps,argent:latePay,garde:relanceDue().length};
-  const soft={accueil:1,garde:1};
+  const badges={accueil:toAsk().length,demarches:dueSteps,argent:latePay,garde:relanceDue().length};
+  const soft={accueil:1,garde:1,demarches:lateSteps?0:1};
   document.getElementById('tabs').innerHTML=TABS.map(([id,lab,ic])=>
     `<button type="button" id="tab-${id}" data-tab="${id}" ${tab===id?'aria-current="page"':''}><span class="ic">${ICONS[ic]}${badges[id]?`<span class="pip${soft[id]?' soft':''}"></span>`:''}</span>${lab}${badges[id]?`<span class="sr"> (${badges[id]} à voir)</span>`:''}</button>`).join('');
 }
@@ -658,7 +693,7 @@ window.addEventListener('hashchange',()=>{let h=location.hash.slice(1);if(h==='s
 
 /* ---------- Écran de démarrage ---------- */
 let onb={nb:1,dpa:'',birth:'',rank:0,born:false};
-function keepOnb(){const g=id=>document.getElementById(id);if(g('o-sa'))onb.sa=g('o-sa').value;if(g('o-dpa'))onb.dpa=g('o-dpa').value;if(g('o-ddr'))onb.ddr=g('o-ddr').value;if(g('o-unk'))onb.open=g('o-unk').open}
+function keepOnb(){const g=id=>document.getElementById(id);if(g('o-rank'))onb.rank=+g('o-rank').value;if(g('o-birth'))onb.birth2=g('o-birth').value;if(g('o-sa'))onb.sa=g('o-sa').value;if(g('o-dpa'))onb.dpa=g('o-dpa').value;if(g('o-ddr'))onb.ddr=g('o-ddr').value;if(g('o-unk'))onb.open=g('o-unk').open;if(g('o-more'))onb.more=g('o-more').open}
 function saField(){return `<label class="field">Tu en es à combien de semaines ?${onb.nb>=2?'':' (facultatif)'}<input type="number" inputmode="numeric" id="o-sa" min="3" max="42" step="1" placeholder="Ex. 13" value="${esc(onb.sa||'')}">
           <span class="hint">Le nombre de semaines donné par ta sage-femme ou ton médecin.${onb.nb>=2?' Avec des jumeaux, la date prévue est souvent plus tôt : ce chiffre rend le calcul juste.':''}</span></label>`}
 function vOnboarding(){
@@ -677,15 +712,18 @@ function vOnboarding(){
             <div class="choices" style="grid-template-columns:repeat(5,1fr)">${[1,2,3,4,5,6,7,8,9].map(m=>`<button type="button" id="o-m-${m}" data-onb-m="${m}" aria-pressed="${onb.m===m}" style="min-height:48px">${m}</button>`).join('')}</div></div>
           <span class="hint">On calcule une date approximative. Tu pourras la corriger dans « Mes dates » après ta prochaine échographie.</span>
         </div></details>`}
+      ${onb.past?`<div class="note" role="alert"><b>Ta date est déjà passée</b><span>Le ${fmtL(parse(onb.past))}, c'est avant aujourd'hui. ${onb.nb>=2?'Tes bébés sont déjà nés\u00a0?':'Ton bébé est déjà né\u00a0?'}</span><div class="btns"><button class="btn sm" type="button" id="o-past-y" data-onb-past="y">${onb.nb>=2?'Oui, ils sont nés':'Oui, mon bébé est né'}</button><button class="btn ghost sm" type="button" id="o-past-n" data-onb-past="n">Non, ma date est bonne</button></div></div>`:''}
       ${onb.err?`<p class="small" role="alert" style="margin:0;color:var(--late);font-weight:700">${onb.born?'Indique la date de naissance.':'Indique ta date, ou ouvre « Je ne connais pas ma date ».'}</p>`:''}
       <div class="field" role="group" aria-labelledby="o-nb-l"><span id="o-nb-l">Combien de bébés ?</span>
         <div class="choices">${[[1,'1 bébé'],[2,'Jumeaux'],[3,'Triplés ou plus']].map(([v,l])=>`<button type="button" id="o-nb-${v}" data-onb-nb="${v}" aria-pressed="${onb.nb===v}">${l}</button>`).join('')}</div></div>
-      <details class="more"><summary>Plus de précisions (facultatif)</summary>
+      <details class="more" id="o-more" ${onb.more?'open':''}><summary>Plus de précisions (facultatif)</summary>
         <div class="detail" style="gap:14px">
-          <label class="field">Ton travail<select id="o-job">${jobOpts(onb.job||'')}</select></label>
-          <label class="field">Enfants déjà à la maison<select id="o-rank"><option value="0">Aucun</option><option value="1">1</option><option value="2">2 ou plus</option></select></label>
+          <div class="field" role="group" aria-labelledby="o-job-l"><span id="o-job-l">Ton travail ?</span>
+            <div class="choices jobs">${JOBS_SHORT.map(([v,l])=>`<button type="button" id="o-job-${v||'ns'}" data-onb-job="${v}" aria-pressed="${(onb.job||'')===v}">${l}</button>`).join('')}</div>
+            <span class="hint">Tes congés et tes aides en dépendent. Tu pourras le changer plus tard.</span></div>
+          <label class="field">Enfants déjà à la maison<select id="o-rank">${[['0','Aucun'],['1','1'],['2','2 ou plus']].map(([v,l])=>`<option value="${v}" ${String(onb.rank||0)===v?'selected':''}>${l}</option>`).join('')}</select></label>
           ${!onb.born&&onb.nb<2?saField():''}
-          ${onb.born?'':'<label class="field">Bébé déjà né ? Date de naissance<input type="date" id="o-birth"></label>'}
+          ${onb.born?'':`<label class="field">Bébé déjà né ? Date de naissance<input type="date" id="o-birth" value="${esc(onb.birth2||'')}"></label>`}
         </div></details>
       <button class="btn wide" type="submit">Commencer</button>
       <p class="small muted" style="margin:0">Tes informations restent sur ton téléphone.</p>
@@ -721,10 +759,10 @@ function vAccueil(){
   const todo=steps().filter(s=>!S.done[s.id]).sort((a,b)=>a.d-b.d);
   const first=todo[0];
   const focus=first?(()=>{const [c,l]=stepState(first);return `<section class="sect">
-    <div class="focus"><h3>${esc(first.t)}</h3>
-      <div class="meta"><span class="st ${c}">${l}</span><span>· ${esc(first.org)}</span></div>
-      <p style="margin:0">${esc(first.x)}</p>
-      ${first.l?`<a class="small" href="${first.l[1]}" target="_blank" rel="noopener">Aller sur ${first.l[0]} ↗</a>`:''}
+    <div class="focus"><span class="label">Ta prochaine démarche</span><h3>${esc(first.t)}</h3>
+      <div class="meta"><span class="st ${c}">${l}</span>${c!=='idle'&&first.d>today?`<span>· ${fmt(first.d)}</span>`:''}<span>· ${esc(first.org)}</span></div>
+      <details class="more"><summary>Comment faire</summary><div class="detail"><span>${esc(first.x)}</span>${first.l?`<a href="${first.l[1]}" target="_blank" rel="noopener">Aller sur ${first.l[0]} ↗</a>`:''}</div></details>
+      ${(L=>L?tplBox('f-'+first.id,L[0],null,L[1]):'')(stepLetter(first))}
       <button class="btn wide" type="button" id="done-${first.id}" data-done="${first.id}">C'est fait</button></div></section>`})()
     :`<section class="sect"><div class="focus"><h3>Tout est fait. Bravo.</h3><p class="muted" style="margin:0">Repose-toi, l'app te préviendra s'il y a du nouveau.</p></div></section>`;
   const bornAsk=!born&&diff(today,dpa)>3?`<section class="sect"><form class="focus" id="bornForm"><h3>${S.nb>=2?'Tes bébés sont nés ?':'Ton bébé est né ?'}</h3>
@@ -755,15 +793,16 @@ function vAccueil(){
     ['manger','plate','Assiette','Je peux manger ça ?','']
   ];
   const TBG={demarches:'--c-sand',argent:'--c-sage',garde:'--c-sky',manger:'--c-rose'};
-  const TX={demarches:!todo.length?'Tout est fait':first.t,argent:latePay?(latePay>1?'Versements en retard':'Versement en retard'):pend?'À vérifier':nextP?'Prochain versement':'Aucun versement prévu',garde:nc?'Nounou en congé le '+fmt(parse(nc.from)):rel?pl(rel,'relance')+' à faire':acc?'Une place est obtenue':act>1?'Gardes suivies':act?'Garde suivie':'Ajoute une crèche',manger:'Je peux manger ça ?'};
-  const tiles=`<section class="sect" aria-label="Tout ton dossier"><div class="tiles big">${T.map(([g,ic,t,x,dot])=>`<button type="button" class="tile" id="tile-${g}" data-go="${g}" style="background:var(${TBG[g]})"><span class="ic">${ICONS[ic]}</span><b>${t}</b><span class="tx">${dot?`<i class="${dot}" aria-hidden="true"></i>`:''}${esc(TX[g])}</span><span class="tv" aria-hidden="true">${g==='manger'?SRCH:esc(V[g])}${g==='demarches'&&od?'<span class="tvs"> à faire</span>':''}</span><span class="sr">${esc(x)}</span></button>`).join('')}</div></section>`;
+  const TX={demarches:!todo.length?'Tout est fait':od?'À faire maintenant':'Prochaine : '+first.t,argent:latePay?(latePay>1?'Versements en retard':'Versement en retard'):pend?'À vérifier':nextP?'Prochain versement':'Aucun versement prévu',garde:nc?'Nounou en congé le '+fmt(parse(nc.from)):rel?pl(rel,'relance')+' à faire':acc?'Une place est obtenue':act>1?'Gardes suivies':act?'Garde suivie':'Ajoute une crèche',manger:'Je peux manger ça ?'};
+  const tiles=`<section class="sect" aria-label="Tout ton dossier"><div class="tiles big">${T.map(([g,ic,t,x,dot])=>`<button type="button" class="tile" id="tile-${g}" data-go="${g}" style="background:var(${TBG[g]})"><span class="ic">${ICONS[ic]}</span><b>${t}</b><span class="tx">${dot?`<i class="${dot}" aria-hidden="true"></i>`:''}${esc(TX[g])}</span><span class="tv" aria-hidden="true">${g==='manger'?SRCH:esc(V[g])}</span><span class="sr">${esc(x)}</span></button>`).join('')}</div></section>`;
   const endMat=add(B,conge().post*7);
   const csnCard=(!S.csnHide&&!S.done.csn&&today>=add(endMat,-60)&&diff(today,B)<270)?`<button type="button" class="newrow" id="csn-see" data-go="demarches"><span class="tagn">Nouveau</span><span class="wt"><b>Congé de naissance : 1 ou 2 mois en plus</b><span>À demander à ton employeur 1 mois avant</span></span><span class="chev muted" aria-hidden="true">›</span></button>`:'';
   return `<div class="panel">
     <section class="sect" style="gap:8px" aria-label="${born?'Ton bébé':'Ta grossesse'}">
       <div class="heroH">${ring(pct,rN,rL)}<div class="txt"><span class="label">${pill}</span><h1>${big}</h1>${born?`<span class="muted small">${sub}</span>`:`<span class="sr">${sub}</span>`}${!born?'<button type="button" class="lnk" id="suivi-open" data-go="suivi" style="align-self:flex-start;padding:0">Voir mon suivi ›</button>':''}</div></div>
     </section>
-    ${askBlock}${bornAsk}${tiles}${csnCard}</div>`;
+    ${askBlock}${bornAsk}${first?focus:''}
+    <button type="button" class="newrow" data-go="aide"><span class="wt"><b>Aide et urgences</b><span>15, 3114 et numéros utiles</span></span><span class="chev muted" aria-hidden="true">›</span></button>${tiles}${csnCard}</div>`;
 }
 
 /* ---------- Démarches ---------- */
@@ -776,16 +815,18 @@ function stepRow(s){
     <div class="body"><label class="title" for="st-${s.id}">${esc(s.t)}</label>
       <div class="meta"><span class="st ${c}">${l}</span><span>· ${esc(s.org)}</span>${s.ph==='n'&&!S.birth&&!S.done[s.id]?'<span>· date estimée</span>':''}</div>
       <details class="more"><summary>Comment faire</summary><div class="detail"><span>${esc(s.x)}</span>${s.l?`<a href="${s.l[1]}" target="_blank" rel="noopener">Aller sur ${s.l[0]} ↗</a>`:''}</div></details>
+      ${(L=>L?tplBox('s-'+s.id,L[0],null,L[1]):'')(stepLetter(s))}
     </div></div>`;
 }
 function vDemarches(){
   const all=steps();
   let list=(stepFilter==='todo'?all.filter(s=>!S.done[s.id]):all).slice().sort((a,b)=>a.d-b.d);
   const todoAll=all.filter(s=>!S.done[s.id]).sort((a,b)=>a.d-b.d);
-  const short=stepFilter==='todo'&&!stepMore&&todoAll.length>3;
-  if(short)list=todoAll.slice(0,3);
+  const dueN=todoAll.filter(s=>diff(s.d,today)<=0).length, showN=Math.max(3,dueN);
+  const short=stepFilter==='todo'&&!stepMore&&todoAll.length>showN;
+  if(short)list=todoAll.slice(0,showN);
   const doneN=all.filter(s=>S.done[s.id]).length;
-  const title=doneN===all.length?'Tout est fait. Bravo':doneN?'Tu avances bien':'On commence doucement';
+  const title=doneN===all.length?'Tout est fait. Bravo':doneN?'Tu avances bien':dueN>1?'Une chose à la fois':'On commence doucement';
   /* Chronologie : maintenant, cette semaine, ce mois-ci, puis mois par mois */
   const grp=s=>{if(S.done[s.id])return ['zdone','Déjà fait'];const n=diff(s.d,today);if(n<0)return ['a','À faire maintenant'];if(n<=7)return ['b','Cette semaine'];
     if(s.d.getMonth()===today.getMonth()&&s.d.getFullYear()===today.getFullYear())return ['c','Ce mois-ci'];
@@ -793,11 +834,11 @@ function vDemarches(){
   const G=[];list.forEach(s=>{const [k,l]=grp(s);let g=G.find(x=>x.k===k);if(!g){g={k,l,a:[]};G.push(g)}g.a.push(s)});
   G.sort((a,b)=>a.k<b.k?-1:1);
   return `<div class="panel">
-    ${phero('--c-sand','steps','Démarches',title,(doneN?doneN+' sur '+all.length+' faites':all.length+' démarches en tout')+(short?' · voici les 3 prochaines':''),doneN/all.length*100)}
+    ${phero('--c-sand','steps','Démarches',title,(doneN?doneN+' sur '+all.length+' faites':all.length+' démarches en tout')+(dueN?' · '+dueN+' à faire maintenant':short?' · voici les 3 prochaines':''),doneN/all.length*100)}
     <div class="choices seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Afficher"><button type="button" id="sf-todo" data-sf="todo" aria-pressed="${stepFilter==='todo'}" style="min-height:48px">À faire</button><button type="button" id="sf-all" data-sf="all" aria-pressed="${stepFilter==='all'}" style="min-height:48px">Toutes</button></div>
-    ${jobK()?'':`<div class="note"><b>Tu travailles comment ?</b><span>Salariée, fonctionnaire, indépendante, au chômage… Les congés et les aides changent selon ton statut. Pour l'instant, l'app compte comme pour une salariée.</span><button type="button" class="btn sm" data-jobfix="1" style="align-self:flex-start">Choisir mon statut</button></div>`}
     ${G.length?G.map(g=>`<section class="sect" style="gap:10px"><h3 class="mo">${g.l}</h3><div class="tcards">${g.a.map(stepRow).join('')}</div></section>`).join(''):'<div class="focus"><h3>Tout est fait. Bravo.</h3></div>'}
-    ${short?`<button class="btn ghost wide" type="button" id="st-more" data-stmore="1">Voir les ${todoAll.length-3} autres</button>`:''}
+    ${short?`<button class="btn ghost wide" type="button" id="st-more" data-stmore="1">Voir les ${todoAll.length-showN} autres</button>`:''}
+    ${jobK()?'':`<div class="note"><b>Tu travailles comment ?</b><span>Pour l'instant, on compte comme pour une salariée. Ce n'est pas ton cas ? Touche ton statut :</span><div class="chips">${JOBS_SHORT.filter(j=>j[0]).map(([v,l])=>`<button type="button" id="sj-${v}" data-setjob="${v}">${l}</button>`).join('')}</div></div>`}
     ${jobK()?`<p class="small muted" style="margin:0">Démarches prévues pour : ${esc(jobName().toLowerCase())}. Congé de ${conge().pre} semaines avant la naissance et ${conge().post} après.</p><button type="button" class="lnk" data-jobfix="1" style="align-self:flex-start;margin-top:-20px">Changer mon statut</button>`:''}
   </div>`;
 }
@@ -869,7 +910,9 @@ function initLeaf(){
   setTimeout(()=>{if(!tOK&&LM&&document.getElementById('lmap')){leafState='fail';LM.remove();LM=null;const m=document.getElementById('near-map');if(m)m.innerHTML=nearMapHTML()}},7000);
   const order={autre:0,domicile:1,rpe:2,mam:3,micro:4,creche:5};
   nearAll.map((a,j)=>[a,j]).filter(([[x]])=>x[4]!=null).sort((a,b)=>order[a[0][0][6]]-order[b[0][0][6]]).forEach(([[x,d],j])=>{
-    L.circleMarker([x[4],x[5]],{radius:x[6]==='autre'?6:8,color:'#fff',weight:2,fillColor:col(x[6]),fillOpacity:1})
+    L.circleMarker([x[4],x[5]],{radius:x[6]==='autre'?6:8,color:'#fff',weight:2,fillColor:col(x[6]),fillOpacity:1,interactive:false}).addTo(LM);
+    /* Zone de toucher plus grande, invisible : c'est elle qui ouvre la fiche */
+    L.circleMarker([x[4],x[5]],{radius:22,opacity:0,fillOpacity:0})
      .bindPopup(`<div class="pop"><b>${esc(x[0])}</b><br><span>${NT[x[6]]} · ${d<1?'moins de 1 km':d.toFixed(1).replace('.',',')+' km'}</span><br><span>${esc(x[1])}</span>
        <div class="btns" style="margin-top:8px"><a class="btn ghost sm" href="${mapQ(x)}" target="_blank" rel="noopener">Téléphone ↗</a><a class="btn ghost sm" href="${mapD(x)}" target="_blank" rel="noopener">Itinéraire ↗</a>${x[6]==='rpe'||S.garde.some(g=>g.name===x[0])?'':`<button class="lnk" type="button" data-follow="a${j}">+ Suivre</button>`}</div></div>`,{maxWidth:260}).addTo(LM);
   });
@@ -964,11 +1007,11 @@ function vGarde(){
 
 /* ---------- Argent ---------- */
 const TPL={
-  cpam:`Bonjour,\n\nJe suis en congé maternité depuis le [date]. Je n'ai pas reçu le versement de mes indemnités journalières attendu vers le [date].\n\nMon employeur a transmis l'attestation de salaire le [date]. Pouvez-vous m'indiquer ce qui bloque et la date prévue du paiement ?\n\nCette attente me met en difficulté financière avec l'arrivée de mon bébé. Si besoin, je souhaite être mise en relation avec le service social de l'Assurance maladie.\n\nMerci,\n[Prénom Nom] — n° de sécurité sociale : [numéro]`,
-  csn:`Bonjour,\n\nJe suis en congé supplémentaire de naissance depuis le [date]. Je n'ai pas reçu les indemnités attendues vers le [date].\n\nMon employeur a transmis ma demande le [date]. Pouvez-vous m'indiquer ce qui bloque et la date prévue du paiement ?\n\nMerci,\n[Prénom Nom] — n° de sécurité sociale : [numéro]`,
-  pat:`Bonjour,\n\nJe suis en congé de paternité et d'accueil de l'enfant depuis le [date]. Je n'ai pas reçu les indemnités journalières attendues vers le [date].\n\nPouvez-vous m'indiquer s'il manque une pièce et quand le versement est prévu ?\n\nMerci,\n[Prénom Nom] — n° de sécurité sociale : [numéro]`,
-  ind:`Bonjour,\n\nJe suis travailleuse indépendante, en congé maternité depuis le [date]. J'ai arrêté mon activité le [date].\n\nJe n'ai pas reçu [la 1re / la 2e] moitié de l'allocation forfaitaire de repos maternel, attendue vers le [date]. Pouvez-vous m'indiquer s'il manque une pièce et quand le versement est prévu ?\n\nMerci,\n[Prénom Nom] — n° de sécurité sociale : [numéro]`,
-  caf:`Bonjour,\n\nJe n'ai pas reçu [la prime de naissance / l'allocation de base] attendue vers le [date].\n\nMa grossesse a été déclarée le [date] et mon dossier est à jour. Pouvez-vous me dire s'il manque une pièce et quand le versement est prévu ?\n\nMerci,\n[Prénom Nom] — n° allocataire : [numéro]`
+  cpam:`Bonjour,\n\nJe suis en congé maternité depuis le {debut}. Je n'ai pas reçu le versement de mes indemnités journalières attendu vers le {prevu}.\n\nMon employeur a transmis l'attestation de salaire le [date]. Pouvez-vous m'indiquer ce qui bloque et la date prévue du paiement ?\n\nCette attente me met en difficulté financière avec l'arrivée de mon bébé. Si besoin, je souhaite être mise en relation avec le service social de l'Assurance maladie.\n\nMerci,\n{nom} — n° de sécurité sociale : {secu}`,
+  csn:`Bonjour,\n\nJe suis en congé supplémentaire de naissance depuis le [date]. Je n'ai pas reçu les indemnités attendues vers le {prevu}.\n\nMon employeur a transmis ma demande le [date]. Pouvez-vous m'indiquer ce qui bloque et la date prévue du paiement ?\n\nMerci,\n{nom} — n° de sécurité sociale : {secu}`,
+  pat:`Bonjour,\n\nJe suis en congé de paternité et d'accueil de l'enfant depuis le [date]. Je n'ai pas reçu les indemnités journalières attendues vers le {prevu}.\n\nPouvez-vous m'indiquer s'il manque une pièce et quand le versement est prévu ?\n\nMerci,\n{nom2} — n° de sécurité sociale : [son numéro]`,
+  ind:`Bonjour,\n\nJe suis travailleuse indépendante, en congé maternité depuis le {debut}. J'ai arrêté mon activité le [date].\n\nJe n'ai pas reçu [la 1re / la 2e] moitié de l'allocation forfaitaire de repos maternel, attendue vers le {prevu}. Pouvez-vous m'indiquer s'il manque une pièce et quand le versement est prévu ?\n\nMerci,\n{nom} — n° de sécurité sociale : {secu}`,
+  caf:`Bonjour,\n\nJe n'ai pas reçu [la prime de naissance / l'allocation de base] attendue vers le {prevu}.\n\nMa grossesse a été déclarée le [date] et mon dossier est à jour. Pouvez-vous me dire s'il manque une pièce et quand le versement est prévu ?\n\nMerci,\n{nom} — n° allocataire : {caf}`
 };
 function payRow(p){
   const [c,l]=payState(p); const got=!!S.received[p.id]; const due=p.d<=today&&!got;
@@ -977,12 +1020,11 @@ function payRow(p){
     <div class="meta"><span class="st ${c}">${l}</span><span>· ${p.org}${c!=='idle'?' · '+fmt(p.d):''}</span></div>${p.d>today&&!got?'':''}
     <div class="btns" style="margin-top:6px">${got
       ?`<button class="btn ghost sm" type="button" id="pu-${p.id}" data-unpay="${p.id}" aria-label="Annuler : ${esc(p.t)}">Annuler</button>`
-      :`<button class="btn ghost sm" type="button" id="pr-${p.id}" data-pay="${p.id}" aria-label="Je l'ai reçu : ${esc(p.t)}">Je l'ai reçu</button>${due&&!S.asked[p.id]?`<button class="btn ghost sm" type="button" id="pn-${p.id}" data-ans-no="${p.id}">Pas encore</button>`:''}`}</div>
+      :`<button class="btn ghost sm" type="button" id="pr-${p.id}" data-pay="${p.id}" aria-label="C'est arrivé : ${esc(p.t)}">C'est arrivé</button>${due&&!S.asked[p.id]?`<button class="btn ghost sm" type="button" id="pn-${p.id}" data-ans-no="${p.id}">Pas encore</button>`:''}`}</div>
     ${c==='late'?`<details class="more"><summary>Que faire ?</summary><div class="detail">
       <span><b>1.</b> Regarde les messages de ton espace ${p.kind!=='caf'?'ameli':'Caf'} : il manque souvent un papier${p.kind==='pat'?" (l'attestation de salaire ou l'acte de naissance)":p.kind==='ind'?" (l'attestation d'arrêt de ton activité)":p.kind==='cpam'?" (l'attestation de salaire de ton employeur)":p.kind==='csn'?" (la demande transmise par ton employeur)":''}.</span>
       <span><b>2.</b> Envoie ce message depuis ton espace en ligne :</span>
-      <textarea class="tpl" id="tpl-${p.id}" aria-label="Message à copier">${TPL[p.kind]}</textarea>
-      <div class="btns" style="align-items:center"><button class="btn sm" type="button" id="cp-btn-${p.id}" data-copy="tpl-${p.id}">Copier le message</button><span class="small muted" id="cp-tpl-${p.id}" aria-live="polite"></span></div>
+      ${tplInner(p.id,TPL[p.kind],{debut:fmtY(add(parse(S.dpa),-conge().pre*7)),prevu:fmtY(p.d)})}
       <span><b>3.</b> Du mal à payer tes factures ? Demande le service social de ${p.kind!=='caf'?"l'Assurance maladie":'la Caf'}.</span>
       <span><b>4.</b> Toujours rien après ta réclamation ? Contacte le médiateur de ta caisse.</span>
     </div></details>`:''}
@@ -997,9 +1039,37 @@ const AFM={2:[152.25,76.13,38.06],3:[347.32,173.66,86.83],4:[542.38,271.19,135.6
 const afPl=(tr,n)=>n<=4?AFP[tr][n-2]:AFP[tr][2]+(n-4)*6664;
 const afAmt=(n,i)=>n<=4?AFM[n][i]:AFM[4][i]+(n-4)*AFX[i];
 const eur0=v=>Math.round(v).toLocaleString('fr-FR')+' €';
-function tplBox(id,txt){return `<details class="more"><summary>Préparer le message</summary><div class="detail">
-  <textarea class="tpl" id="tpl-${id}" aria-label="Message à copier">${esc(txt)}</textarea>
-  <div class="btns" style="align-items:center"><button class="btn sm" type="button" id="cp-btn-${id}" data-copy="tpl-${id}">Copier le message</button><span class="small muted" id="cp-tpl-${id}" aria-live="polite"></span></div></div></details>`}
+/* Messages tout prêts : ses infos (nom, numéros) s'ajoutent toutes seules. Gardées sur le téléphone, dans sereine-v1. */
+const ME_F={nom:['Ton prénom et ton nom','Ex. Julie Martin','text'],secu:['Ton numéro de sécurité sociale','Sur ta carte Vitale','text'],caf:['Ton numéro allocataire Caf','En haut de ton espace caf.fr','text'],nom2:['Prénom et nom du second parent','Ex. Thomas Martin','text'],emp:['Nom de ton employeur','Ex. Boulangerie Durand','text']};
+const HOLD={nom:'Prénom Nom',secu:'numéro',caf:'numéro',nom2:'Prénom Nom',emp:'employeur',debut:'date',prevu:'date'};
+const fillT=(t,c)=>String(t).replace(/\{(\w+)\}/g,(m,k)=>{if(!(k in HOLD))return m;const v=((c&&c[k])||(S.me[k]||'')).toString().trim();return v||'['+HOLD[k]+']'});
+const leftT=t=>/\[[^\]]+\]/.test(t)?'Il reste à compléter ce qui est entre crochets [ ].':'Tout est rempli. Tu n\'as plus qu\'à copier.';
+function tplInner(id,txt,ctx){
+  const keys=[...new Set((String(txt).match(/\{(\w+)\}/g)||[]).map(x=>x.slice(1,-1)).filter(k=>ME_F[k]))];
+  const filled=fillT(txt,ctx);
+  return `${keys.length?`<span class="small muted">Remplis une seule fois : tes infos s'ajoutent dans tous les messages. Elles restent sur ton téléphone.</span>`+keys.map(k=>`<label class="field">${ME_F[k][0]}<input type="${ME_F[k][2]}" data-me="${k}" autocomplete="off" placeholder="${esc(ME_F[k][1])}" value="${esc(S.me[k]||'')}"></label>`).join(''):''}
+  <textarea class="tpl" id="tpl-${id}" data-raw="${esc(txt)}" data-ctx="${esc(JSON.stringify(ctx||{}))}" aria-label="Message à copier">${esc(filled)}</textarea>
+  <span class="small muted" data-left="tpl-${id}">${leftT(filled)}</span>
+  <div class="btns" style="align-items:center"><button class="btn sm" type="button" id="cp-btn-${id}" data-copy="tpl-${id}">Copier le message</button>${canShare()?`<button class="btn ghost sm" type="button" id="sh-btn-${id}" data-share="tpl-${id}">Envoyer…</button>`:''}<span class="small muted" id="cp-tpl-${id}" aria-live="polite"></span></div>`;
+}
+const canShare=()=>{try{return !!navigator.share}catch(_){return false}};
+function tplBox(id,txt,ctx,sum){return `<details class="more"><summary>${sum||'Préparer le message tout prêt'}</summary><div class="detail">${tplInner(id,txt,ctx)}</div></details>`}
+function refreshTpl(){document.querySelectorAll('textarea[data-raw]').forEach(t=>{if(t.dataset.edited)return;let c={};try{c=JSON.parse(t.dataset.ctx||'{}')}catch(_){}t.value=fillT(t.dataset.raw,c);const l=document.querySelector('[data-left="'+t.id+'"]');if(l)l.textContent=leftT(t.value)})}
+const LT={
+  prime:()=>{const {dpa}=refs();const bb=S.nb===2?'des jumeaux':S.nb>=3?'des triplés':'un bébé';return `Bonjour,\n\nJ'attends ${bb} pour le ${fmtY(dpa)}. Ma grossesse a été déclarée le [date].\n\nPouvez-vous me confirmer que ma demande de prestation d'accueil du jeune enfant (prime à la naissance et allocation de base) est bien enregistrée, et me dire s'il manque une pièce ?\n\nMerci,\n{nom} — n° allocataire : {caf}`},
+  csn:()=>{const {dpa,B,born}=refs();return `Objet : demande de congé supplémentaire de naissance\n\nMadame, Monsieur,\n\nJe vous informe que je souhaite prendre un congé supplémentaire de naissance [d'un mois / de deux mois], à partir du [date], à la suite de mon congé de maternité.\n\n[Je le prendrai en une seule fois. / Je le prendrai en deux périodes d'un mois : du … au …, puis du … au ….]\n\nMon enfant ${born?'est né le '+fmtY(B):'doit naître le '+fmtY(dpa)}.\n\nJe vous prie d'agréer, Madame, Monsieur, mes salutations distinguées.\n\n{nom}\n\n(À envoyer en recommandé avec accusé de réception, ou à remettre en main propre contre récépissé.)`},
+  pat:()=>{const {dpa}=refs();const n=pat();return `Objet : congé de naissance et congé de paternité et d'accueil de l'enfant\n\nMadame, Monsieur,\n\nLa naissance de ${multi()?'nos enfants':'notre enfant'} est prévue le ${fmtY(dpa)}.\n\nJe prendrai les 3 jours de congé de naissance, puis mon congé de paternité et d'accueil de l'enfant de ${n} jours : 4 jours tout de suite après, puis [nombre] jours du [date] au [date].\n\nJe vous confirmerai les dates exactes après la naissance.\n\nJe vous prie d'agréer, Madame, Monsieur, mes salutations distinguées.\n\n{nom2}`},
+  emp:fp=>{const {dpa}=refs();const c=conge();const deb=add(dpa,-c.pre*7), fin=add(dpa,c.post*7-1);
+    return `À l'attention de ${fp?'mon chef de service':'{emp}'}\n\nObjet : ${fp?'demande de congé de maternité':'déclaration de grossesse et dates de congé de maternité'}\n\nMadame, Monsieur,\n\nJe vous informe que je suis enceinte${S.nb===2?' de jumeaux':S.nb>=3?' de triplés':''}. La naissance est prévue le ${fmtY(dpa)}.\n\nJe prendrai mon congé de maternité du ${fmtY(deb)} au ${fmtY(fin)}, soit ${c.pre+c.post} semaines. Ces dates pourront changer selon la date réelle de la naissance.\n\n${fp?'Vous trouverez ci-joint ma déclaration de grossesse.':"Vous trouverez ci-joint mon certificat de grossesse. Merci d'envoyer mon attestation de salaire à l'Assurance maladie dès le début de mon congé."}\n\nJe vous prie d'agréer, Madame, Monsieur, mes salutations distinguées.\n\n{nom}\n\n(À remettre en main propre contre récépissé, ou à envoyer en recommandé avec accusé de réception.)`}
+};
+function stepLetter(s){const j=job(),j2=job2();
+  if(s.id==='emp')return [LT.emp(false),'Préparer le courrier pour ton employeur'];
+  if(s.id==='emp-fp')return [LT.emp(true),'Préparer le courrier pour ton administration'];
+  if(s.id==='secondprev'&&(j2==='sal'||j2==='fp'))return [LT.pat(),'Préparer le courrier du second parent'];
+  if(s.id==='second'&&(j2==='sal'||j2==='fp'))return [LT.pat(),'Préparer le courrier du second parent'];
+  if(s.id==='csn'&&(j==='sal'||j==='fp'))return [LT.csn(),'Préparer la demande de congé'];
+  if(s.id==='prime')return [LT.prime(),'Préparer le message pour la Caf'];
+  return null}
 function matCard(brut,c){
   const wk=c.pre+c.post, j=job();
   if(j==='fp')return ['Ton salaire pendant le congé maternité','<span class="amt">Ton salaire complet</span><span class="small muted">Traitement, indemnité de résidence et supplément familial versés en entier</span>','Pendant tout ton congé.',"Fonctionnaire : ton administration te paie, sans passer par l'Assurance maladie. Contractuelle : tu gardes aussi ton salaire en entier, ton administration récupère les indemnités. En CDD, le congé s'arrête à la fin du contrat.",['service-public.fr','https://www.service-public.gouv.fr/particuliers/vosdroits/F519'],null];
@@ -1021,7 +1091,7 @@ function aidesResults(){
   const need='<span class="amt no">Choisis ta situation et indique tes revenus plus haut</span>'; const known=!!A.sit&&rev!==null;
   /* Prime */
   let a1=need; if(known){const pp=plaf('partiel',n,maj);a1=rev<=pp?`<span class="amt">${eur(1093.08*S.nb)}</span>${S.nb>1?`<span class="small muted">${S.nb} primes de 1 093,08 €</span>`:''}`:rev<=pp*1.05?`<span class="amt no">Juste au-dessus du plafond (${eur0(pp)}) : vérifie avec le simulateur de la Caf</span>`:`<span class="amt no">Pas pour toi : plafond de ${eur0(pp)}</span>`}
-  R.push(['Prime à la naissance',a1,'Versée au 7e mois de grossesse.',"Ton médecin ou ta sage-femme déclare ta grossesse avant la fin du 3e mois. Ensuite, sur caf.fr, demande la prestation d'accueil du jeune enfant et déclare tes revenus.",['caf.fr','https://www.caf.fr'],['caf',`Bonjour,\n\nJ'attends ${bb} pour le ${fmtY(dpa)}. Ma grossesse a été déclarée le [date].\n\nPouvez-vous me confirmer que ma demande de prestation d'accueil du jeune enfant (prime à la naissance et allocation de base) est bien enregistrée, et me dire s'il manque une pièce ?\n\nMerci,\n[Prénom Nom] — n° allocataire : [numéro]`]]);
+  R.push(['Prime à la naissance',a1,'Versée au 7e mois de grossesse.',"Ton médecin ou ta sage-femme déclare ta grossesse avant la fin du 3e mois. Ensuite, sur caf.fr, demande la prestation d'accueil du jeune enfant et déclare tes revenus.",['caf.fr','https://www.caf.fr'],['caf',LT.prime()]]);
   /* Allocation de base */
   let a2=need; if(known){const ab1=rev<=plaf('plein',n,maj)?198.16:rev<=plaf('partiel',n,maj)?99.09:0;a2=ab1?`<span class="amt">${eur(ab1*S.nb)} par mois</span>${S.nb>1?`<span class="small muted">${S.nb} allocations de ${eur(ab1)}, une par bébé</span>`:''}`:'<span class="amt no">Pas pour toi : revenus au-dessus du plafond</span>'}
   R.push(['Allocation de base',a2,'Chaque mois, du mois qui suit la naissance jusqu\'aux 3 ans de bébé.'+(multi()?' Pour des naissances multiples, une allocation par bébé.':''),"Rien de plus à faire : c'est la même demande que la prime. Envoie l'acte de naissance à la Caf.",null,null]);
@@ -1038,7 +1108,7 @@ function aidesResults(){
     agri:['<span class="amt no">Ton remplacement payé par la MSA</span><span class="small muted">Ou des indemnités si personne ne peut te remplacer</span>',"Demande-le à la MSA au moins 20 jours avant le début."],
     cho:['<span class="amt">70 % puis 60 %</span><span class="small muted">Si tu touches l\'allocation chômage. Elle est mise en pause pendant ce congé</span>',"Préviens France Travail 1 mois avant, puis fais la demande à l'Assurance maladie."],
     sans:['<span class="amt no">Pas pour toi</span><span class="small muted">Il faut travailler ou toucher le chômage. Le second parent peut le prendre s\'il travaille</span>',"Si le second parent travaille, il prévient son employeur 1 mois avant."]}[job()];
-  R.push(['Congé de naissance (1 ou 2 mois)',CSA[0],'Dans les 9 mois après la naissance.',CSA[1]+" Signale aussi ce congé à la Caf : pour le même bébé, l'aide pour la garde s'arrête pendant ce congé (sauf bébé né avant juillet 2026 déjà gardé).",job()==='ind'||job()==='micro'?['service-public.fr','https://entreprendre.service-public.gouv.fr/vosdroits/F39686']:job()==='fp'?['service-public.fr','https://www.service-public.gouv.fr/particuliers/vosdroits/F39693']:['service-public.fr','https://www.service-public.gouv.fr/particuliers/vosdroits/F39685'],job()==='sal'||job()==='fp'?['csn',`Objet : demande de congé supplémentaire de naissance\n\nMadame, Monsieur,\n\nJe vous informe que je souhaite prendre un congé supplémentaire de naissance [d'un mois / de deux mois], à partir du [date], à la suite de mon congé de maternité.\n\n[Je le prendrai en une seule fois. / Je le prendrai en deux périodes d'un mois : du … au …, puis du … au ….]\n\nMon enfant ${born?'est né le '+fmtY(B):'doit naître le '+fmtY(dpa)}.\n\nJe vous prie d'agréer, Madame, Monsieur, mes salutations distinguées.\n\n[Prénom Nom]\n\n(À envoyer en recommandé avec accusé de réception, ou à remettre en main propre contre récépissé.)`]:null]);
+  R.push(['Congé de naissance (1 ou 2 mois)',CSA[0],'Dans les 9 mois après la naissance.',CSA[1]+" Signale aussi ce congé à la Caf : pour le même bébé, l'aide pour la garde s'arrête pendant ce congé (sauf bébé né avant juillet 2026 déjà gardé).",job()==='ind'||job()==='micro'?['service-public.fr','https://entreprendre.service-public.gouv.fr/vosdroits/F39686']:job()==='fp'?['service-public.fr','https://www.service-public.gouv.fr/particuliers/vosdroits/F39693']:['service-public.fr','https://www.service-public.gouv.fr/particuliers/vosdroits/F39685'],job()==='sal'||job()==='fp'?['csn',LT.csn()]:null]);
   /* Second parent */
   const j2=job2(), b2=A.brut2===''?null:+A.brut2;
   const amt2=j2==='sal'||j2==='cho'?(b2?`<span class="amt">≈ ${eur(ijSal(b2))} par jour</span><span class="small muted">Soit ≈ ${eur0(ijSal(b2)*pat)} pour ses ${pat} jours${j2==='sal'?', plus 3 jours payés par son employeur':''}</span>`:`<span class="amt">${pat} jours${j2==='sal'?' + 3 jours':''}</span><span class="small muted">Jusqu'à 104,02 € par jour. Indique son salaire brut plus haut pour une estimation</span>`)
@@ -1047,7 +1117,7 @@ function aidesResults(){
     :j2==='micro'?`<span class="amt">Jusqu'à ${pat} jours</span><span class="small muted">Le montant dépend de son revenu : à demander à sa caisse</span>`
     :j2==='agri'?`<span class="amt">${pat} jours</span><span class="small muted">Son remplacement payé par la MSA</span>`
     :`<span class="amt no">Pas de congé payé</span><span class="small muted">Sans emploi depuis plus de 12 mois</span>`;
-  R.push(['Congé du second parent'+(job2K()?' ('+jobName2()+')':''),amt2,'Dans les 6 mois après la naissance.',SEC[j2].x()+" Congé de naissance : "+SEC[j2].csn,[j2==='agri'?'msa.fr':'service-public.fr',SEC[j2].l],j2==='sal'||j2==='fp'?['pat',`Objet : congé de naissance et congé de paternité et d'accueil de l'enfant\n\nMadame, Monsieur,\n\nLa naissance de ${multi()?'nos enfants':'notre enfant'} est prévue le ${fmtY(dpa)}.\n\nJe prendrai les 3 jours de congé de naissance, puis mon congé de paternité et d'accueil de l'enfant de ${pat} jours : 4 jours tout de suite après, puis [nombre] jours du [date] au [date].\n\nJe vous confirmerai les dates exactes après la naissance.\n\nJe vous prie d'agréer, Madame, Monsieur, mes salutations distinguées.\n\n[Prénom Nom]`]:null]);
+  R.push(['Congé du second parent'+(job2K()?' ('+jobName2()+')':''),amt2,'Dans les 6 mois après la naissance.',SEC[j2].x()+" Congé de naissance : "+SEC[j2].csn,[j2==='agri'?'msa.fr':'service-public.fr',SEC[j2].l],j2==='sal'||j2==='fp'?['pat',LT.pat()]:null]);
   /* PreParE */
   const dur=A.sit==='seule'?(n<=1?"jusqu'au 1er anniversaire de bébé":"jusqu'aux 3 ans du plus jeune"):(n<=1?"6 mois par parent, avant le 1er anniversaire":"jusqu'à 24 mois par parent, avant les 3 ans du plus jeune");
   R.push(['Congé parental payé (PreParE)','<span class="amt">459,69 € par mois</span><span class="small muted">Si tu arrêtes de travailler. 297,17 € à mi-temps</span>',dur.charAt(0).toUpperCase()+dur.slice(1)+', moins les mois de congé maternité indemnisés. Il faut avoir cotisé 8 trimestres sur les 2, 4 ou 5 dernières années selon ton nombre d\'enfants.'+(job()==='cho'?' Pour un 1er enfant, les mois de chômage indemnisé ne comptent pas dans ces trimestres. Tes allocations chômage sont mises en pause pendant la PreParE.':job()==='sans'?' Sans emploi depuis longtemps, tu n\'y as en général pas droit.':''),"Après la fin du congé maternité, envoie à la Caf le formulaire de demande (cerfa 12324, sur caf.fr), et aussi le cerfa 11423 si tu n'es pas encore allocataire.",['service-public.fr','https://www.service-public.gouv.fr/particuliers/vosdroits/F32485'],null]);
@@ -1075,9 +1145,10 @@ function aidesResults(){
     sum=`<div class="heroA" aria-live="polite"><span class="label">Pour toi</span>${first?`<span class="midA">${first}</span>`:''}${L.map(x=>`<p style="margin:0">${x}</p>`).join('')}</div>`;
   } else if(A.rev==='ns'){const pp=plaf('partiel',n,maj), pl=plaf('plein',n,maj);
     sum=`<div class="heroA"><span class="label">Pour toi, selon tes revenus 2024</span>
-      <p style="margin:0">Sous <b>${eur0(pp)}</b> par an : prime de <b>${eur(1093.08*S.nb)}</b> et allocation de base de <b>${eur(99.09*S.nb)}</b> par mois.</p>
-      <p style="margin:0">Sous <b>${eur0(pl)}</b> par an : allocation de base de <b>${eur(198.16*S.nb)}</b> par mois.</p>
-      <p style="margin:0">Au-dessus de ${eur0(pp)} : pas de prime ni d'allocation de base.</p>
+      <p style="margin:0">Moins de <b>${eur0(pl)}</b> par an : prime de <b>${eur(1093.08*S.nb)}</b> et allocation de base de <b>${eur(198.16*S.nb)}</b> par mois.</p>
+      <p style="margin:0">Entre <b>${eur0(pl)}</b> et <b>${eur0(pp)}</b> : prime de <b>${eur(1093.08*S.nb)}</b> et allocation de base de <b>${eur(99.09*S.nb)}</b> par mois.</p>
+      <p style="margin:0">Plus de ${eur0(pp)} : pas de prime ni d'allocation de base.</p>
+      <span class="hint">L'allocation de base est versée chaque mois par la Caf.</span>
       <span class="hint">Le chiffre à regarder : « revenu net imposable » sur ton avis d'impôt 2025. En couple, additionne les deux.</span></div>`;
   } else sum=`<div class="note"><b>Combien pour toi ?</b><span>Réponds à 2 questions juste en dessous pour voir combien tu peux toucher.</span></div>`;
   return sum+`<details class="more"><summary>Toutes les aides et comment les demander (${R.length})</summary><div class="list">${R.map(([t,amt,when,how,l,tp])=>`<div class="item"><div class="body">
@@ -1089,26 +1160,30 @@ function aidesResults(){
   </div></div>`).join('')}</div></details>`;
 }
 let aT=0;
+function toAides(){if(!S.aides.sit||S.aides.rev==='')return;setTimeout(()=>{const r=document.getElementById('a-res');if(r){r.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});say('Tes aides sont affichées en haut')}},120)}
 function updAides(){const r=document.getElementById('a-res');if(!r)return;r.innerHTML=aidesResults();clearTimeout(aT);aT=setTimeout(()=>{const h=r.querySelector('.heroA'),sy=document.getElementById('a-say');if(h&&sy)sy.textContent=Array.from(h.children).map(c=>c.textContent.replace(/\s+/g,' ').trim()).join('. ')},800)}
 function vAides(){
   const A=S.aides; const ns=A.rev==='ns';
   return `<p class="sr" aria-live="polite" id="a-say"></p><div id="a-res" class="sect">${aidesResults()}</div>
     <form class="card" id="aForm" onsubmit="return false">
-      <label class="field">Ton travail<select id="a-job">${jobOpts(jobK())}</select>
-        <span class="hint">Les congés et les indemnités changent selon ton statut.</span></label>
-      <label class="field">Le travail du second parent<select id="a-job2">${jobOpts2(job2K())}</select>
-        <span class="hint">Pour calculer son congé et ses indemnités.</span></label>
-      <label class="field">Ta situation<select id="a-sit"><option value="" ${A.sit?'':'selected'} disabled>Choisis ta situation</option>${[['couple2','En couple, nous travaillons tous les deux'],['couple1','En couple, un seul de nous travaille'],['seule','Seule avec mon ou mes enfants']].map(([v,l])=>`<option value="${v}" ${A.sit===v?'selected':''}>${l}</option>`).join('')}</select>
-        <span class="hint">« Tous les deux » : chacun a gagné au moins 6 306 € en 2024.</span></label>
-      <label class="field">Combien ton foyer a gagné en 2024 ? (en €, sur l'année)<input type="number" inputmode="numeric" id="a-rev" min="0" step="100" placeholder="${ns?'Je ne sais pas':'Ex. 42000'}" value="${ns?'':esc(A.rev)}">
-        <span class="hint">Le chiffre est sur ton avis d'impôt 2025, à la ligne « revenu net imposable ». En couple, additionne les deux.</span></label>
+      <div class="field" role="group" aria-labelledby="a-sit-l"><span id="a-sit-l">1. Ta situation</span>
+        <div class="choices" style="grid-template-columns:1fr">${[['couple2','En couple, on travaille tous les deux'],['couple1','En couple, un seul de nous travaille'],['seule','Seule avec mon ou mes enfants']].map(([v,l])=>`<button type="button" id="as-${v}" data-asit="${v}" aria-pressed="${A.sit===v}" style="min-height:52px">${l}</button>`).join('')}</div>
+        <details class="more"><summary>Comment savoir ?</summary><span class="hint">« Tous les deux » : chacun a gagné au moins 6 306 € en 2024.</span></details></div>
+      <label class="field">2. Combien ton foyer a gagné en 2024 ? (en €, sur l'année)<input type="number" inputmode="numeric" id="a-rev" min="0" step="100" placeholder="${ns?'Je ne sais pas':'Ex. 42000'}" value="${ns?'':esc(A.rev)}"></label>
+      <details class="more" style="margin-top:-10px"><summary>Où trouver ce chiffre ?</summary><span class="hint">Sur ton avis d'impôt 2025, à la ligne « revenu net imposable ». En couple, additionne les deux.</span></details>
       <button type="button" class="btn ghost sm" style="align-self:flex-start" id="a-ns" data-ans-ns="1" aria-pressed="${ns}">${ns?'✓ Je ne sais pas : on te montre les cas possibles':'Je ne sais pas'}</button>
+      <details class="more"><summary>${jobK()?'Ton travail : '+esc(jobName().toLowerCase())+' · changer':'Ton travail (facultatif)'}</summary><div class="detail" style="gap:14px">
+        <label class="field">Ton travail<select id="a-job">${jobOpts(jobK())}</select>
+          <span class="hint">Les congés et les indemnités changent selon ton statut.</span></label>
+        <label class="field">Le travail du second parent<select id="a-job2">${jobOpts2(job2K())}</select>
+          <span class="hint">Pour calculer son congé et ses indemnités.</span></label></div></details>
       ${job()==='sal'||job()==='cho'?`<details class="more"><summary>Plus de précisions (facultatif)</summary><div class="detail">
         <label class="field">${job()==='cho'?'Ton dernier salaire brut par mois, avant le chômage':'Ton salaire brut par mois'}<input type="number" inputmode="numeric" id="a-brut" min="0" step="50" placeholder="Ex. 2500" value="${esc(A.brut)}">
           <span class="hint">Pour estimer tes indemnités de congé maternité.</span></label></div></details>`:''}
       ${job2()==='sal'||job2()==='cho'?`<details class="more"${A.brut2?' open':''}><summary>Salaire du second parent (facultatif)</summary><div class="detail">
         <label class="field">${job2()==='cho'?'Son dernier salaire brut par mois, avant le chômage':'Son salaire brut par mois'}<input type="number" inputmode="numeric" id="a-brut2" min="0" step="50" placeholder="Ex. 2500" value="${esc(A.brut2||'')}">
           <span class="hint">Pour estimer ses indemnités de congé.</span></label></div></details>`:''}
+      <button type="button" class="btn wide" id="a-see" data-scroll="a-res">Voir mes aides</button>
     </form>
     <p class="small muted" style="margin:0">Estimation faite avec les barèmes de la Caf au 1er avril 2026. C'est la Caf qui décide : vérifie avec son simulateur sur caf.fr. Sereine ne peut pas envoyer les demandes à ta place, mais chaque message est prêt : tu n'as qu'à le copier, le compléter et l'envoyer.</p>`;
 }
@@ -1126,13 +1201,13 @@ function vVersements(seg){
   const next=all.filter(p=>!S.received[p.id]&&p.d>today).slice(0,3);
   const got=all.filter(p=>S.received[p.id]);
   return `<div class="panel">
-    ${phero('--c-sage','money','Argent',pending.length?'À vérifier':'Tout est à jour',pending.length?pending.length+' versement'+(pending.length>1?'s':'')+' prévu'+(pending.length>1?'s':'')+' : regarde ton compte':got.length+' versement'+(got.length>1?'s':'')+' reçu'+(got.length>1?'s':''),null)}${seg}
-    <div class="sect"><p class="muted" style="margin:0">Touche « Je l'ai reçu » quand un versement arrive sur ton compte. S'il tarde, on t'aide à le réclamer.${multi()?' Prime et allocation de base sont versées pour chaque bébé.':''}</p></div>
+    ${phero('--c-sage','money','Argent',pending.length?'C\'est arrivé ?':'Rien à vérifier aujourd\'hui',pending.length?pending.length+' versement'+(pending.length>1?'s':'')+' prévu'+(pending.length>1?'s':'')+' : regarde ton compte':(got.length?got.length+' versement'+(got.length>1?'s':'')+' reçu'+(got.length>1?'s':''):'')+(got.length&&next.length?' · ':'')+(next.length?'Prochain vers le '+fmt(next[0].d):''),null)}${seg}
+    <div class="sect"><p class="muted" style="margin:0">Touche « C'est arrivé » quand l'argent est sur ton compte. S'il tarde, on t'aide à le réclamer.${multi()?' Prime et allocation de base sont versées pour chaque bébé.':''}</p></div>
     ${pending.length?(bulk?`<section class="sect"><span class="label">Coche ce que tu as reçu</span>
       <div class="list">${pending.map(p=>`<div class="item"><input type="checkbox" class="check" id="bk-${p.id}" data-bk="${p.id}" checked><div class="body"><label class="title" for="bk-${p.id}">${esc(p.t)}</label><span class="small muted">${p.org} · ${fmt(p.d)}</span></div></div>`).join('')}</div>
       <div class="btns"><button class="btn" type="button" id="bk-ok" data-bkok="1">Valider</button><button class="btn ghost" type="button" id="bk-cancel" data-bkcancel="1">Annuler</button></div></section>`
-    :`<section class="sect"><div class="sect-head"><span class="label">À vérifier (${pending.length})</span>${pending.length>1?'<button class="iconbtn" type="button" id="bk-start" data-bkstart="1">Seulement certains</button>':''}</div>
-      ${pending.length>1?`<button class="btn wide" type="button" id="pend-all" data-pendall="1">Oui, tout est arrivé (${pending.length})</button>`:''}
+    :`<section class="sect"><div class="sect-head"><span class="label">C'est arrivé ? (${pending.length})</span>${pending.length>1?'<button class="iconbtn" type="button" id="bk-start" data-bkstart="1">Je coche un par un</button>':''}</div>
+      ${pending.length>1?`<button class="btn wide" type="button" id="pend-all" data-pendall="1">Tout est arrivé (${pending.length})</button>`:''}
       <div class="list">${(showAllPend?pending:pending.slice(0,3)).map(payRow).join('')}</div>
       ${pending.length>3&&!showAllPend?`<button class="iconbtn" style="align-self:flex-start" type="button" id="pend-more" data-pendmore="1">Voir les ${pending.length-3} autres</button>`:''}</section>`):''}
     <section class="sect"><span class="label">Prochains versements</span><div class="list">${next.map(payRow).join('')||'<div class="item muted">Plus aucun versement prévu.</div>'}</div></section>
@@ -1173,14 +1248,14 @@ function vRappels(){
       <p class="small" id="nf-msg" aria-live="polite" style="margin:0">${notifMsg}</p>
       ${N.on?`<div class="list">${ck('steps','Mes démarches')}${ck('pay','Mes versements')}${ck('garde','Mes relances de garde')}</div>
       <div class="field" role="group" aria-labelledby="nd-l"><span id="nd-l">Me prévenir pour les démarches</span>
-        <div class="choices seg" style="grid-template-columns:repeat(3,1fr)">${[[1,'1 jour avant'],[3,'3 jours avant'],[7,'1 semaine avant']].map(([d,l])=>`<button type="button" id="nd-${d}" data-nd="${d}" aria-pressed="${(+N.days||3)===d}">${l}</button>`).join('')}</div></div>
+        <div class="choices seg" style="grid-template-columns:repeat(3,1fr)">${[[1,'1 jour avant'],[3,'3 jours avant'],[7,'7 jours avant']].map(([d,l])=>`<button type="button" id="nd-${d}" data-nd="${d}" aria-pressed="${(+N.days||3)===d}">${l}</button>`).join('')}</div></div>
       ${next.length?`<span class="label" style="margin-top:4px">Tes prochains rappels</span><div class="list">${next.map(r=>`<div class="item"><div class="body"><span class="title">${esc(r.title)}</span><span class="small muted">${diff(r.when,today)===0?"Aujourd'hui":'Le '+fmtL(r.when)}</span></div></div>`).join('')}</div>`:'<p class="small muted" style="margin:0">Aucun rappel prévu pour l\'instant.</p>'}`:''}
       <p class="small muted" style="margin:0">Sur le site, tes rappels s'affichent quand tu ouvres Sereine. Dans l'app iPhone, bientôt, ils arriveront même quand l'app est fermée.</p>
     </div></section>`;
 }
 function vConfid(){
   return `<details class="more" id="confidentialite"><summary>Confidentialité de tes données</summary><div class="detail">
-    <p style="margin:0"><b>Tes données restent sur ton téléphone.</b> Tes dates, tes démarches cochées, tes versements, ta garde, ta nounou, ton humeur et tes revenus si tu les indiques sont gardés uniquement sur ton téléphone. Sereine n'a pas de serveur qui les reçoit. Personne d'autre ne les voit.</p>
+    <p style="margin:0"><b>Tes données restent sur ton téléphone.</b> Tes dates, tes démarches cochées, tes versements, ta garde, ta nounou, ton humeur, tes revenus et ton nom ou tes numéros si tu les indiques pour les messages sont gardés uniquement sur ton téléphone. Sereine n'a pas de serveur qui les reçoit. Personne d'autre ne les voit.</p>
     <p style="margin:0"><b>Pas de publicité, pas de pistage, pas de revente.</b> Sereine ne crée pas de compte et ne mesure pas ce que tu fais dans l'app.</p>
     <p style="margin:0"><b>Ce qui passe par internet.</b> Pour s'afficher, l'app charge ses polices d'écriture chez Google Fonts. Sur le site, elle charge aussi la carte chez OpenStreetMap et un outil de carte chez Cloudflare. Ces services voient l'adresse internet de ton téléphone, comme pour n'importe quel site. Quand tu tapes ton code postal, l'app télécharge la liste des gardes de ton département : l'hébergeur du site (GitHub) voit donc le numéro du département, pas ton code postal. Si tu cherches un produit par son code-barres, seuls ses chiffres sont envoyés à Open Food Facts, et l'outil qui lit le code-barres peut être chargé depuis jsDelivr. La photo reste sur ton téléphone. Les liens vers caf.fr, ameli.fr ou service-public.fr ouvrent ces sites, qui ont leurs propres règles.</p>
     <p style="margin:0"><b>Rappels.</b> Si tu les actives, ils sont calculés et affichés par ton téléphone. Rien n'est envoyé ailleurs.</p>
@@ -1285,12 +1360,18 @@ function foodFind(q,max){q=nrm(q);if(q.length<2)return [];
   let sc=FIDX.map(([t,f])=>{let n=0,e=false;if(t.includes(' '+q+' '))n+=10;w.forEach(x=>{if(ex(t,x)){n+=4;e=true}else if(x.length>3&&t.includes(' '+x))n+=3});return [n,f,e]}).filter(a=>a[0]>=3);
   if(sc.some(a=>a[2]))sc=sc.filter(a=>a[2]);
   return sc.sort((a,b)=>b[0]-a[0]).slice(0,max||5).map(a=>a[1])}
+/* Vrai si un aliment de la liste contient tous les mots tapés : sinon on dit « pas trouvé » avant de montrer les aliments proches */
+function foodExact(q){q=nrm(q);if(FALIAS.some(([p])=>(' '+q+' ').includes(' '+p+' ')))return true;
+  const w=q.split(' ').filter(x=>x.length>2&&!FSTOP.has(x));
+  const ex=(t,x)=>t.includes(' '+x+' ')||t.includes(' '+x+'s ')||(x.endsWith('s')&&t.includes(' '+x.slice(0,-1)+' '));
+  return FIDX.some(([t])=>t.includes(' '+q+' ')||(w.length>0&&w.every(x=>ex(t,x))))}
 const FV={ok:'Oui',prec:'Avec précaution',non:'À éviter',info:'À vérifier'};
 const fCard=f=>`<div class="fcard"><div class="fh"><b>${esc(f[0])}</b><span class="fv ${f[2]}">${FV[f[2]]}</span></div><span>${esc(f[3])}</span>${f[4]?`<a class="small" href="${FSRC[f[4]][1]}" target="_blank" rel="noopener">Source : ${FSRC[f[4]][0]} ↗</a>`:''}</div>`;
 let foodQ='', bcHTML='';
 function foodResHTML(){
   if(nrm(foodQ).length<2)return `<span class="label">Souvent demandés</span><div class="chips">${['Café','Camembert','Sushi','Saumon fumé','Jambon blanc','Œuf à la coque','Thon','Tiramisu'].map(x=>`<button type="button" data-fq="${x}">${x}</button>`).join('')}</div>`;
   const r=foodFind(foodQ,4);
+  if(r.length&&!foodExact(foodQ))return `<div class="fcard"><div class="fh"><b>${esc(foodQ)}</b><span class="fv info">${FV.info}</span></div><span>Je ne l'ai pas trouvé exactement dans ma liste. Demande à ta sage-femme, ton médecin ou ton pharmacien.</span></div><span class="label">Aliments proches</span>`+r.map(fCard).join('');
   if(!r.length)return `<div class="fcard"><div class="fh"><b>${esc(foodQ)}</b><span class="fv info">${FV.info}</span></div><span>Je ne l'ai pas dans ma liste. Demande à ta sage-femme, ton médecin ou ton pharmacien.</span><span class="small muted">Les grands repères : viande et poisson bien cuits, pas de lait cru, pas d'alcool.</span></div>`;
   return r.map(fCard).join('');
 }
@@ -1434,12 +1515,13 @@ function vSuivi(){
 /* ---------- Aide ---------- */
 const MOODS=[['bien','Ça va','var(--ok)'],['fatigue','Fatiguée','var(--accent)'],['deborde','Débordée','var(--soon)'],['triste','Triste','var(--muted)'],['bout','À bout','var(--late)']];
 const PH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
-const callRow=(t,num,tel,s)=>`<div class="call"><div class="body"><span class="title" style="font-weight:700">${t}</span><span class="num">${num}</span><span class="small muted">${s}</span></div><a class="callbtn" href="tel:${tel}" aria-label="Appeler ${t} au ${num}">${PH}</a></div>`;
+const callRow=(t,num,tel,s)=>`<a class="call" href="tel:${tel}" aria-label="Appeler le ${num}, ${t}"><span class="body"><span class="title" style="font-weight:700">${t}</span><span class="num">${num}</span><span class="small muted">${s}</span></span><span class="callbtn" aria-hidden="true">${PH}</span></a>`;
 function vAide(){
   const k=iso(today); const m=S.mood[k];
   const last=Object.keys(S.mood).sort().slice(-7).map(d=>S.mood[d]);
   const heavy=last.filter(x=>x==='triste'||x==='bout').length;
   return `<div class="panel">
+    ${helpPre&&!isFull()?'<button type="button" class="lnk" id="help-back" data-helpback="1" style="align-self:flex-start">‹ Retour</button>':''}
     ${phero('--c-rose','care','Aide','Tu n\'es pas seule','Des personnes sont là pour t\'écouter et t\'aider.',null)}
     ${m==='bout'?`<div class="note bad"><b>Tu n'as pas à tenir seule.</b><span>Si tu as des idées noires, appelle le 3114, jour et nuit, gratuit. En danger immédiat : le 15.</span></div>`:''}
     <section class="sect"><span class="label">Urgence</span><div class="list">
@@ -1461,7 +1543,7 @@ function vAide(){
       ${multi()?`<div class="item"><div class="body"><span class="title">Jumeaux et Plus</span><span class="small muted">Associations de parents de jumeaux et plus : entraide, prêt de matériel, conseils.</span><a class="small" href="https://www.jumeaux-et-plus.fr" target="_blank" rel="noopener">jumeaux-et-plus.fr ↗</a></div></div>`:''}
       <div class="item"><div class="body"><span class="title">Maman Blues</span><span class="small muted">Association de soutien aux mères en difficulté après la naissance.</span><a class="small" href="https://www.maman-blues.fr" target="_blank" rel="noopener">maman-blues.fr ↗</a></div></div>
     </div></section>
-    ${vRappels()}
+    ${ready()?vRappels():''}
     ${vConfid()}
     <p class="small muted" style="margin:0">Sereine ne remplace pas un avis médical. Tes réponses restent sur ton téléphone.</p>
   </div>`;
@@ -1471,36 +1553,53 @@ let rvPay=null, rvSteps=null, autoG=[];
 const stillOpen=s=>['csn','cmg','epn','tisf'].includes(s.id)||(s.id==='second'&&diff(today,refs().B)<183);
 const pastSteps=()=>steps().filter(s=>!S.done[s.id]&&s.d<today).sort((a,b)=>a.d-b.d);
 const pastPays=()=>payments().filter(p=>!S.received[p.id]&&p.d<=today);
-const needsReview=()=>!S.reviewed&&(pastSteps().length>0||pastPays().length>0);
+/* Ce qui a déjà été présenté dans « Qu'as-tu déjà fait ? » n'est plus redemandé */
+const seen=()=>S.rvSeen||(S.rvSeen={});
+const newSteps=()=>pastSteps().filter(s=>!seen()[s.id]);
+const newPays=()=>pastPays().filter(p=>!seen()[p.id]);
+const needsReview=()=>!S.reviewed&&(newSteps().length>0||newPays().length>0);
+/* Anciennes données : déjà passée par le questionnaire, on considère comme vu ce qui est passé aujourd'hui */
+if(!S.rvSeen){S.rvSeen={};if(S.reviewed&&ready()){try{pastSteps().forEach(s=>{S.rvSeen[s.id]=1});pastPays().forEach(p=>{S.rvSeen[p.id]=1})}catch(_){}save()}}
+let helpPre=false;
+const isFull=()=>ready()&&!needsReview();
+const rvSingle=()=>(newSteps().length>0)!==(newPays().length>0)&&!autoG.length;
+/* Liste courte sous chaque question : 3 lignes, le reste se déplie */
+const rvUl=L=>`<ul class="small" style="font-weight:400;margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const rvList=L=>L.length>4?rvUl(L.slice(0,3))+`<details class="more"><summary>Voir les ${L.length-3} autres</summary>${rvUl(L.slice(3))}</details>`:rvUl(L);
 function vReview(){
-  const ps=pastSteps(), pp=pastPays();
-  return `<form class="panel" id="rvForm" style="padding-top:20px">
+  const ps=newSteps(), pp=newPays();
+  return `<form class="panel" id="rvForm" style="padding-top:20px;padding-bottom:90px">
     <div class="sect"><span class="label">Avant de commencer</span><h1>Qu'as-tu déjà fait ?</h1>
-      <p class="muted" style="margin:0">Certaines démarches avaient une date déjà passée. Réponds, puis touche « C'est bon ».</p></div>
+      <p class="muted" style="margin:0">Certaines démarches avaient une date déjà passée. Réponds si tu veux, ou passe pour l'instant.</p></div>
     ${pp.length?`<div class="field" role="group" aria-labelledby="rvp-l"><span id="rvp-l">Les ${pp.length} versement${pp.length>1?'s':''} prévu${pp.length>1?'s':''} avant aujourd'hui, tu les as reçus ?</span>
-      <div class="choices" style="grid-template-columns:1fr 1fr"><button type="button" id="rvp-all" data-rvpay="all" aria-pressed="${rvPay==='all'}">Oui, tout est arrivé</button><button type="button" id="rvp-one" data-rvpay="one" aria-pressed="${rvPay==='one'}">Pas sûre, je vérifierai</button></div></div>`:''}
+      ${rvList(pp.map(p=>`${esc(p.t)} <span class="muted">· ${p.org}, prévu le ${fmt(p.d)}</span>`))}
+      <div class="choices" style="grid-template-columns:1fr 1fr"><button type="button" id="rvp-all" data-rvpay="all" aria-pressed="${rvPay==='all'}">Tout est arrivé</button><button type="button" id="rvp-one" data-rvpay="one" aria-pressed="${rvPay==='one'}">Je vérifierai plus tard</button></div></div>`:''}
     ${ps.length?`<div class="field" role="group" aria-labelledby="rvs-l"><span id="rvs-l">${ps.length>1?'Ces '+ps.length+' démarches, tu les as déjà faites ?':'Cette démarche, tu l\'as déjà faite ?'}</span>
       <div class="choices" style="grid-template-columns:1fr 1fr"><button type="button" id="rvs-all" data-rvsteps="all" aria-pressed="${rvSteps==='all'}">Oui, j'ai fait tout ça</button><button type="button" id="rvs-one" data-rvsteps="one" aria-pressed="${rvSteps==='one'}">Je coche une par une</button></div>
+      ${rvSteps!=='one'?rvList(ps.map(s=>esc(s.t))):''}
       ${rvSteps==='all'?'<span class="hint">Tu pourras en remettre une à faire dans l\'onglet Démarches.</span>':''}</div>`:''}
     ${ps.length&&rvSteps==='one'?`<p class="small muted" style="margin:0">Coche celles que tu as faites. Les autres resteront dans ta liste.</p><div class="list">${ps.map(s=>`<div class="item"><input type="checkbox" class="check" id="rv-${s.id}" data-rv="${s.id}"><div class="body"><label class="title" for="rv-${s.id}">${esc(s.t)}</label><span class="small muted">${esc(s.org)}</span></div></div>`).join('')}</div>`:''}
     ${autoG.length?`<details class="more"><summary>Démarches de grossesse, déjà cochées pour toi (${autoG.length})</summary><p class="small muted" style="margin:0">Décoche celles que tu n'as pas faites : elles resteront dans ta liste.</p><div class="list">${autoG.map(id=>steps().find(s=>s.id===id)).filter(Boolean).map(s=>`<div class="item"><input type="checkbox" class="check" id="rvg-${s.id}" data-rvg="${s.id}" checked><div class="body"><label class="title" for="rvg-${s.id}">${esc(s.t)}</label><span class="small muted">${esc(s.org)}</span></div></div>`).join('')}</div></details>`:''}
-    <div style="position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:3"><button class="btn wide" type="submit" style="box-shadow:0 6px 18px color-mix(in srgb,#000 18%,transparent)">C'est bon</button></div>
+    <div style="position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:3;display:flex;flex-direction:column;gap:8px"><p class="small" id="rv-msg" aria-live="polite" style="margin:0;color:var(--late);font-weight:700;background:var(--bg);border-radius:8px"></p><button class="btn wide" type="submit" id="rv-submit" style="box-shadow:0 6px 18px color-mix(in srgb,#000 18%,transparent)">${rvSteps||rvPay?'C\'est bon':'Je verrai plus tard'}</button></div>
   </form>`;
 }
 const VIEWS={suivi:vSuivi,accueil:vAccueil,demarches:vDemarches,garde:vGarde,argent:vArgent,aide:vAide,manger:vManger};
 function render(){
-  const a=document.activeElement; const fid=a&&a.id&&document.getElementById('view').contains(a)?a.id:null;
+  const a=document.activeElement; const inView=!!(a&&a!==document.body&&document.getElementById('view').contains(a)); const fid=inView&&a.id?a.id:null;
   const on=ready(); const rv=on&&needsReview(); const full=on&&!rv;
   document.getElementById('app').classList.toggle('onb',!full);
   document.getElementById('tabbar').hidden=!full;
   document.getElementById('openSettings').hidden=!full;
-  document.getElementById('openHelp').hidden=!full;
-  document.getElementById('openHelp').setAttribute('aria-current',tab==='aide'&&full?'page':'false');
-  document.getElementById('view').innerHTML=!on?vOnboarding():rv?vReview():(tab!=='accueil'&&tab!=='aide'&&tab!=='suivi'?`<h1 class="sr">${(TABS.find(x=>x[0]===tab)||[])[1]||''}</h1>`:'')+VIEWS[tab]();
+  if(full)helpPre=false;
+  document.getElementById('openHelp').setAttribute('aria-current',(tab==='aide'&&full)||(helpPre&&!full)?'page':'false');
+  document.getElementById('view').innerHTML=helpPre&&!full?vAide():!on?vOnboarding():rv?vReview():(tab!=='accueil'&&tab!=='aide'&&tab!=='suivi'?`<h1 class="sr">${(TABS.find(x=>x[0]===tab)||[])[1]||''}</h1>`:'')+VIEWS[tab]();
   if(full)renderTabs();
   if(full&&tab==='garde'&&gView==='find')fillNear();
-  if(fid){const el=document.getElementById(fid);if(el)el.focus({preventScroll:true});else{const h=document.querySelector('#view h1,#view h2,#view h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
+  if(fid||inView){const el=fid&&document.getElementById(fid);if(el)el.focus({preventScroll:true});else{const h=document.querySelector('#view h1,#view h2,#view h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
 }
+let toastT=null,toastUndo=null;
+function toast(t,undo){const el=document.getElementById('toast');document.getElementById('toast-t').textContent=t;toastUndo=undo||null;document.getElementById('toast-undo').hidden=!undo;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;toastUndo=null},6000)}
+document.getElementById('toast-undo').addEventListener('click',()=>{const u=toastUndo;document.getElementById('toast').hidden=true;clearTimeout(toastT);toastUndo=null;if(u){u();say('Annulé')}});
 function say(t){const el=document.getElementById('sr-status');el.textContent='';setTimeout(()=>{el.textContent=t},50)}
 
 /* ---------- Événements ---------- */
@@ -1513,13 +1612,16 @@ view.addEventListener('change',e=>{
   else if(t.id==='nn-start'){S.nn.start=t.value;save();render()}
   else if(t.dataset.nf){S.notif[t.dataset.nf]=t.checked;save();render()}
   else if(t.dataset.gstat){const g=S.garde.find(x=>x.id===t.dataset.gstat);g.status=t.value;save();render()}
-  else if(t.id==='o-dpa'){onb.dpa=t.value}
+  else if(t.id==='o-dpa'){onb.dpa=t.value;onb.pastOk=false}
   else if(t.id==='bc-photo'){bcFromPhoto(t.files&&t.files[0]);t.value=''}
-  else if(t.id==='a-sit'){S.aides.sit=t.value;save();updAides()}
+  else if(t.id==='a-sit'){S.aides.sit=t.value;save();updAides();toAides()}
+  else if(t.id==='a-rev'){toAides()}
   else if(t.id==='a-job2'){S.job2=t.value;save();render();const x=document.getElementById('a-job2');if(x)x.focus({preventScroll:true});say('Enregistré')}
   else if(t.id==='a-job'||t.id==='o-job'){if(t.id==='a-job'){S.job=t.value;save();render();const x=document.getElementById('a-job');if(x)x.focus({preventScroll:true});say('Situation enregistrée')}else onb.job=t.value}
 });
 view.addEventListener('input',e=>{
+  if(e.target.dataset.me){const k=e.target.dataset.me;S.me[k]=e.target.value;save();document.querySelectorAll('[data-me="'+k+'"]').forEach(x=>{if(x!==e.target)x.value=e.target.value});refreshTpl();return}
+  if(e.target.dataset.raw!==undefined&&e.target.tagName==='TEXTAREA'){e.target.dataset.edited='1';return}
   if(['n-h','n-w','n-t','n-k'].includes(e.target.id)){
     const h=+document.getElementById('n-h').value||0,w=+document.getElementById('n-w').value||0,t=+document.getElementById('n-t').value||0,k=+document.getElementById('n-k').value||1;
     S.nounou={h,w,t,k};save();
@@ -1544,10 +1646,13 @@ view.addEventListener('click',e=>{
   else if(b.dataset.bcgo){bcLookup(document.getElementById('bc-code').value)}
   else if(b.dataset.bcphoto){scanStop();const f=document.getElementById('bc-photo');if(f)f.click()}
   else if(b.dataset.bcscan){scanStart()}
+  else if(b.dataset.onbJob!==undefined){keepOnb();onb.job=b.dataset.onbJob;render();const x=document.getElementById('o-job-'+(onb.job||'ns'));if(x)x.focus({preventScroll:true})}
+  else if(b.dataset.setjob!==undefined){S.job=b.dataset.setjob;save();render();say('Statut enregistré')}
   else if(b.dataset.onbNb){onb.nb=+b.dataset.onbNb;keepOnb();render()}
   else if(b.dataset.onbM){onb.m=+b.dataset.onbM;keepOnb();render()}
-  else if(b.dataset.jobfix){openSettings();const f=document.getElementById('f-job');if(f)f.focus()}
+  else if(b.dataset.jobfix){openSettings();document.getElementById('f-more').open=true;const f=document.getElementById('f-job');if(f)f.focus()}
   else if(b.dataset.fixsa){openSettings();const f=document.getElementById('f-sa');if(f){f.focus();f.select&&f.select()}}
+  else if(b.dataset.onbPast){keepOnb();if(b.dataset.onbPast==='y'){onb.born=true;onb.dpa=onb.past}else onb.pastOk=true;onb.past=null;render();const f=document.getElementById('onbForm');if(f)f.requestSubmit()}
   else if(b.dataset.onbBorn){keepOnb();onb.born=b.dataset.onbBorn==='1';onb.err=false;render()}
   else if(b.dataset.gadd){gAdding=true;render();const i=document.getElementById('g-name');if(i)i.focus()}
   else if(b.dataset.gcancel){gAdding=false;render()}
@@ -1556,7 +1661,8 @@ view.addEventListener('click',e=>{
   else if(b.dataset.sf){stepFilter=b.dataset.sf;stepMore=false;render()}
   else if(b.dataset.stmore){stepMore=true;render();const h=document.querySelector('#view h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
   else if(b.dataset.av){argView=b.dataset.av;render()}
-  else if(b.dataset.scroll){const el=document.getElementById(b.dataset.scroll);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(b.dataset.asit){S.aides.sit=b.dataset.asit;save();view.querySelectorAll('[data-asit]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.asit===S.aides.sit)));updAides();say('Situation enregistrée');toAides()}
+  else if(b.dataset.scroll){const el=document.getElementById(b.dataset.scroll);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});if(b.dataset.scroll==='a-res')say('Tes aides sont affichées en haut')}}
   else if(b.dataset.nt){nearType=b.dataset.nt;nearMore=false;nearSel=-1;fillNear()}
   else if(b.dataset.nearmore){nearMore=true;fillNear()}
   else if(b.dataset.nz){nearR=+b.dataset.nz;nearSel=-1;const m=document.getElementById('near-map');if(m){m.innerHTML=nearMapHTML();initLeaf()}}
@@ -1564,20 +1670,25 @@ view.addEventListener('click',e=>{
   else if(b.dataset.cadd){const f=document.getElementById('nc-from').value,t=document.getElementById('nc-to').value;if(!f||!t||t<f)return;S.nnC.push({id:'c'+Date.now(),from:f,to:t});save();render();say('Congé ajouté')}
   else if(b.dataset.cdel){S.nnC=S.nnC.filter(c=>c.id!==b.dataset.cdel);save();render()}
   else if(b.dataset.gv){gView=b.dataset.gv;gAdding=false;render()}
-  else if(b.dataset.ansNs){S.aides.rev=S.aides.rev==='ns'?'':'ns';save();render()}
+  else if(b.dataset.ansNs){S.aides.rev=S.aides.rev==='ns'?'':'ns';save();render();toAides()}
   else if(b.dataset.csnhide){S.csnHide=true;save();render()}
   else if(b.dataset.pendmore){showAllPend=true;render()}
-  else if(b.dataset.pendall){const L=payments().filter(p=>!S.received[p.id]&&p.d<=today);L.forEach(p=>{S.received[p.id]=true});argView='versements';save();render();say(L.length+' versements notés comme reçus')}
+  else if(b.dataset.pendall){const L=payments().filter(p=>!S.received[p.id]&&p.d<=today);L.forEach(p=>{S.received[p.id]=true});argView='versements';save();render();toast('Noté : '+L.length+' versements arrivés.',()=>{L.forEach(p=>{delete S.received[p.id]});save();render()})}
   else if(b.dataset.bkstart){bulk=true;render()}
   else if(b.dataset.bkcancel){bulk=false;render()}
   else if(b.dataset.bkok){view.querySelectorAll('[data-bk]').forEach(x=>{if(x.checked)S.received[x.dataset.bk]=true});bulk=false;argView='versements';save();render()}
   else if(b.dataset.csn!==undefined){S.csn=b.dataset.csn==='1';save();render()}
-  else if(b.dataset.rvsteps){rvSteps=b.dataset.rvsteps;render();const x=document.getElementById(rvSteps==='all'?'rvs-all':'rvs-one');if(x)x.focus({preventScroll:true})}
+  else if(b.dataset.rvsteps){rvSteps=b.dataset.rvsteps;const one=rvSingle();render();const x=document.getElementById(rvSteps==='all'?'rvs-all':'rvs-one');if(x)x.focus({preventScroll:true});
+    if(rvSteps==='all'&&(one||!newPays().length||rvPay)){const f=document.getElementById('rvForm');if(f)f.requestSubmit()}}
   else if(b.dataset.rvpay){rvPay=b.dataset.rvpay;
-    view.querySelectorAll('[data-rvpay]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.rvpay===rvPay)))}
+    view.querySelectorAll('[data-rvpay]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.rvpay===rvPay)));
+    const m=document.getElementById('rv-msg');if(m)m.textContent='';
+    const sb=document.getElementById('rv-submit');if(sb)sb.textContent='C\'est bon';
+    if(rvSingle()||(newSteps().length&&rvSteps==='all')){const f=document.getElementById('rvForm');if(f)f.requestSubmit()}}
+  else if(b.dataset.helpback){helpPre=false;render();window.scrollTo(0,0);document.getElementById('openHelp').focus({preventScroll:true})}
   else if(b.dataset.grel){const g=S.garde.find(x=>x.id===b.dataset.grel);g.relance=iso(add(today,14));save();render()}
   else if(b.dataset.gdel){S.garde=S.garde.filter(x=>x.id!==b.dataset.gdel);save();render()}
-  else if(b.dataset.pay){S.received[b.dataset.pay]=true;save();render();say('Versement noté comme reçu')}
+  else if(b.dataset.pay){const id=b.dataset.pay,pp=payments().find(x=>x.id===id);S.received[id]=true;save();render();toast('Noté, c\'est arrivé : '+(pp?pp.t:'ton versement')+'.',()=>{delete S.received[id];save();render()})}
   else if(b.dataset.unpay){delete S.received[b.dataset.unpay];save();render()}
   else if(b.dataset.ansYes){S.received[b.dataset.ansYes]=true;save();render()}
   else if(b.dataset.ansAll){const L=toAsk();L.forEach(p=>{S.received[p.id]=true});save();render();say(L.length+' versements notés comme reçus')}
@@ -1590,6 +1701,7 @@ view.addEventListener('click',e=>{
     try{if(!('Notification' in window))return done('none');if(Notification.permission!=='default')return done(Notification.permission);const r=Notification.requestPermission(done);if(r&&r.then)r.then(done,()=>done('denied'))}catch(_){done('denied')}
   }
   else if(b.dataset.nd){S.notif.days=+b.dataset.nd;save();render()}
+  else if(b.dataset.share){const ta=document.getElementById(b.dataset.share);try{navigator.share({text:ta.value}).catch(()=>{})}catch(_){}}
   else if(b.dataset.copy){
     const ta=document.getElementById(b.dataset.copy), msg=document.getElementById('cp-'+b.dataset.copy);
     const fallback=()=>{ta.focus();ta.select();msg.textContent='Texte sélectionné : copie-le avec ton téléphone.'};
@@ -1609,19 +1721,24 @@ view.addEventListener('submit',e=>{
     if(!d&&saOk)d=iso(add(today,(40-saV)*7));
     if(!d&&!onb.born&&onb.m)d=iso(add(today,Math.round((9-onb.m)*30.44+15)));
     if(!d){onb.err=true;render();return}
+    /* Date de terme passée de plus de 2 semaines : on demande si bébé est déjà né */
+    if(!onb.born&&!onb.pastOk&&parse(d)<add(today,-14)){onb.err=false;onb.past=d;render();const y=document.getElementById('o-past-y');if(y)y.focus();return}
+    onb.past=null; onb.pastOk=false;
     const ob=document.getElementById('o-birth');
     onb.err=false; S.dpa=d; S.nb=onb.nb; S.rank=+document.getElementById('o-rank').value; S.job=onb.job||''; S.birth=onb.born?d:(ob&&ob.value||''); if(saOk)S.saRef={w:saV,on:iso(today)}; else delete S.saRef;
     autoG=[]; if(onb.born){steps().filter(s=>s.ph==='g'&&s.d<parse(d)&&!stillOpen(s)&&!S.done[s.id]).forEach(s=>{S.done[s.id]=true;autoG.push(s.id)})}
-    S.reviewed=false; save(); tab='accueil'; render(); window.scrollTo(0,0);
+    S.rvSeen={}; S.reviewed=false; save(); tab='accueil'; render(); window.scrollTo(0,0);
   } else if(e.target.id==='bornForm'){
     const v=document.getElementById('bf-date').value; if(!v)return;
     S.birth=v; save(); render(); window.scrollTo(0,0); say('Date de naissance enregistrée');
   } else if(e.target.id==='rvForm'){
-    if(rvSteps==='all')pastSteps().forEach(s=>{S.done[s.id]=true});
+    const ps=newSteps(), pp=newPays();
+    if(rvSteps==='all')ps.forEach(s=>{S.done[s.id]=true});
     else view.querySelectorAll('[data-rv]').forEach(x=>{if(x.checked)S.done[x.dataset.rv]=true});
     view.querySelectorAll('[data-rvg]').forEach(x=>{if(!x.checked)delete S.done[x.dataset.rvg]});
-    if(rvPay==='all')pastPays().forEach(p=>{S.received[p.id]=true});
-    else pastPays().forEach(p=>{S.rvLater[p.id]=iso(today)});
+    if(rvPay==='all')pp.forEach(p=>{S.received[p.id]=true});
+    else pp.forEach(p=>{S.rvLater[p.id]=iso(today);S.asked[p.id]=iso(today)});
+    ps.forEach(s=>{seen()[s.id]=1}); pp.forEach(p=>{seen()[p.id]=1});
     S.reviewed=true; rvPay=null; rvSteps=null; autoG=[]; save(); tab='accueil'; render(); window.scrollTo(0,0);
   }
 });
@@ -1629,10 +1746,12 @@ view.addEventListener('submit',e=>{
 /* ---------- Mes dates ---------- */
 const sheet=document.getElementById('settings');
 const opener=document.getElementById('openSettings');
-function openSettings(){document.getElementById('f-nb').value=String(S.nb);document.getElementById('f-rank').value=String(S.rank);document.getElementById('f-dpa').value=S.dpa;document.getElementById('f-birth').value=S.birth||'';document.getElementById('f-job').innerHTML=jobOpts(jobK());document.getElementById('f-job2').innerHTML=jobOpts2(job2K());document.getElementById('f-sa-l').hidden=!!S.birth;document.getElementById('f-sa').value=S.birth?'':String(saNow());document.getElementById('f-sa').dataset.was=document.getElementById('f-sa').value;document.getElementById('resetMsg').textContent='';sheet.hidden=false;document.getElementById('app').inert=true;document.getElementById('tabbar').inert=true;document.getElementById('f-dpa').focus()}
+function openSettings(){document.getElementById('f-nb').value=String(S.nb);document.getElementById('f-rank').value=String(S.rank);document.getElementById('f-dpa').value=S.dpa;document.getElementById('f-birth').value=S.birth||'';document.getElementById('f-job').innerHTML=jobOpts(jobK());document.getElementById('f-job2').innerHTML=jobOpts2(job2K());document.getElementById('f-sa-l').hidden=!!S.birth;document.getElementById('f-sa').value=S.birth?'':String(saNow());document.getElementById('f-sa').dataset.was=document.getElementById('f-sa').value;document.getElementById('resetMsg').textContent='';document.getElementById('f-more').open=false;sheet.hidden=false;document.getElementById('app').inert=true;document.getElementById('tabbar').inert=true;document.getElementById('f-dpa').focus()}
 function closeSettings(){if(sheet.hidden)return;sheet.hidden=true;document.getElementById('app').inert=false;document.getElementById('tabbar').inert=false;resetArmed=false;document.getElementById('resetAll').textContent='Tout effacer';if(!opener.hidden)opener.focus()}
 opener.addEventListener('click',openSettings);
-document.getElementById('openHelp').addEventListener('click',()=>go('aide'));
+document.getElementById('openHelp').addEventListener('click',()=>{if(isFull()){go('aide');return}
+  /* Pendant le démarrage : l'Aide s'ouvre par-dessus, « ‹ Retour » ramène au même écran */
+  if(!ready())keepOnb(); helpPre=true; render(); window.scrollTo(0,0); const h=document.querySelector('#view h2'); if(h){h.tabIndex=-1;h.focus({preventScroll:true})} say('Aide')});
 document.getElementById('closeSettings').addEventListener('click',closeSettings);
 document.getElementById('openPrivacy').addEventListener('click',()=>{closeSettings();go('aide');const d=document.getElementById('confidentialite');if(d){d.open=true;d.scrollIntoView({block:'start'});const sm=d.querySelector('summary');if(sm)sm.focus({preventScroll:true})}});
 sheet.addEventListener('click',e=>{if(e.target===sheet)closeSettings()});
@@ -1644,19 +1763,28 @@ document.getElementById('settingsForm').addEventListener('submit',e=>{e.preventD
   if(fsa.value==='')delete S.saRef; else if(fsa.value!==fsa.dataset.was&&sv2>=3&&sv2<=42)S.saRef={w:sv2,on:iso(today)};
   S.dpa=document.getElementById('f-dpa').value;S.birth=document.getElementById('f-birth').value;
   /* On ne repose « Qu'as-tu déjà fait ? » que si les dates ont vraiment changé */
-  if(JSON.stringify([S.dpa,S.birth||'',S.nb,S.rank,S.saRef||null,S.job||'',S.job2||''])!==before)S.reviewed=false;
+  if(JSON.stringify([S.dpa,S.birth||'',S.nb,S.rank,S.saRef||null,S.job||'',S.job2||''])!==before&&(newSteps().length||newPays().length))S.reviewed=false;
   save();closeSettings();render()});
 let resetArmed=false;
 document.getElementById('resetAll').addEventListener('click',e=>{
   if(!resetArmed){resetArmed=true;e.target.textContent="Oui, tout effacer";document.getElementById('resetMsg').textContent='Toutes tes données seront supprimées.';return}
   S=defaults();save();onb={nb:1,dpa:'',birth:'',rank:0,born:false,job:''};closeSettings();render()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSettings();scanStop()}if(e.key==='Enter'&&e.target.id==='bc-code'){e.preventDefault();bcLookup(e.target.value)}const pt=e.target.closest&&e.target.closest('[data-pt]');if(pt&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pt.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+document.addEventListener('keydown',e=>{if(e.key==='Tab'){const sb=document.getElementById('scanbox');const box=!sheet.hidden?document.getElementById('settingsForm'):sb&&!sb.hidden?sb.querySelector('.inner'):null;
+    if(box){const f=[...box.querySelectorAll('button,input,select,textarea,summary,a[href]')].filter(x=>!x.disabled&&x.tabIndex>=0&&x.getClientRects().length);if(f.length){const a=f[0],z=f[f.length-1];if(e.shiftKey&&(document.activeElement===a||!box.contains(document.activeElement))){e.preventDefault();z.focus()}else if(!e.shiftKey&&(document.activeElement===z||!box.contains(document.activeElement))){e.preventDefault();a.focus()}}}}
+  if(e.key==='Escape'){closeSettings();scanStop()}if(e.key==='Enter'&&e.target.id==='bc-code'){e.preventDefault();bcLookup(e.target.value)}const pt=e.target.closest&&e.target.closest('[data-pt]');if(pt&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pt.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 
 render();
 notifyDue();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifyDue()});
 })();
 </script>
+
+
+
+
+
+
+
 
 
 
