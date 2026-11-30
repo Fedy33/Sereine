@@ -303,6 +303,13 @@ header.top .iconbtn{white-space:nowrap}
 :root[data-theme="dark"] .choices.seg button[aria-pressed="true"]{box-shadow:none}
 /* Tour du 30/11 : choix actif en pastille douce, recherche dans Démarches */
 .st-q{margin-bottom:-8px}
+/* Tour du 30/11 (2) : titres et arrondis pareils partout */
+.card>h3,.focus>h3,.focus h3,.card section>h3{font-size:20px;line-height:1.3}
+.note b{font-family:var(--display);font-weight:500;font-size:20px;line-height:1.3}
+.heroH,.phero,.heroA{border-radius:24px}
+.tiles.big .tile{border-radius:var(--r-card)}
+.phero .pi{border-radius:14px}
+.phero h2,.heroH h1{font-size:26px;line-height:1.15}
 .note b{font-weight:500;font-size:19px}
 /* Tour du 26/11 : rien ne dépasse de l'écran */
 .grid2>*{min-width:0} .grid2 input{min-width:0;max-width:100%}
@@ -1630,7 +1637,9 @@ function render(){
   if(fid||inView){const el=fid&&document.getElementById(fid);if(el)el.focus({preventScroll:true});else{const h=document.querySelector('#view h1,#view h2,#view h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
 }
 let toastT=null,toastUndo=null;
-function toast(t,undo){const el=document.getElementById('toast');document.getElementById('toast-t').textContent=t;toastUndo=undo||null;document.getElementById('toast-undo').hidden=!undo;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;toastUndo=null},6000)}
+function toast(t,undo){const el=document.getElementById('toast');document.getElementById('toast-t').textContent=t;toastUndo=undo||null;document.getElementById('toast-undo').hidden=!undo;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;toastUndo=null},undo?10000:6000)}
+/* Le message reste tant qu'on le touche ou qu'on y est avec le clavier */
+{const tEl=document.getElementById('toast');['focusin','mouseenter','touchstart'].forEach(ev=>tEl.addEventListener(ev,()=>clearTimeout(toastT),{passive:true}));['focusout','mouseleave'].forEach(ev=>tEl.addEventListener(ev,()=>{if(tEl.hidden)return;clearTimeout(toastT);toastT=setTimeout(()=>{tEl.hidden=true;toastUndo=null},4000)}))}
 document.getElementById('toast-undo').addEventListener('click',()=>{const u=toastUndo;document.getElementById('toast').hidden=true;clearTimeout(toastT);toastUndo=null;if(u){u();say('Annulé')}});
 function say(t){const el=document.getElementById('sr-status');el.textContent='';setTimeout(()=>{el.textContent=t},50)}
 
