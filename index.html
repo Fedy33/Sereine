@@ -329,6 +329,10 @@ nav.tabs .in{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) repeat(4,minma
 .tcards .item.hot.urg{background:var(--c-sand);border-color:transparent;box-shadow:none}
 .toast button{flex:none;min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:var(--bg);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 nav.tabs .pip{right:8px}
+/* Tour du 1/12 : accueil, un seul beige, valeurs sur une ligne */
+.tiles.big .tile{min-height:168px}
+.tiles.big .tile .tv{font-size:24px;white-space:nowrap}
+.tiles.big .tile .tv.tva{font-family:var(--body);font-size:16px;font-weight:700;color:var(--accent-ink)}
 @media (prefers-reduced-motion:no-preference){.panel{animation:in .25s ease-out}@keyframes in{from{transform:translateY(6px)}to{transform:none}}.ring .fg{transition:stroke-dashoffset .8s ease}}
 </style>
 
@@ -801,16 +805,18 @@ function vAccueil(){
   const rel=relanceDue().length; const act=activeGarde().length; const acc=S.garde.some(g=>g.status==='Acceptée');
   const nc=S.nnC.find(c=>parse(c.to)>=today&&diff(parse(c.from),today)<=21);
   const pl=(n,w)=>n+' '+w+(n>1?'s':'');
-  const V={demarches:!todo.length?'✓':od?String(od):fmt(first.d),argent:latePay?String(latePay):pend?String(pend):nextP?fmt(nextP.d):'—',garde:act?String(act):'+',manger:''};
+  const fmtS=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+  const V={demarches:!todo.length?'✓':od?String(od):fmtS(first.d),argent:latePay?String(latePay):pend?String(pend):nextP?fmtS(nextP.d):'—',garde:act?String(act):'',manger:''};
+  const VA={garde:'Ajouter ›',manger:'Chercher ›'};
   const T=[
     ['demarches','steps','Démarches',!todo.length?'Tout est fait':(od?od+' à faire maintenant. ':'')+'Prochaine : '+first.t,lateSteps?'late':od?'soon':''],
     ['argent','money','Argent',latePay?pl(latePay,'versement')+' en retard':pend?pend+' à vérifier':nextP?'Prochain : vers le '+fmt(nextP.d):'Aucun versement prévu',latePay?'late':pend?'soon':''],
     ['garde','garde','Garde',nc?'Nounou en congé le '+fmt(parse(nc.from)):rel?pl(rel,'relance')+' à faire':acc?'Une place est obtenue':act===0?'Aucune garde suivie':act+' garde'+(act>1?'s':'')+' suivie'+(act>1?'s':''),nc||rel?'soon':''],
     ['manger','plate','Assiette','Je peux manger ça ?','']
   ];
-  const TBG={demarches:'--c-sand',argent:'--c-sage',garde:'--c-sky',manger:'--c-rose'};
+  const TBG={demarches:'--c-sand',argent:'--c-sand',garde:'--c-sand',manger:'--c-sand'};
   const TX={demarches:!todo.length?'Tout est fait':od?'À faire maintenant':'Prochaine : '+first.t,argent:latePay?(latePay>1?'Versements en retard':'Versement en retard'):pend?'À vérifier':nextP?'Prochain versement':'Aucun versement prévu',garde:nc?'Nounou en congé le '+fmt(parse(nc.from)):rel?pl(rel,'relance')+' à faire':acc?'Une place est obtenue':act>1?'Gardes suivies':act?'Garde suivie':'Ajoute une crèche',manger:'Je peux manger ça ?'};
-  const tiles=`<section class="sect" aria-label="Tout ton dossier"><div class="tiles big">${T.map(([g,ic,t,x,dot])=>`<button type="button" class="tile" id="tile-${g}" data-go="${g}" style="background:var(${TBG[g]})"><span class="ic">${ICONS[ic]}</span><b>${t}</b><span class="tx">${dot?`<i class="${dot}" aria-hidden="true"></i>`:''}${esc(TX[g])}</span><span class="tv" aria-hidden="true">${g==='manger'?SRCH:esc(V[g])}</span><span class="sr">${esc(x)}</span></button>`).join('')}</div></section>`;
+  const tiles=`<section class="sect" aria-label="Tout ton dossier"><div class="tiles big">${T.map(([g,ic,t,x,dot])=>`<button type="button" class="tile" id="tile-${g}" data-go="${g}" style="background:var(${TBG[g]})"><span class="ic">${ICONS[ic]}</span><b>${t}</b><span class="tx">${dot?`<i class="${dot}" aria-hidden="true"></i>`:''}${esc(TX[g])}</span><span class="tv${V[g]?'':' tva'}" aria-hidden="true">${esc(V[g]||VA[g]||'')}</span><span class="sr">${esc(x)}</span></button>`).join('')}</div></section>`;
   const endMat=add(B,conge().post*7);
   const csnCard=(!S.csnHide&&!S.done.csn&&today>=add(endMat,-60)&&diff(today,B)<270)?`<button type="button" class="newrow" id="csn-see" data-go="demarches"><span class="tagn">Nouveau</span><span class="wt"><b>Congé de naissance : 1 ou 2 mois en plus</b><span>À demander à ton employeur 1 mois avant</span></span><span class="chev muted" aria-hidden="true">›</span></button>`:'';
   return `<div class="panel">
