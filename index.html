@@ -518,7 +518,7 @@ function steps(){
     {id:'conge',ph:'g',t:"Début du congé maternité",d:add(dpa,-c.pre*7),org:{fp:"Ton administration",agri:"MSA",sans:"Pour toi"}[job()]||"Assurance maladie",x:"Pour toi : "+c.pre+" semaines avant le terme et "+c.post+" après, soit "+(c.pre+c.post)+" semaines."+JOBC[job()]+(S.nb===2?" Pour des jumeaux, tu peux avancer jusqu'à 4 semaines du congé d'après la naissance. Ils arrivent souvent avant le terme : prépare tout tôt.":"")},
     {id:'decln',ph:'n',t:S.nb>=2?"Déclarer les naissances":"Déclarer la naissance",d:add(B,5),org:"Mairie du lieu de naissance",x:"Dans les 5 jours. C'est souvent possible directement à la maternité : demande dès ton arrivée."},
     {id:'second',ph:'n',t:"Congé du second parent",d:add(B,7),org:SEC[job2()].org,x:SEC[job2()].x()+" Congé de naissance en plus (1 ou 2 mois) : "+SEC[job2()].csn,l:[job2()==='agri'?"msa.fr":"service-public.fr",SEC[job2()].l]},
-    {id:'csn',ph:'n',t:"Prévoir le congé de naissance (1 ou 2 mois par parent)",d:add(B,c.post*7-31),org:CSNO[job()],x:"Nouveau depuis juillet 2026. Chaque parent peut prendre 1 ou 2 mois en plus, après le congé maternité ou paternité. À prendre avant le "+fmtY(lim)+". "+CSNX[job()]+" Il ne se cumule pas avec la PreParE"+(job()==='cho'?"":", le chômage")+" ni des indemnités journalières (arrêt maladie par exemple). Pour le même bébé, la Caf arrête aussi l'aide pour la garde pendant ce congé, sauf pour un bébé né avant juillet 2026 déjà en crèche ou chez une assistante maternelle. Signale ce congé à la Caf : ses indemnités comptent dans tes revenus.",l:job()==='ind'||job()==='micro'?["service-public.fr","https://entreprendre.service-public.gouv.fr/vosdroits/F39686"]:job()==='fp'?["service-public.fr","https://www.service-public.gouv.fr/particuliers/vosdroits/F39693"]:["service-public.fr","https://www.service-public.gouv.fr/particuliers/vosdroits/F39685"]},
+    {id:'csn',ph:'n',t:"Prévoir le congé de naissance (1 ou 2 mois par parent)",d:add(B,c.post*7-31),org:CSNO[job()],x:"Nouveau depuis juillet 2026. Chaque parent peut prendre 1 ou 2 mois en plus, après le congé maternité ou paternité. À prendre avant le "+fmtY(lim)+". "+CSNX[job()]+" Il ne se cumule pas avec la PreParE"+(job()==='cho'?"":", le chômage")+" ni des indemnités journalières (arrêt maladie par exemple). Pour le même bébé, la Caf arrête aussi l'aide pour la garde pendant ce congé, sauf pour un bébé né avant juillet 2026 déjà en crèche ou chez une assistante maternelle. Déclare ses indemnités à la Caf. Avec le RSA, la prime d'activité ou l'AAH : dans ta déclaration de chaque trimestre, à la ligne « Indemnités journalières de maternité, paternité, adoption ».",l:job()==='ind'||job()==='micro'?["service-public.fr","https://entreprendre.service-public.gouv.fr/vosdroits/F39686"]:job()==='fp'?["service-public.fr","https://www.service-public.gouv.fr/particuliers/vosdroits/F39693"]:["service-public.fr","https://www.service-public.gouv.fr/particuliers/vosdroits/F39685"]},
     {id:'acte',ph:'n',t:"Envoyer l'acte de naissance à la Caf et à l'Assurance maladie",d:add(B,14),org:"Caf et Assurance maladie",x:"Sans lui, les aides et les indemnités peuvent rester bloquées. Demande plusieurs copies à la mairie."},
     {id:'vitale',ph:'n',t:"Ajouter "+bebes()+" sur ta carte Vitale et ta mutuelle",d:add(B,30),org:"Assurance maladie et mutuelle",x:"Pour que les consultations soient remboursées."},
     {id:'epn',ph:'n',t:"Rendez-vous pour faire le point sur toi après la naissance (entretien postnatal)",d:add(B,56),org:"Sage-femme ou médecin",x:"Entre la 4e et la 8e semaine après la naissance. Il sert à faire le point sur toi : sommeil, moral, douleurs, retour à la maison."},
@@ -703,7 +703,7 @@ function renderTabs(){
   document.getElementById('tabs').innerHTML=TABS.map(([id,lab,ic])=>
     `<button type="button" id="tab-${id}" data-tab="${id}" ${tab===id?'aria-current="page"':''}><span class="ic">${ICONS[ic]}${badges[id]?`<span class="pip${soft[id]?' soft':''}"></span>`:''}</span>${lab}${badges[id]?`<span class="sr"> (${badges[id]} à voir)</span>`:''}</button>`).join('');
 }
-function go(t){scanStop();tab=t;try{history.replaceState(null,'','#'+tab)}catch(_){location.hash=tab}render();window.scrollTo(0,0);const tb=document.getElementById('tab-'+t);if(tb)tb.focus({preventScroll:true});say(t==='aide'?'Aide':t==='suivi'?'Mon suivi':(TABS.find(x=>x[0]===t)||[])[1]||'')}
+function go(t){scanStop();{const te=document.getElementById('toast');if(te&&!te.hidden){te.hidden=true;clearTimeout(toastT);toastUndo=null}}tab=t;try{history.replaceState(null,'','#'+tab)}catch(_){location.hash=tab}render();window.scrollTo(0,0);const tb=document.getElementById('tab-'+t);if(tb)tb.focus({preventScroll:true});say(t==='aide'?'Aide':t==='suivi'?'Mon suivi':(TABS.find(x=>x[0]===t)||[])[1]||'')}
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)go(b.dataset.tab)});
 window.addEventListener('hashchange',()=>{let h=location.hash.slice(1);if(h==='soutien')h='aide';if((TABS.some(t=>t[0]===h)||h==='aide'||h==='suivi')&&h!==tab){tab=h;render()}});
 
@@ -818,8 +818,7 @@ function vAccueil(){
       <div class="heroH">${ring(pct,rN,rL)}<div class="txt"><span class="label">${pill}</span><h1>${big}</h1>${born?`<span class="muted small">${sub}</span>`:`<span class="sr">${sub}</span>`}${!born?'<button type="button" class="lnk" id="suivi-open" data-go="suivi" style="align-self:flex-start;padding:0">Voir mon suivi ›</button>':''}</div></div>
     </section>
     ${askBlock}${bornAsk}${first?focus:''}
-    <button type="button" class="newrow" data-go="aide"><span class="wt"><b>Aide et urgences</b><span>15, 3114 et numéros utiles</span></span><span class="chev muted" aria-hidden="true">›</span></button>${tiles}${csnCard}
-    <button type="button" class="newrow" id="openSettings2" data-opensettings="1"><span class="wt"><b>Mes dates</b><span>${born?'Naissance, travail, enfants':'Terme, semaines, travail'}</span></span><span class="chev muted" aria-hidden="true">›</span></button></div>`;
+    ${tiles}${csnCard}</div>`;
 }
 
 /* ---------- Démarches ---------- */
@@ -1054,9 +1053,9 @@ function payRow(p){
   return `<div class="item ${got?'done':''}"><div class="body">
     <span class="title">${esc(p.t)}</span>
     <div class="meta"><span class="st ${c}">${l}</span><span>· ${p.org}${c!=='idle'?' · '+fmt(p.d):''}</span></div>${p.d>today&&!got?'':''}
-    <div class="btns" style="margin-top:6px">${got
+    ${!got&&p.d>add(today,3)?'':`<div class="btns" style="margin-top:6px">${got
       ?`<button class="btn ghost sm" type="button" id="pu-${p.id}" data-unpay="${p.id}" aria-label="Annuler : ${esc(p.t)}">Annuler</button>`
-      :`<button class="btn ghost sm" type="button" id="pr-${p.id}" data-pay="${p.id}" aria-label="C'est arrivé : ${esc(p.t)}">C'est arrivé</button>${due&&!S.asked[p.id]?`<button class="btn ghost sm" type="button" id="pn-${p.id}" data-ans-no="${p.id}">Pas encore</button>`:''}`}</div>
+      :`<button class="btn ghost sm" type="button" id="pr-${p.id}" data-pay="${p.id}" aria-label="C'est arrivé : ${esc(p.t)}">C'est arrivé</button>${due&&!S.asked[p.id]?`<button class="btn ghost sm" type="button" id="pn-${p.id}" data-ans-no="${p.id}">Pas encore</button>`:''}`}</div>`}
     ${c==='late'?`<details class="more"><summary>Que faire ?</summary><div class="detail">
       <span><b>1.</b> Regarde les messages de ton espace ${p.kind!=='caf'?'ameli':'Caf'} : il manque souvent un papier${p.kind==='pat'?" (l'attestation de salaire ou l'acte de naissance)":p.kind==='ind'?" (l'attestation d'arrêt de ton activité)":p.kind==='cpam'?" (l'attestation de salaire de ton employeur)":p.kind==='csn'?" (la demande transmise par ton employeur)":''}.</span>
       <span><b>2.</b> Envoie ce message depuis ton espace en ligne :</span>
@@ -1144,7 +1143,7 @@ function aidesResults(){
     agri:['<span class="amt no">Ton remplacement payé par la MSA</span><span class="small muted">Ou des indemnités si personne ne peut te remplacer</span>',"Demande-le à la MSA au moins 20 jours avant le début."],
     cho:['<span class="amt">70 % puis 60 %</span><span class="small muted">Si tu touches l\'allocation chômage. Elle est mise en pause pendant ce congé</span>',"Préviens France Travail 1 mois avant, puis fais la demande à l'Assurance maladie."],
     sans:['<span class="amt no">Pas pour toi</span><span class="small muted">Il faut travailler ou toucher le chômage. Le second parent peut le prendre s\'il travaille</span>',"Si le second parent travaille, il prévient son employeur 1 mois avant."]}[job()];
-  R.push(['Congé de naissance (1 ou 2 mois)',CSA[0],'Dans les 9 mois après la naissance.',CSA[1]+" Signale aussi ce congé à la Caf : pour le même bébé, l'aide pour la garde s'arrête pendant ce congé (sauf bébé né avant juillet 2026 déjà gardé).",job()==='ind'||job()==='micro'?['service-public.fr','https://entreprendre.service-public.gouv.fr/vosdroits/F39686']:job()==='fp'?['service-public.fr','https://www.service-public.gouv.fr/particuliers/vosdroits/F39693']:['service-public.fr','https://www.service-public.gouv.fr/particuliers/vosdroits/F39685'],job()==='sal'||job()==='fp'?['csn',LT.csn()]:null]);
+  R.push(['Congé de naissance (1 ou 2 mois)',CSA[0],'À commencer dans les 9 mois après la naissance.',CSA[1]+" Déclare aussi ses indemnités à la Caf. Avec le RSA, la prime d'activité ou l'AAH : dans ta déclaration de chaque trimestre. Le congé parental payé (PreParE) et, pour le même bébé, l'aide pour la garde s'arrêtent pendant ce congé (sauf bébé né avant juillet 2026 déjà gardé).",job()==='ind'||job()==='micro'?['service-public.fr','https://entreprendre.service-public.gouv.fr/vosdroits/F39686']:job()==='fp'?['service-public.fr','https://www.service-public.gouv.fr/particuliers/vosdroits/F39693']:['service-public.fr','https://www.service-public.gouv.fr/particuliers/vosdroits/F39685'],job()==='sal'||job()==='fp'?['csn',LT.csn()]:null]);
   /* Second parent */
   const j2=job2(), b2=A.brut2===''?null:+A.brut2;
   const amt2=j2==='sal'||j2==='cho'?(b2?`<span class="amt">≈ ${eur(ijSal(b2))} par jour</span><span class="small muted">Soit ≈ ${eur0(ijSal(b2)*pat)} pour ses ${pat} jours${j2==='sal'?', plus 3 jours payés par son employeur':''}</span>`:`<span class="amt">${pat} jours${j2==='sal'?' + 3 jours':''}</span><span class="small muted">Jusqu'à 104,02 € par jour. Indique son salaire brut plus haut pour une estimation</span>`)
@@ -1790,9 +1789,11 @@ view.addEventListener('submit',e=>{
 /* ---------- Mes dates ---------- */
 const sheet=document.getElementById('settings');
 const opener=document.getElementById('openSettings');
-function openSettings(){document.getElementById('f-nb').value=String(S.nb);document.getElementById('f-rank').value=String(S.rank);document.getElementById('f-dpa').value=S.dpa;document.getElementById('f-birth').value=S.birth||'';document.getElementById('f-job').innerHTML=jobOpts(jobK());document.getElementById('f-job2').innerHTML=jobOpts2(job2K());document.getElementById('f-sa-l').hidden=!!S.birth;document.getElementById('f-sa').value=S.birth?'':String(saNow());document.getElementById('f-sa').dataset.was=document.getElementById('f-sa').value;document.getElementById('resetMsg').textContent='';document.getElementById('f-more').open=false;sheet.hidden=false;document.getElementById('app').inert=true;document.getElementById('tabbar').inert=true;document.getElementById('f-dpa').focus()}
+function openSettings(){document.getElementById('f-nb').value=String(S.nb);document.getElementById('f-rank').value=String(S.rank);document.getElementById('f-dpa').value=S.dpa;document.getElementById('f-birth').value=S.birth||'';document.getElementById('f-job').innerHTML=jobOpts(jobK());document.getElementById('f-job2').innerHTML=jobOpts2(job2K());document.getElementById('f-sa-l').hidden=!!S.birth;document.getElementById('f-sa').value=S.birth?'':String(saNow());document.getElementById('f-sa').dataset.was=document.getElementById('f-sa').value;delete document.getElementById('f-sa').dataset.auto;document.getElementById('resetMsg').textContent='';document.getElementById('f-more').open=false;sheet.hidden=false;document.getElementById('app').inert=true;document.getElementById('tabbar').inert=true;document.getElementById('f-dpa').focus()}
 function closeSettings(){if(sheet.hidden)return;sheet.hidden=true;document.getElementById('app').inert=false;document.getElementById('tabbar').inert=false;resetArmed=false;document.getElementById('resetAll').textContent='Tout effacer';if(!opener.hidden)opener.focus()}
 opener.addEventListener('click',openSettings);
+/* Nouvelle date prévue : les semaines se recalculent toutes seules */
+document.getElementById('f-dpa').addEventListener('input',e=>{const v=e.target.value,f=document.getElementById('f-sa');if(!v||document.getElementById('f-birth').value)return;const w=String(Math.max(0,Math.floor(diff(today,add(parse(v),-280))/7)));f.value=w;f.dataset.auto=w});
 document.getElementById('openHelp').addEventListener('click',()=>{if(isFull()){go('aide');return}
   /* Pendant le démarrage : l'Aide s'ouvre par-dessus, « ‹ Retour » ramène au même écran */
   if(!ready())keepOnb(); helpPre=true; render(); window.scrollTo(0,0); const h=document.querySelector('#view h2'); if(h){h.tabIndex=-1;h.focus({preventScroll:true})} say('Aide')});
@@ -1804,10 +1805,10 @@ document.getElementById('settingsForm').addEventListener('submit',e=>{e.preventD
   S.job=document.getElementById('f-job').value; S.job2=document.getElementById('f-job2').value;
   S.nb=+document.getElementById('f-nb').value;S.rank=+document.getElementById('f-rank').value;
   const fsa=document.getElementById('f-sa'), sv2=parseInt(fsa.value,10);
-  if(fsa.value==='')delete S.saRef; else if(fsa.value!==fsa.dataset.was&&sv2>=3&&sv2<=42)S.saRef={w:sv2,on:iso(today)};
+  if(fsa.value===''||(fsa.dataset.auto!==undefined&&fsa.value===fsa.dataset.auto))delete S.saRef; else if(fsa.value!==fsa.dataset.was&&sv2>=3&&sv2<=42)S.saRef={w:sv2,on:iso(today)};
   S.dpa=document.getElementById('f-dpa').value;S.birth=document.getElementById('f-birth').value;
   /* On ne repose « Qu'as-tu déjà fait ? » que si les dates ont vraiment changé */
-  if(JSON.stringify([S.dpa,S.birth||'',S.nb,S.rank,S.saRef||null,S.job||'',S.job2||''])!==before&&(newSteps().length||newPays().length))S.reviewed=false;
+  /* Plus d'écran « Qu'as-tu déjà fait ? » après une correction : les dates passées restent dans Démarches (tour du 1/12) */
   save();closeSettings();render()});
 let resetArmed=false;
 document.getElementById('resetAll').addEventListener('click',e=>{
@@ -1822,6 +1823,7 @@ notifyDue();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifyDue()});
 })();
 </script>
+
 
 
 
