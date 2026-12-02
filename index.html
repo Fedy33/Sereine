@@ -700,7 +700,7 @@ const ICONS={
   care:sv('<path d="M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z"/>'),
   gift:sv('<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3.5 9h17M12 9v11M12 9c-1.5-3.5-5.5-4-5.5-1.5S10 9 12 9zm0 0c1.5-3.5 5.5-4 5.5-1.5S14 9 12 9z"/>')
 };
-const TABS=[['accueil','Accueil','home'],['demarches','Démarches','steps'],['garde','Garde','garde'],['argent','Argent','money'],['manger','Assiette','plate']];
+const TABS=[['accueil','Accueil','home'],['demarches','Démarches','steps'],['garde','Garde','garde'],['argent','Argent','money'],['manger','Je peux ?','plate']];
 let tab=(location.hash||'').slice(1); if(tab==='soutien')tab='aide'; if(!TABS.some(t=>t[0]===tab)&&tab!=='aide'&&tab!=='suivi'&&tab!=='bonsplans')tab='accueil';
 let stepFilter='todo', stepMore=false;
 
@@ -824,7 +824,7 @@ function vAccueil(){
     ['demarches','steps','Démarches',!todo.length?'Tout est fait':(od?od+' à faire maintenant. ':'')+'Prochaine : '+first.t,lateSteps?'late':od?'soon':''],
     ['argent','money','Argent',latePay?pl(latePay,'versement')+' en retard':pend?pend+' à vérifier':nextP?'Prochain : vers le '+fmt(nextP.d):'Aucun versement prévu',latePay?'late':pend?'soon':''],
     ['garde','garde','Garde',nc?'Nounou en congé le '+fmt(parse(nc.from)):rel?pl(rel,'relance')+' à faire':acc?'Une place est obtenue':act===0?'Aucune garde suivie':act+' garde'+(act>1?'s':'')+' suivie'+(act>1?'s':''),nc||rel?'soon':''],
-    ['manger','plate','Assiette','Je peux manger ça ?',''],
+    ['manger','plate','Je peux ?','Manger, beauté : oui ou non ?',''],
     ['bonsplans','gift','Bons plans','Échantillons et coffrets gratuits','']
   ];
   const TBG={demarches:'--c-sand',argent:'--c-sand',garde:'--c-sand',manger:'--c-sand',bonsplans:'--c-sand'};
@@ -1360,7 +1360,7 @@ function vMails(){
 }
 
 /* ---------- Je peux manger ça ? (repères officiels Santé publique France, sante.fr) ---------- */
-const FSRC={a:['sante.fr','https://www.sante.fr/node/7070507'],b:['sante.fr','https://www.sante.fr/listeriose-pendant-la-grossesse-quels-aliments-eviter'],c:['sante.fr','https://www.sante.fr/node/800433']};
+const FSRC={a:['sante.fr','https://www.sante.fr/node/7070507'],b:['sante.fr','https://www.sante.fr/listeriose-pendant-la-grossesse-quels-aliments-eviter'],c:['sante.fr','https://www.sante.fr/node/800433'],d:['1000-premiers-jours.fr','https://www.1000-premiers-jours.fr/fr/substances-chimiques-et-habitudes-de-consommation'],e:['ameli.fr','https://www.ameli.fr/assure/sante/devenir-parent/grossesse/grossesse-en-bonne-sante/grossesse-environnement/grossesse-environnement'],f:['ameli.fr','https://www.ameli.fr/assure/sante/themes/acne/traitement']};
 const FOOD=[
  ['Comté, emmental, gruyère, beaufort, parmesan','comte emmental gruyere beaufort parmesan pate pressee cuite','ok',"Oui : ce sont des fromages à pâte pressée cuite. Enlève la croûte.",'a'],
  ['Camembert, brie, munster, pont-l\'évêque','camembert brie munster pont l eveque pate molle','non',"À éviter pendant la grossesse : fromage à pâte molle, risque de listériose. Même pasteurisé.",'a'],
@@ -1401,7 +1401,20 @@ const FOOD=[
  ['Sodas, boissons énergisantes','coca cola soda boisson energisante','prec',"Ils contiennent de la caféine : à compter avec le café.",'c'],
  ['Produits enrichis en phytostérols','phytosterols margarine','non',"Déconseillés pendant la grossesse.",'c'],
  ['Compléments alimentaires','complement alimentaire complements vitamines','prec',"Pas sans en parler à ton médecin ou ta sage-femme.",'c'],
- ['Restes et plats cuisinés','restes plat cuisine','prec',"Réchauffe-les bien, mange-les tout de suite, et pas plus de 3 jours au frigo.",'a']
+ ['Restes et plats cuisinés','restes plat cuisine','prec',"Réchauffe-les bien, mange-les tout de suite, et pas plus de 3 jours au frigo.",'a'],
+ /* Beauté et soins : conseils de Santé publique France (1000-premiers-jours.fr) et de l'Assurance Maladie, vérifiés le 2/12/2026 */
+ ['Coloration, teinture, défrisage','coloration teinture cheveux meches balayage henne defrisage lissage decoloration','non',"À éviter pendant la grossesse : les produits de coloration et de défrisage sont déconseillés.",'d'],
+ ['Laque, spray coiffant, produits pour les cheveux','laque spray coiffant gel cheveux mousse coiffante shampoing sec produit capillaire','prec',"Mieux vaut les éviter, surtout en spray ou en aérosol.",'d'],
+ ['Parfum, eau de toilette','parfum eau de toilette eau de parfum brume parfumee','non',"Déconseillé pendant la grossesse.",'e'],
+ ['Huiles essentielles','huile essentielle huiles essentielles diffuseur aromatherapie','non',"Déconseillées pendant la grossesse, même naturelles : en diffuseur, en massage ou dans le bain.",'e'],
+ ['Maquillage','maquillage fond de teint mascara rouge a levres fard poudre anticernes','prec',"Possible, mais limite-le : moins de produits, une composition simple ou un logo environnemental.",'d'],
+ ['Vernis à ongles','vernis ongles dissolvant faux ongles gel semi permanent','prec',"Limite les produits sur les ongles pendant la grossesse.",'d'],
+ ['Crème hydratante, crème pour les vergetures','creme hydratante vergetures lait corps soin visage creme de jour huile corps','prec',"Oui, en restant simple : peu de produits, une composition courte ou un logo environnemental, sans huiles essentielles.",'d'],
+ ['Savon, gel douche, shampoing','savon gel douche shampoing shampooing apres shampoing dentifrice','ok',"Oui. Les produits qu'on rince sont préférables. Choisis une composition simple ou un logo environnemental.",'d'],
+ ['Déodorant','deodorant anti transpirant','prec',"Oui, avec une composition simple ou un logo environnemental. Évite les sprays.",'d'],
+ ['Lingettes, eau micellaire, lait démaquillant','lingette lingettes eau micellaire demaquillant lait demaquillant sans rincage','prec',"Évite les produits sans rinçage quand tu peux : préfère ceux qu'on rince.",'d'],
+ ['Produits « naturels » ou bio','naturel naturelle bio produit naturel cosmetique bio','prec',"Naturel ne veut pas dire sans risque : les huiles essentielles naturelles, par exemple, sont déconseillées. Regarde surtout une composition courte.",'e'],
+ ['Crème ou gel contre l\'acné aux rétinoïdes','acne bouton creme acne retinoide retinoides tretinoine adapalene tazarotene','non',"Contre-indiqués pendant la grossesse. Si tu en utilises, parles-en à ton médecin.",'f']
 ];
 const nrm=t=>String(t||'').toLowerCase().replace(/œ/g,'oe').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
 const FIDX=FOOD.map(f=>[' '+nrm(f[0]+' '+f[1])+' ',f]);
@@ -1423,10 +1436,10 @@ const FV={ok:'Oui',prec:'Avec précaution',non:'À éviter',info:'À vérifier'}
 const fCard=f=>`<div class="fcard"><div class="fh"><b>${esc(f[0])}</b><span class="fv ${f[2]}">${FV[f[2]]}</span></div><span>${esc(f[3])}</span>${f[4]?`<a class="small" href="${FSRC[f[4]][1]}" target="_blank" rel="noopener">Source : ${FSRC[f[4]][0]} ↗</a>`:''}</div>`;
 let foodQ='', bcHTML='';
 function foodResHTML(){
-  if(nrm(foodQ).length<2)return `<span class="label">Souvent demandés</span><div class="chips">${['Café','Camembert','Sushi','Saumon fumé','Jambon blanc','Œuf à la coque','Thon','Tiramisu'].map(x=>`<button type="button" data-fq="${x}">${x}</button>`).join('')}</div>`;
+  if(nrm(foodQ).length<2)return `<span class="label">Souvent demandés</span><div class="chips">${['Café','Camembert','Sushi','Saumon fumé','Jambon blanc','Thon','Coloration','Huiles essentielles','Vernis à ongles','Crème vergetures'].map(x=>`<button type="button" data-fq="${x}">${x}</button>`).join('')}</div>`;
   const r=foodFind(foodQ,4);
   if(r.length&&!foodExact(foodQ))return `<div class="fcard"><div class="fh"><b>${esc(foodQ)}</b><span class="fv info">${FV.info}</span></div><span>Je ne l'ai pas trouvé exactement dans ma liste. Demande à ta sage-femme, ton médecin ou ton pharmacien.</span></div><span class="label">Aliments proches</span>`+r.map(fCard).join('');
-  if(!r.length)return `<div class="fcard"><div class="fh"><b>${esc(foodQ)}</b><span class="fv info">${FV.info}</span></div><span>Je ne l'ai pas dans ma liste. Demande à ta sage-femme, ton médecin ou ton pharmacien.</span><span class="small muted">Les grands repères : viande et poisson bien cuits, pas de lait cru, pas d'alcool.</span></div>`;
+  if(!r.length)return `<div class="fcard"><div class="fh"><b>${esc(foodQ)}</b><span class="fv info">${FV.info}</span></div><span>Je ne l'ai pas dans ma liste. Demande à ta sage-femme, ton médecin ou ton pharmacien.</span><span class="small muted">Les grands repères : viande et poisson bien cuits, pas de lait cru, pas d'alcool. Côté beauté : peu de produits, ni parfum ni huiles essentielles.</span></div>`;
   return r.map(fCard).join('');
 }
 /* Code-barres : lu sur la photo, dans le téléphone. Seuls les chiffres partent vers Open Food Facts. */
@@ -1510,12 +1523,12 @@ function scanStop(){const rd=SCN;SCN=null;try{rd&&rd.reset()}catch(_){}
 const SRCH=sv('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>');
 function vManger(){
   return `<div class="panel">
-    ${phero('--c-rose','plate','Assiette','Je peux manger ça ?','Tape un aliment ou un plat. Réponses tirées des conseils officiels de Santé publique France.',null)}
-    <label class="sr" for="food-q">Aliment ou plat</label>
-    <input type="search" class="fq" id="food-q" placeholder="Ex. camembert, sushi, café" autocomplete="off" enterkeyhint="search" value="${esc(foodQ)}">
+    ${phero('--c-rose','plate','Au quotidien','Je peux manger ou utiliser ça ?','Tape un aliment, un plat ou un produit de beauté. Réponses tirées des conseils officiels de Santé publique France et de l\'Assurance Maladie.',null)}
+    <label class="sr" for="food-q">Aliment, plat ou produit de beauté</label>
+    <input type="search" class="fq" id="food-q" placeholder="Ex. sushi, café, coloration" autocomplete="off" enterkeyhint="search" value="${esc(foodQ)}">
     <div class="fres" id="food-res" aria-live="polite">${foodResHTML()}</div>
     <section class="card" aria-labelledby="bc-t" style="gap:12px">
-      <h3 id="bc-t">Un produit du magasin ?</h3>
+      <h3 id="bc-t">Un aliment du magasin ?</h3>
       <p class="small muted" style="margin:0">Vise son code-barres avec la caméra : l'app lit ses ingrédients et te signale ceux à éviter.</p>
       <button type="button" class="btn wide" id="bc-scan" data-bcscan="1">Scanner le code-barres</button>
       <button type="button" class="lnk" id="bc-snap" data-bcphoto="1" style="align-self:center">Ou prendre une photo</button><input type="file" accept="image/*" capture="environment" id="bc-photo" class="photo-in" tabindex="-1">
