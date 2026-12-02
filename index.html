@@ -95,7 +95,7 @@ button{font:inherit}
 .item .title{font-weight:700}
 .item .meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--muted)}
 .item.done .title{text-decoration:line-through;color:var(--muted)}
-.check{appearance:none;width:44px;height:44px;margin:-10px;flex:none;cursor:pointer;border:10px solid transparent;border-radius:17px;background:var(--surface);background-clip:padding-box;box-shadow:inset 0 0 0 2px var(--muted);display:grid;place-items:center}
+.check{appearance:none;width:44px;height:44px;margin:-10px;flex:none;cursor:pointer;border:10px solid transparent;border-radius:17px;background:var(--surface);background-clip:padding-box;box-shadow:inset 0 0 0 1.5px var(--field-line);display:grid;place-items:center}
 .check:checked{background-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
 .check:checked::after{content:"";width:10px;height:6px;border:2.5px solid var(--on-accent);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
 
@@ -149,7 +149,7 @@ select.inl{width:auto;min-height:44px;font-size:15px}
 .btn.wide{width:100%}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 .result{font-family:var(--display);font-size:30px;font-weight:500;font-variant-numeric:tabular-nums}
-textarea.tpl{width:100%;min-height:150px;font:inherit;font-size:15px;padding:12px;border-radius:var(--r-ctl);border:1px solid var(--field-line);background:var(--bg);color:var(--ink);resize:vertical}
+textarea.tpl{width:100%;min-height:150px;font:inherit;font-size:16px;padding:12px;border-radius:var(--r-ctl);border:1px solid var(--field-line);background:var(--bg);color:var(--ink);resize:vertical}
 
 /* Choix à gros boutons */
 .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -325,7 +325,7 @@ nav.tabs .in{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) repeat(3,minma
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--m-ok:#A9C7A2;--m-tired:#C8AA84;--m-over:#E2C178;--m-sad:#C4BAAE;--m-out:#EC9384}}
 :root[data-theme="dark"]{--m-ok:#A9C7A2;--m-tired:#C8AA84;--m-over:#E2C178;--m-sad:#C4BAAE;--m-out:#EC9384}
 .moods button .dot{width:18px;height:18px}
-.tcards .item.hot{background:var(--surface);border-color:var(--line);box-shadow:inset 3px 0 0 var(--accent)}
+.tcards .item.hot{background:var(--surface);border-color:color-mix(in srgb,var(--accent) 35%,var(--line));box-shadow:none}
 .tcards .item.hot.urg{background:var(--c-sand);border-color:transparent;box-shadow:none}
 .toast button{flex:none;min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:var(--bg);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 nav.tabs .pip{right:8px}
@@ -411,11 +411,11 @@ function defaults(){
   return {dpa:'', birth:'', example:false, nb:1, rank:0,
     done:{}, received:{}, asked:{}, nounouCheck:{}, mood:{},
     nounou:{h:40,w:46,t:4.2,k:0}, garde:[], suivi:{},
-    aides:{sit:'',rev:'',kids:'',brut:'',brut2:''}, job:'', job2:'', me:{}, reviewed:false, csn:false, cp:'', nn:{}, nnQ:{}, pjm:{}, nnH:{}, nnC:[]};
+    aides:{sit:'',rev:'',kids:'',brut:'',brut2:''}, job:'', job2:'', me:{}, reviewed:false, csn:false, cp:'', nn:{}, nnQ:{}, pjm:{}, nnH:{}, nnC:[], pasEncore:{}};
 }
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||defaults()}catch(e){S=defaults()}
-S=Object.assign(defaults(),S); S.nn=S.nn||{}; S.nnQ=S.nnQ||{}; S.pjm=S.pjm||{}; S.nnH=S.nnH||{}; S.nnC=S.nnC||[]; S.suivi=S.suivi||{}; S.aides=Object.assign(defaults().aides,S.aides||{}); if(S.aides.rev==='')S.aides.sit=''; S.asked=S.asked||{}; S.rvLater=S.rvLater||{}; S.notif=Object.assign({on:false,steps:true,pay:true,garde:true,days:3},S.notif||{}); S.notifSeen=S.notifSeen||{}; S.nb=+S.nb||1; S.rank=+S.rank||0; S.me=(S.me&&typeof S.me==='object')?S.me:{};
+S=Object.assign(defaults(),S); S.nn=S.nn||{}; S.nnQ=S.nnQ||{}; S.pjm=S.pjm||{}; S.nnH=S.nnH||{}; S.nnC=S.nnC||[]; S.pasEncore=(S.pasEncore&&typeof S.pasEncore==='object')?S.pasEncore:{}; S.suivi=S.suivi||{}; S.aides=Object.assign(defaults().aides,S.aides||{}); if(S.aides.rev==='')S.aides.sit=''; S.asked=S.asked||{}; S.rvLater=S.rvLater||{}; S.notif=Object.assign({on:false,steps:true,pay:true,garde:true,days:3},S.notif||{}); S.notifSeen=S.notifSeen||{}; S.nb=+S.nb||1; S.rank=+S.rank||0; S.me=(S.me&&typeof S.me==='object')?S.me:{};
 /* Anciennes données d'exemple : on repart de l'écran de démarrage */
 if(S.example){S.dpa='';S.example=false;S.garde=(S.garde||[]).filter(g=>!g.ex)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -539,7 +539,7 @@ const URG=['decl','decln'];
 function stepState(s){
   if(S.done[s.id])return ['ok','Fait'];
   const n=diff(s.d,today);
-  if(n<0)return URG.includes(s.id)?['late','À faire vite']:['soon','À faire maintenant'];
+  if(n<0)return URG.includes(s.id)?['late','En retard']:['soon','À faire maintenant'];
   if(n<=14)return ['soon',n===0?"Aujourd'hui":'Dans '+n+' jour'+(n>1?'s':'')];
   return ['idle','Avant le '+fmt(s.d)];
 }
@@ -784,7 +784,13 @@ function vAccueil(){
   }
   const todo=steps().filter(s=>!S.done[s.id]).sort((a,b)=>(stepState(b)[0]==='late')-(stepState(a)[0]==='late')||a.d-b.d);
   const first=todo[0];
-  const focus=first?(()=>{const [c,l]=stepState(first);return `<section class="sect">
+  const focus=first?(()=>{const [c,l]=stepState(first);
+    /* Date passée : on demande d'abord si c'est déjà fait, sans affoler */
+    if(first.d<today&&!S.pasEncore[first.id])return `<section class="sect">
+    <div class="focus"><span class="label">Ta prochaine démarche</span><h3>Déjà fait : ${esc(first.t.charAt(0).toLowerCase()+first.t.slice(1))} ?</h3>
+      <div class="meta"><span>Prévu avant le ${fmt(first.d)} · ${esc(first.org)}</span></div>
+      <div class="btns"><button class="btn" type="button" id="done-${first.id}" data-done="${first.id}" style="flex:1">Oui, déjà fait</button><button class="btn ghost" type="button" data-pasencore="${first.id}" style="flex:1">Pas encore</button></div></div></section>`;
+    return `<section class="sect">
     <div class="focus"><span class="label">Ta prochaine démarche</span><h3>${esc(first.t)}</h3>
       <div class="meta"><span class="st ${c}">${l}</span>${c!=='idle'&&first.d>today?`<span>· ${fmt(first.d)}</span>`:''}<span>· ${esc(first.org)}</span></div>
       <details class="more"><summary>Comment faire</summary><div class="detail"><span>${esc(first.x)}</span>${first.l?`<a href="${first.l[1]}" target="_blank" rel="noopener">Aller sur ${first.l[0]} ↗</a>`:''}</div></details>
@@ -1250,14 +1256,14 @@ function vVersements(seg){
   const got=all.filter(p=>S.received[p.id]);
   return `<div class="panel">
     ${phero('--c-sage','money','Argent',pending.length?'C\'est arrivé ?':'Rien à vérifier aujourd\'hui',pending.length?pending.length+' versement'+(pending.length>1?'s':'')+' prévu'+(pending.length>1?'s':'')+' : regarde ton compte':(got.length?got.length+' versement'+(got.length>1?'s':'')+' reçu'+(got.length>1?'s':''):'')+(got.length&&next.length?' · ':'')+(next.length?'Prochain vers le '+fmt(next[0].d):''),null)}${seg}
-    <div class="sect"><p class="muted" style="margin:0">Touche « C'est arrivé » quand l'argent est sur ton compte. S'il tarde, on t'aide à le réclamer.${multi()?' Prime et allocation de base sont versées pour chaque bébé.':''}</p>${rvLink()}</div>
+    <div class="sect"><p class="muted" style="margin:0">Touche « C'est arrivé » quand l'argent est sur ton compte. S'il tarde, on t'aide à le réclamer.${multi()?' Prime et allocation de base sont versées pour chaque bébé.':''}</p></div>
     ${pending.length?(bulk?`<section class="sect"><span class="label">Coche ce que tu as reçu</span>
       <div class="list">${pending.map(p=>`<div class="item"><input type="checkbox" class="check" id="bk-${p.id}" data-bk="${p.id}" checked><div class="body"><label class="title" for="bk-${p.id}">${esc(p.t)}</label><span class="small muted">${p.org} · ${fmt(p.d)}</span></div></div>`).join('')}</div>
       <div class="btns"><button class="btn" type="button" id="bk-ok" data-bkok="1">Valider</button><button class="btn ghost" type="button" id="bk-cancel" data-bkcancel="1">Annuler</button></div></section>`
-    :`<section class="sect"><div class="sect-head"><span class="label">C'est arrivé ? (${pending.length})</span>${pending.length>1?'<button class="iconbtn" type="button" id="bk-start" data-bkstart="1">Je coche un par un</button>':''}</div>
-      ${pending.length>1?`<button class="btn wide" type="button" id="pend-all" data-pendall="1">Tout est arrivé (${pending.length})</button>`:''}
+    :`<section class="sect"><div class="sect-head"><span class="label">C'est arrivé ? (${pending.length})</span></div>
       <div class="list">${(showAllPend?pending:pending.slice(0,3)).map(payRow).join('')}</div>
-      ${pending.length>3&&!showAllPend?`<button class="iconbtn" style="align-self:flex-start" type="button" id="pend-more" data-pendmore="1">Voir les ${pending.length-3} autres</button>`:''}</section>`):''}
+      ${pending.length>3&&!showAllPend?`<button class="iconbtn" style="align-self:flex-start" type="button" id="pend-more" data-pendmore="1">Voir les ${pending.length-3} autres</button>`:''}
+      ${pending.length>1?`<button class="lnk" style="align-self:flex-start" type="button" id="pend-all" data-pendall="1">Tout est arrivé d'un coup (${pending.length})</button>`:''}</section>`):''}
     <section class="sect"><span class="label">Prochains versements</span><div class="list">${next.map(payRow).join('')||'<div class="item muted">Plus aucun versement prévu.</div>'}</div></section>
     <details class="more"><summary>Tu prends le congé de naissance ?</summary><div class="detail">    <div class="field" role="group" aria-labelledby="csn-l"><span id="csn-l">Tu prends le congé de naissance ?</span>
       <div class="choices seg" style="grid-template-columns:1fr 1fr"><button type="button" id="csn-y" data-csn="1" aria-pressed="${!!S.csn}" style="min-height:48px">Oui</button><button type="button" id="csn-n" data-csn="0" aria-pressed="${!S.csn}" style="min-height:48px">Pas pour l'instant</button></div></div>
@@ -1668,7 +1674,8 @@ function render(){
   document.getElementById('openSettings').hidden=!full;
   if(full)helpPre=false;
   document.getElementById('openHelp').setAttribute('aria-current',(tab==='aide'&&full)||(helpPre&&!full)?'page':'false');
-  document.getElementById('view').innerHTML=helpPre&&!full?vAide():!on?vOnboarding():rv?vReview():(tab!=='accueil'&&tab!=='aide'&&tab!=='suivi'&&tab!=='bonsplans'?`<h1 class="sr">${(TABS.find(x=>x[0]===tab)||[])[1]||''}</h1>`:'')+VIEWS[tab]();
+  const srT={aide:'Aide et numéros d\'urgence',suivi:'Mon suivi',bonsplans:'Bons plans'};
+  document.getElementById('view').innerHTML=helpPre&&!full?'<h1 class="sr">'+srT.aide+'</h1>'+vAide():!on?vOnboarding():rv?vReview():(tab!=='accueil'&&tab!=='aide'&&tab!=='suivi'&&tab!=='bonsplans'?`<h1 class="sr">${(TABS.find(x=>x[0]===tab)||[])[1]||''}</h1>`:srT[tab]?`<h1 class="sr">${srT[tab]}</h1>`:'')+VIEWS[tab]();
   if(full)renderTabs();
   if(full&&tab==='garde'&&gView==='find')fillNear();
   if(fid||inView){const el=fid&&document.getElementById(fid);if(el)el.focus({preventScroll:true});else{const h=document.querySelector('#view h1,#view h2,#view h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
@@ -1737,6 +1744,7 @@ view.addEventListener('click',e=>{
   else if(b.dataset.gadd){gAdding=true;render();const i=document.getElementById('g-name');if(i)i.focus()}
   else if(b.dataset.gcancel){gAdding=false;render()}
   else if(b.dataset.gtype){gType=b.dataset.gtype;const v=document.getElementById('g-name').value;render();const i=document.getElementById('g-name');i.value=v;i.focus()}
+  else if(b.dataset.pasencore){S.pasEncore[b.dataset.pasencore]=iso(today);save();render();say('D\'accord, on garde cette démarche');const h=document.querySelector('.focus h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
   else if(b.dataset.done){S.done[b.dataset.done]=true;save();render();say('Marqué comme fait')}
   else if(b.dataset.sf){stepFilter=b.dataset.sf;stepMore=false;render()}
   else if(b.dataset.stmore){stepMore=true;render();const h=document.querySelector('#view h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
@@ -1861,6 +1869,7 @@ notifyDue();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifyDue()});
 })();
 </script>
+
 
 
 
