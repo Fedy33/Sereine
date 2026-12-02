@@ -399,7 +399,7 @@ const DAY=864e5;
 const today=new Date(); today.setHours(0,0,0,0);
 const iso=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const parse=s=>{if(!s)return null;const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
-const add=(d,n)=>new Date(d.getTime()+n*DAY);
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x}; /* jours de calendrier : juste malgré le changement d'heure */
 const diff=(a,b)=>Math.round((a-b)/DAY);
 const yr=d=>d.getFullYear()!==today.getFullYear()?{year:'numeric'}:{};
 const fmt=d=>d.toLocaleDateString('fr-FR',Object.assign({day:'numeric',month:'short'},yr(d)));
