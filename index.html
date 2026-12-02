@@ -333,6 +333,10 @@ nav.tabs .pip{right:8px}
 .tiles.big .tile{min-height:168px}
 .tiles.big .tile .tv{font-size:24px;white-space:nowrap}
 .tiles.big .tile .tv.tva{font-family:var(--body);font-size:16px;font-weight:700;color:var(--accent-ink)}
+/* Tour du 2/12 (2) : case Bons plans sur toute la largeur */
+.tiles.big #tile-bonsplans{grid-column:1/-1;min-height:0;display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:14px;row-gap:0}
+.tiles.big #tile-bonsplans .ic{grid-row:1/3;margin:0}
+.tiles.big #tile-bonsplans .tv{grid-row:1/3;grid-column:3;margin:0}
 /* Tour du 2/12 : 5 onglets, l'Aide reste en haut de chaque écran */
 @media (prefers-reduced-motion:no-preference){.panel{animation:in .25s ease-out}@keyframes in{from{transform:translateY(6px)}to{transform:none}}.ring .fg{transition:stroke-dashoffset .8s ease}}
 </style>
@@ -693,10 +697,11 @@ const ICONS={
   garde:sv('<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"/>'),
   money:sv('<path d="M4 7.5h13.5a2.5 2.5 0 0 1 2.5 2.5v7.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 7.5 15 4.5v3"/><circle cx="16" cy="13.75" r="1.25"/>'),
   plate:sv('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>'),
-  care:sv('<path d="M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z"/>')
+  care:sv('<path d="M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z"/>'),
+  gift:sv('<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3.5 9h17M12 9v11M12 9c-1.5-3.5-5.5-4-5.5-1.5S10 9 12 9zm0 0c1.5-3.5 5.5-4 5.5-1.5S14 9 12 9z"/>')
 };
 const TABS=[['accueil','Accueil','home'],['demarches','Démarches','steps'],['garde','Garde','garde'],['argent','Argent','money'],['manger','Assiette','plate']];
-let tab=(location.hash||'').slice(1); if(tab==='soutien')tab='aide'; if(!TABS.some(t=>t[0]===tab)&&tab!=='aide'&&tab!=='suivi')tab='accueil';
+let tab=(location.hash||'').slice(1); if(tab==='soutien')tab='aide'; if(!TABS.some(t=>t[0]===tab)&&tab!=='aide'&&tab!=='suivi'&&tab!=='bonsplans')tab='accueil';
 let stepFilter='todo', stepMore=false;
 
 function renderTabs(){
@@ -708,9 +713,9 @@ function renderTabs(){
   document.getElementById('tabs').innerHTML=TABS.map(([id,lab,ic])=>
     `<button type="button" id="tab-${id}" data-tab="${id}" ${tab===id?'aria-current="page"':''}><span class="ic">${ICONS[ic]}${badges[id]?`<span class="pip${soft[id]?' soft':''}"></span>`:''}</span>${lab}${badges[id]?`<span class="sr"> (${badges[id]} à voir)</span>`:''}</button>`).join('');
 }
-function go(t){scanStop();{const te=document.getElementById('toast');if(te&&!te.hidden){te.hidden=true;clearTimeout(toastT);toastUndo=null}}tab=t;try{history.replaceState(null,'','#'+tab)}catch(_){location.hash=tab}render();window.scrollTo(0,0);const tb=document.getElementById('tab-'+t);if(tb)tb.focus({preventScroll:true});say(t==='aide'?'Aide':t==='suivi'?'Mon suivi':(TABS.find(x=>x[0]===t)||[])[1]||'')}
+function go(t){scanStop();{const te=document.getElementById('toast');if(te&&!te.hidden){te.hidden=true;clearTimeout(toastT);toastUndo=null}}tab=t;try{history.replaceState(null,'','#'+tab)}catch(_){location.hash=tab}render();window.scrollTo(0,0);const tb=document.getElementById('tab-'+t);if(tb)tb.focus({preventScroll:true});say(t==='aide'?'Aide':t==='suivi'?'Mon suivi':t==='bonsplans'?'Bons plans':(TABS.find(x=>x[0]===t)||[])[1]||'')}
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)go(b.dataset.tab)});
-window.addEventListener('hashchange',()=>{let h=location.hash.slice(1);if(h==='soutien')h='aide';if((TABS.some(t=>t[0]===h)||h==='aide'||h==='suivi')&&h!==tab){tab=h;render()}});
+window.addEventListener('hashchange',()=>{let h=location.hash.slice(1);if(h==='soutien')h='aide';if((TABS.some(t=>t[0]===h)||h==='aide'||h==='suivi'||h==='bonsplans')&&h!==tab){tab=h;render()}});
 
 /* ---------- Écran de démarrage ---------- */
 let onb={nb:1,dpa:'',birth:'',rank:0,born:false};
@@ -807,16 +812,17 @@ function vAccueil(){
   const nc=S.nnC.find(c=>parse(c.to)>=today&&diff(parse(c.from),today)<=21);
   const pl=(n,w)=>n+' '+w+(n>1?'s':'');
   const fmtS=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
-  const V={demarches:!todo.length?'✓':od?String(od):fmtS(first.d),argent:latePay?String(latePay):pend?String(pend):nextP?fmtS(nextP.d):'—',garde:act?String(act):'',manger:''};
-  const VA={garde:'Ajouter ›',manger:'Chercher ›'};
+  const V={demarches:!todo.length?'✓':od?String(od):fmtS(first.d),argent:latePay?String(latePay):pend?String(pend):nextP?fmtS(nextP.d):'—',garde:act?String(act):'',manger:'',bonsplans:''};
+  const VA={garde:'Ajouter ›',manger:'Chercher ›',bonsplans:'Voir ›'};
   const T=[
     ['demarches','steps','Démarches',!todo.length?'Tout est fait':(od?od+' à faire maintenant. ':'')+'Prochaine : '+first.t,lateSteps?'late':od?'soon':''],
     ['argent','money','Argent',latePay?pl(latePay,'versement')+' en retard':pend?pend+' à vérifier':nextP?'Prochain : vers le '+fmt(nextP.d):'Aucun versement prévu',latePay?'late':pend?'soon':''],
     ['garde','garde','Garde',nc?'Nounou en congé le '+fmt(parse(nc.from)):rel?pl(rel,'relance')+' à faire':acc?'Une place est obtenue':act===0?'Aucune garde suivie':act+' garde'+(act>1?'s':'')+' suivie'+(act>1?'s':''),nc||rel?'soon':''],
-    ['manger','plate','Assiette','Je peux manger ça ?','']
+    ['manger','plate','Assiette','Je peux manger ça ?',''],
+    ['bonsplans','gift','Bons plans','Échantillons et coffrets gratuits','']
   ];
-  const TBG={demarches:'--c-sand',argent:'--c-sand',garde:'--c-sand',manger:'--c-sand'};
-  const TX={demarches:!todo.length?'Tout est fait':od?'À faire maintenant':'Prochaine : '+first.t,argent:latePay?(latePay>1?'Versements en retard':'Versement en retard'):pend?'À vérifier':nextP?'Prochain versement':'Aucun versement prévu',garde:nc?'Nounou en congé le '+fmt(parse(nc.from)):rel?pl(rel,'relance')+' à faire':acc?'Une place est obtenue':act>1?'Gardes suivies':act?'Garde suivie':'Ajoute une crèche',manger:'Je peux manger ça ?'};
+  const TBG={demarches:'--c-sand',argent:'--c-sand',garde:'--c-sand',manger:'--c-sand',bonsplans:'--c-sand'};
+  const TX={demarches:!todo.length?'Tout est fait':od?'À faire maintenant':'Prochaine : '+first.t,argent:latePay?(latePay>1?'Versements en retard':'Versement en retard'):pend?'À vérifier':nextP?'Prochain versement':'Aucun versement prévu',garde:nc?'Nounou en congé le '+fmt(parse(nc.from)):rel?pl(rel,'relance')+' à faire':acc?'Une place est obtenue':act>1?'Gardes suivies':act?'Garde suivie':'Ajoute une crèche',manger:'Je peux manger ça ?',bonsplans:'Échantillons gratuits'};
   const tiles=`<section class="sect" aria-label="Tout ton dossier"><div class="tiles big">${T.map(([g,ic,t,x,dot])=>`<button type="button" class="tile" id="tile-${g}" data-go="${g}" style="background:var(${TBG[g]})"><span class="ic">${ICONS[ic]}</span><b>${t}</b><span class="tx">${dot?`<i class="${dot}" aria-hidden="true"></i>`:''}${esc(TX[g])}</span><span class="tv${V[g]?'':' tva'}" aria-hidden="true">${esc(V[g]||VA[g]||'')}</span><span class="sr">${esc(x)}</span></button>`).join('')}</div></section>`;
   const endMat=add(B,conge().post*7);
   const csnCard=(!S.csnHide&&!S.done.csn&&today>=add(endMat,-60)&&diff(today,B)<270)?`<button type="button" class="newrow" id="csn-see" data-go="demarches"><span class="tagn">Nouveau</span><span class="wt"><b>Congé de naissance : 1 ou 2 mois en plus</b><span>À demander à ton employeur 1 mois avant</span></span><span class="chev muted" aria-hidden="true">›</span></button>`:'';
@@ -1516,6 +1522,27 @@ function vManger(){
 }
 
 
+/* ---------- Bons plans : offres gratuites vérifiées sur les sites officiels des marques (2/12/2026). Sereine n'est pas payée par ces marques. ---------- */
+const BPL=[
+ ['naiss',"La Boîte Rose","Des sacs gratuits avec des échantillons de soins, des bons de réduction et des conseils, de la grossesse jusqu'à 1 an.","Le sac grossesse (entre le 3e et le 6e mois) et le sac naissance sont remis par certaines maternités et sages-femmes : demande-le. L'enveloppe « Bébé grandit » arrive chez toi quand bébé a 4 à 6 mois. Inscris-toi sur le site pour savoir où les trouver.","Gratuit",'https://www.laboiterose.fr/fr/votre-programme-daccompagnement/coffrets-gratuits'],
+ ['naiss',"Kit d'essai Les Petits Culottés","6 couches au choix, de la taille 1 à 6, pour essayer.","Gratuit en pharmacie partenaire : le site montre celles qui en ont. Par la poste, il y a des frais d'envoi et un abonnement démarre environ 15 jours après : pense à l'arrêter si tu n'en veux pas. Un kit par famille.","Gratuit en pharmacie",'https://www.lespetitsculottes.com/fr/accueil/8-kit-d-essai.html'],
+ ['club',"Pampers Club","Des points à chaque paquet de couches scanné, à échanger contre des couches gratuites ou des bons de réduction.","Télécharge l'application Pampers Club et scanne le code dans chaque paquet. 200 points en plus pour chaque amie que tu invites.","Gratuit",'https://www.pampers.fr/club-app'],
+ ['club',"MyMustela","Des points sur tes achats, un bon pour l'anniversaire de bébé et des réductions chez des marques partenaires.","Crée un compte gratuit sur mustela.fr. Attention : seuls les achats sur mustela.fr comptent, pas ceux en pharmacie. Les points durent 1 an.","Gratuit",'https://www.mustela.fr/pages/votre-programme-de-fidelite'],
+ ['jum',"Les Petits Culottés pour jumeaux et triplés","Une réduction à vie sur l'abonnement de couches, en plus du kit d'essai.","Code DOUBLEBONHEUR : 8 % de moins pour 2 abonnements. Code TRIPLEBONHEUR : 10 % de moins pour 3 abonnements.","Réduction",'https://www.lespetitsculottes.com/blog/couche-gratuite-pour-jumeaux-et-autres-aides-pour-parents-de-jumeaux/'],
+ ['jum',"Jumeaux et Plus","Des réductions négociées pour les familles de jumeaux et plus : couches, matériel de puériculture, vacances, et un kit naissance d'eau minérale offert.","Il faut adhérer à l'association de ton département (adhésion payante). Elle te donne ensuite les codes. On y trouve aussi de l'entraide et du prêt de matériel.","Pour les adhérentes",'https://www.jumeaux-et-plus.fr/page/3851506-partenaires-nationaux']
+];
+const BPG=[['naiss','Coffrets et échantillons gratuits'],['club','Clubs de marques gratuits'],['jum','Pour les jumeaux et plus']];
+function vBonsPlans(){
+  const order=multi()?['jum','naiss','club']:['naiss','club','jum'];
+  const card=([g,t,what,how,tag,l])=>`<div class="fcard"><div class="fh"><b>${esc(t)}</b><span class="fv ${tag==='Gratuit'||tag==='Gratuit en pharmacie'?'ok':'info'}">${esc(tag)}</span></div><span>${esc(what)}</span><details class="more"><summary>Comment l'avoir</summary><div class="detail"><span>${esc(how)}</span><a href="${l}" target="_blank" rel="noopener">Voir l'offre sur le site officiel ↗</a></div></details></div>`;
+  return `<div class="panel">
+    <button type="button" class="lnk" data-go="accueil" style="align-self:flex-start">‹ Accueil</button>
+    ${phero('--c-sand','gift','Bons plans','Des cadeaux pour toi et bébé','Échantillons, coffrets et réductions gratuits, vérifiés sur le site de chaque marque.',null)}
+    ${order.map(k=>{const L=BPL.filter(x=>x[0]===k);return `<section class="sect"><span class="label">${BPG.find(g=>g[0]===k)[1]}</span><div class="fres">${L.map(card).join('')}</div></section>`}).join('')}
+    <p class="small muted" style="margin:0">Offres vérifiées le 2 décembre 2026. Elles peuvent changer : lis bien les conditions sur le site de la marque. Sereine n'est pas payée par ces marques et ne partage pas tes données avec elles.</p>
+  </div>`;
+}
+
 /* ---------- Mon suivi : calendrier officiel des examens (service-public.fr R41832, A15640) ---------- */
 const SUIVI=[
  [3,'c1',"1re consultation prénatale","Avant la fin du 3e mois : examen complet, prise de sang, et déclaration de grossesse."],
@@ -1628,7 +1655,7 @@ function vReview(){
     <div style="position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:3;display:flex;flex-direction:column;gap:8px"><p class="small" id="rv-msg" aria-live="polite" style="margin:0;color:var(--late);font-weight:700;background:var(--bg);border-radius:8px"></p><button class="btn wide" type="submit" id="rv-submit" style="box-shadow:0 6px 18px color-mix(in srgb,#000 18%,transparent)">${rvSteps||rvPay?'C\'est bon':'Je verrai plus tard'}</button></div>
   </form>`;
 }
-const VIEWS={suivi:vSuivi,accueil:vAccueil,demarches:vDemarches,garde:vGarde,argent:vArgent,aide:vAide,manger:vManger};
+const VIEWS={bonsplans:vBonsPlans,suivi:vSuivi,accueil:vAccueil,demarches:vDemarches,garde:vGarde,argent:vArgent,aide:vAide,manger:vManger};
 function render(){
   const a=document.activeElement; const inView=!!(a&&a!==document.body&&document.getElementById('view').contains(a)); const fid=inView&&a.id?a.id:null;
   const on=ready(); const rv=on&&needsReview(); const full=on&&!rv;
@@ -1637,7 +1664,7 @@ function render(){
   document.getElementById('openSettings').hidden=!full;
   if(full)helpPre=false;
   document.getElementById('openHelp').setAttribute('aria-current',(tab==='aide'&&full)||(helpPre&&!full)?'page':'false');
-  document.getElementById('view').innerHTML=helpPre&&!full?vAide():!on?vOnboarding():rv?vReview():(tab!=='accueil'&&tab!=='aide'&&tab!=='suivi'?`<h1 class="sr">${(TABS.find(x=>x[0]===tab)||[])[1]||''}</h1>`:'')+VIEWS[tab]();
+  document.getElementById('view').innerHTML=helpPre&&!full?vAide():!on?vOnboarding():rv?vReview():(tab!=='accueil'&&tab!=='aide'&&tab!=='suivi'&&tab!=='bonsplans'?`<h1 class="sr">${(TABS.find(x=>x[0]===tab)||[])[1]||''}</h1>`:'')+VIEWS[tab]();
   if(full)renderTabs();
   if(full&&tab==='garde'&&gView==='find')fillNear();
   if(fid||inView){const el=fid&&document.getElementById(fid);if(el)el.focus({preventScroll:true});else{const h=document.querySelector('#view h1,#view h2,#view h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
