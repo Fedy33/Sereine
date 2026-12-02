@@ -315,7 +315,7 @@ header.top .iconbtn{white-space:nowrap}
 .grid2>*{min-width:0} .grid2 input{min-width:0;max-width:100%}
 nav.tabs button{font-size:14px;letter-spacing:-.02em;padding:0;min-width:0}
 /* Tour du 29/11 : libellés à 14px, « Démarches » a un peu plus de place */
-nav.tabs .in{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) repeat(4,minmax(0,1fr))}
+nav.tabs .in{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) repeat(3,minmax(0,1fr))}
 @media (max-width:359px){nav.tabs button{font-size:13px}}
 /* Message « Noté » avec Annuler */
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:15;width:calc(100% - 32px);max-width:448px;background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:15px}
@@ -333,6 +333,7 @@ nav.tabs .pip{right:8px}
 .tiles.big .tile{min-height:168px}
 .tiles.big .tile .tv{font-size:24px;white-space:nowrap}
 .tiles.big .tile .tv.tva{font-family:var(--body);font-size:16px;font-weight:700;color:var(--accent-ink)}
+/* Tour du 2/12 : 5 onglets, l'Aide reste en haut de chaque écran */
 @media (prefers-reduced-motion:no-preference){.panel{animation:in .25s ease-out}@keyframes in{from{transform:translateY(6px)}to{transform:none}}.ring .fg{transition:stroke-dashoffset .8s ease}}
 </style>
 
@@ -557,7 +558,7 @@ function payState(p){
   if(S.received[p.id])return ['ok','Reçu'];
   const n=diff(today,p.d);
   if(S.rvLater&&S.rvLater[p.id]&&parse(S.rvLater[p.id])>=add(p.d,p.grace))return ['soon','À vérifier'];
-  if(n>p.grace)return ['late','En retard'];
+  if(n>p.grace)return S.asked[p.id]?['late','En retard']:['soon','À vérifier'];
   if(S.asked[p.id])return ['soon','Pas encore reçu'];
   if(n>=0)return ['soon',"Devrait être arrivé"];
   if(n>=-14)return ['soon','Bientôt'];
@@ -682,7 +683,7 @@ function vNounou(){
     <p class="small muted" style="margin:0">Une question sur le contrat ou le salaire ? Le Relais Petite Enfance de ta ville répond gratuitement.</p>
   </div>`;
 }
-const relanceDue=()=>S.garde.filter(g=>g.relance&&g.status!=='Refusée'&&g.status!=='Acceptée'&&parse(g.relance)<=today);
+const relanceDue=()=>S.garde.filter(g=>g.relance&&g.status!=='À contacter'&&g.status!=='Refusée'&&g.status!=='Acceptée'&&parse(g.relance)<=today);
 
 /* ---------- Onglets ---------- */
 const sv=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -694,7 +695,7 @@ const ICONS={
   plate:sv('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>'),
   care:sv('<path d="M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z"/>')
 };
-const TABS=[['accueil','Accueil','home'],['demarches','Démarches','steps'],['garde','Garde','garde'],['argent','Argent','money'],['manger','Assiette','plate'],['aide','Aide','care']];
+const TABS=[['accueil','Accueil','home'],['demarches','Démarches','steps'],['garde','Garde','garde'],['argent','Argent','money'],['manger','Assiette','plate']];
 let tab=(location.hash||'').slice(1); if(tab==='soutien')tab='aide'; if(!TABS.some(t=>t[0]===tab)&&tab!=='aide'&&tab!=='suivi')tab='accueil';
 let stepFilter='todo', stepMore=false;
 
@@ -776,7 +777,7 @@ function vAccueil(){
     big=pill; pill=S.nb>=2?'Tes bébés':'Ton bébé';
     pct=Math.min(100,d/365*100); rN=w||d; rL=w?'SEMAINES':'JOURS';
   }
-  const todo=steps().filter(s=>!S.done[s.id]).sort((a,b)=>a.d-b.d);
+  const todo=steps().filter(s=>!S.done[s.id]).sort((a,b)=>(stepState(b)[0]==='late')-(stepState(a)[0]==='late')||a.d-b.d);
   const first=todo[0];
   const focus=first?(()=>{const [c,l]=stepState(first);return `<section class="sect">
     <div class="focus"><span class="label">Ta prochaine démarche</span><h3>${esc(first.t)}</h3>
@@ -834,7 +835,7 @@ function stepRow(s){
   const hot=!S.done[s.id]&&diff(s.d,today)<=7;
   return `<div class="item ${S.done[s.id]?'done':''}${hot?' hot':''}${hot&&c==='late'?' urg':''}">
     <input type="checkbox" class="check" id="st-${s.id}" data-step="${s.id}" ${S.done[s.id]?'checked':''} aria-label="C'est fait : ${esc(s.t)}">
-    <div class="body"><label class="title" for="st-${s.id}">${esc(s.t)}</label>
+    <div class="body"><span class="title">${esc(s.t)}</span>
       <div class="meta"><span class="st ${c}">${l}</span><span>· ${esc(s.org)}</span>${s.ph==='n'&&!S.birth&&!S.done[s.id]?'<span>· date estimée</span>':''}</div>
       <details class="more"><summary>Comment faire</summary><div class="detail"><span>${esc(s.x)}</span>${s.l?`<a href="${s.l[1]}" target="_blank" rel="noopener">Aller sur ${s.l[0]} ↗</a>`:''}</div></details>
       ${(L=>L?tplBox('s-'+s.id,L[0],null,L[1]):'')(stepLetter(s))}
@@ -1007,11 +1008,11 @@ const capMsg=t=>t>CAP_AM?`La Caf ne prend en compte le coût de l'heure (salaire
 function vGarde(){
   const act=activeGarde().length; const acc=S.garde.some(g=>g.status==='Acceptée'); const rd=relanceDue().length;
   const rows=S.garde.map(g=>{
-    const due=g.relance&&parse(g.relance)<=today&&g.status!=='Refusée'&&g.status!=='Acceptée';
+    const due=g.relance&&g.status!=='À contacter'&&parse(g.relance)<=today&&g.status!=='Refusée'&&g.status!=='Acceptée';
     const c=g.status==='Acceptée'?'ok':g.status==='Refusée'?'late':due?'soon':'idle';
     return `<div class="item"><div class="body">
       <div class="title">${esc(g.name)}</div>
-      <div class="meta"><span class="st ${c}">${esc(g.status)}</span><span>· ${esc(g.type)}</span>${g.relance&&c!=='ok'&&c!=='late'?`<span>· ${due?'relance à faire':'relance le '+fmt(parse(g.relance))}</span>`:''}</div>
+      <div class="meta"><span class="st ${c}">${esc(g.status)}</span><span>· ${esc(g.type)}</span>${g.status==='À contacter'?'<span>· à appeler</span>':g.relance&&c!=='ok'&&c!=='late'?`<span>· ${due?'relance à faire':'relance le '+fmt(parse(g.relance))}</span>`:''}</div>
       <div class="btns" style="margin-top:6px;align-items:center">
         <select class="inl" data-gstat="${g.id}" id="gs-${g.id}" aria-label="Statut : ${esc(g.name)}">${STATUSES.map(s=>`<option ${s===g.status?'selected':''}>${s}</option>`).join('')}</select>
         ${due?`<button class="btn sm" data-grel="${g.id}" id="gr-${g.id}" type="button">J'ai relancé</button>`:''}
@@ -1019,14 +1020,14 @@ function vGarde(){
       </div></div></div>`}).join('');
   const n=S.nounou; const nk=+n.k||S.nb; const monthly=n.t*n.h*Math.min(52,n.w)/12*nk;
   const summary=acc?'Une place est obtenue. Bravo !'
-    :`${act===0?'Aucune garde suivie':act+' garde'+(act>1?'s':'')+' suivie'+(act>1?'s':'')}${rd?' · '+rd+' relance'+(rd>1?'s':'')+' à faire':''}. ${act<3?'Ajoute 3 lieux pour plus de chances.':'C’est bien, continue de relancer.'}`;
+    :`${act===0?'Aucune garde suivie':act+' garde'+(act>1?'s':'')+' suivie'+(act>1?'s':'')}${rd?' · '+rd+' relance'+(rd>1?'s':'')+' à faire':''}. ${act<3?'Ajoute encore '+(3-act)+' lieu'+(3-act>1?'x':'')+' pour plus de chances.':'C’est bien, continue de relancer.'}`;
   const GT=[['Crèche','Crèche'],['Micro-crèche','Micro-crèche'],['Assistante maternelle','Nounou agréée'],['Garde à domicile','Nounou à la maison']];
   const form=gAdding?`<form class="card" id="gForm">
       <h3>Nouvelle garde</h3>
       <div class="field" role="group" aria-labelledby="g-type-l"><span id="g-type-l">C'est quoi ?</span>
         <div class="choices" style="grid-template-columns:1fr 1fr">${GT.map(([v,l])=>`<button type="button" id="gt-${v.replace(/\W+/g,'')}" data-gtype="${v}" aria-pressed="${gType===v}" style="min-height:52px">${l}</button>`).join('')}</div></div>
       <label class="field">Son nom<input id="g-name" required placeholder="${gType==='Assistante maternelle'||gType==='Garde à domicile'?'Ex. Sophie Martin':'Ex. Crèche Les Petits Pas'}"></label>
-      <p class="small muted" style="margin:0">On te rappellera de la relancer dans 2 semaines.</p>
+      <p class="small muted" style="margin:0">Une fois ton dossier envoyé, on te rappellera de relancer 2 semaines après.</p>
       <div class="btns"><button class="btn" type="submit">Ajouter</button><button class="btn ghost" type="button" id="g-cancel" data-gcancel="1">Annuler</button></div>
     </form>`:`<button class="btn ghost wide" type="button" id="g-add" data-gadd="1">+ Ajouter une crèche ou une nounou</button>`;
   if(gView==='nounou')return vNounou();
@@ -1265,7 +1266,7 @@ function reminders(){
   const N=S.notif, dB=+N.days||3, out=[];
   if(N.steps)steps().filter(s=>!S.done[s.id]&&s.d>=today).forEach(s=>{const w=add(s.d,-dB);out.push({id:'s-'+s.id+'-'+iso(s.d),when:w<today?today:w,title:s.t,body:(diff(s.d,today)===0?"C'est aujourd'hui":"À faire avant le "+fmtL(s.d))+' · '+s.org})});
   if(N.pay)payments().filter(p=>!S.received[p.id]&&add(p.d,1)>=today).forEach(p=>out.push({id:'p-'+p.id,when:add(p.d,1),title:p.t+" : c'est arrivé ?",body:'Prévu le '+fmtL(p.d)+'. Regarde ton compte, puis note-le dans Sereine.'}));
-  if(N.garde)S.garde.filter(g=>g.relance&&g.status!=='Refusée'&&g.status!=='Acceptée'&&parse(g.relance)>=today).forEach(g=>out.push({id:'g-'+g.id+'-'+g.relance,when:parse(g.relance),title:'Relancer '+g.name,body:"Un petit appel ou un mail pour garder ta demande en tête de liste."}));
+  if(N.garde)S.garde.filter(g=>g.relance&&g.status!=='À contacter'&&g.status!=='Refusée'&&g.status!=='Acceptée'&&parse(g.relance)>=today).forEach(g=>out.push({id:'g-'+g.id+'-'+g.relance,when:parse(g.relance),title:'Relancer '+g.name,body:"Un petit appel ou un mail pour garder ta demande en tête de liste."}));
   return out.sort((a,b)=>a.when-b.when);
 }
 const notifOK=()=>{try{return 'Notification' in window&&Notification.permission==='granted'}catch(_){return false}};
@@ -1657,7 +1658,7 @@ view.addEventListener('change',e=>{
   else if(t.dataset.ck){S[t.dataset.ck][t.dataset.ckid]=t.checked;save();render()}
   else if(t.id==='nn-start'){S.nn.start=t.value;save();render()}
   else if(t.dataset.nf){S.notif[t.dataset.nf]=t.checked;save();render()}
-  else if(t.dataset.gstat){const g=S.garde.find(x=>x.id===t.dataset.gstat);g.status=t.value;save();render()}
+  else if(t.dataset.gstat){const g=S.garde.find(x=>x.id===t.dataset.gstat);if(t.value==='Dossier envoyé'&&g.status!==t.value)g.relance=iso(add(today,14));g.status=t.value;save();render()}
   else if(t.id==='o-dpa'){onb.dpa=t.value;onb.pastOk=false}
   else if(t.id==='bc-photo'){bcFromPhoto(t.files&&t.files[0]);t.value=''}
   else if(t.id==='a-sit'){S.aides.sit=t.value;save();updAides();toAides()}
@@ -1829,6 +1830,7 @@ notifyDue();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifyDue()});
 })();
 </script>
+
 
 
 
