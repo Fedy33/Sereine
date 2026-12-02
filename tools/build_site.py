@@ -1,10 +1,27 @@
 import re,shutil,os,json
 import sys
 # Usage : python3 tools/build_site.py <page.html publiée par l'artifact, sans l'enveloppe> <dossier du dépôt>
-SRC,REPO=sys.argv[1],sys.argv[2]
-src=open(SRC).read()
-if src.lstrip().lower().startswith('<!doctype'):
-    lines=src.split('\n'); src='\n'.join(lines[1:-1] if lines[-1].strip()=='</body></html>' else lines[1:])
+#   Avant d'écrire le site : range l'app dans src/ (tools/sources.py) et lance le contrôle des dates et
+#   des montants (tests/controle.js). Si un seul contrôle échoue, rien n'est écrit.
+#   --sans-controle : saute le contrôle (à éviter).
+import subprocess,tempfile
+ARGS=[a for a in sys.argv[1:] if not a.startswith('--')]
+SRC,REPO=ARGS[0],ARGS[1]
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import sources
+src=sources.strip_envelope(open(SRC,newline='').read())
+parts=sources.decouper(src); sources.ecrire(parts,os.path.join(REPO,'src'))
+assert sources.assembler(os.path.join(REPO,'src'))==src
+print('sources ok :',len(parts),'fichiers dans src/')
+if '--sans-controle' not in sys.argv:
+    t=os.path.join(tempfile.mkdtemp(),'controle.html')
+    open(t,'w',newline='').write(sources.assembler(os.path.join(REPO,'src'),test=True))
+    try:
+        r=subprocess.run(['node',os.path.join(REPO,'tests','controle.js'),t])
+    except FileNotFoundError:
+        r=None; print('ATTENTION : node est introuvable, contrôle impossible.')
+    if r is not None and r.returncode!=0:
+        print('Contrôle en échec : le site n\'est PAS mis à jour.'); sys.exit(1)
 head='''<!doctype html>
 <html lang="fr"><head>
 <meta charset="utf-8">

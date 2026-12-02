@@ -1,0 +1,26 @@
+# Ordre d'assemblage de l'app (tools/sources.py). Ne pas modifier à la main.
+entete.html
+styles/1-ecrans.css
+styles/2-leaflet.css
+styles/3-retouches.css
+page.html
+js/00-socle.js
+js/01-situation-travail.js
+js/02-demarches.js
+js/03-versements.js
+js/04-garde.js
+js/05-onglets.js
+js/06-ecran-demarrage.js
+js/07-accueil.js
+js/08-demarches-ecran.js
+js/09-garde-ecran.js
+js/10-argent.js
+js/11-rappels.js
+js/12-mails-aides.js
+js/13-peux-manger.js
+js/14-bons-plans.js
+js/15-suivi.js
+js/16-aide.js
+js/17-evenements.js
+js/18-dates.js
+fin.html

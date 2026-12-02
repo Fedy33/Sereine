@@ -1,0 +1,93 @@
+.phero{border-radius:28px;padding:22px;display:flex;gap:16px;align-items:center;border:1px solid var(--hero-line)}
+.phero .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.phero h2{font-size:26px;line-height:1.15}
+.phero .pi{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--surface) 70%,transparent);color:var(--accent)}
+.phero .pi svg{width:28px;height:28px}
+.pbar{height:8px;border-radius:9px;background:color-mix(in srgb,var(--surface) 70%,transparent);overflow:hidden;margin-top:8px}
+.pbar i{display:block;height:100%;background:var(--accent);border-radius:9px}
+.tcards{display:flex;flex-direction:column;gap:10px}
+.tcards .item{border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);padding:16px}
+.tcards .item.hot{background:var(--c-sand);border-color:transparent}
+.mo{font-family:var(--display);font-size:20px;margin:6px 0 0}
+.fsearch{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 16px;background:var(--surface);border:1px solid var(--field-line);border-radius:999px;color:var(--muted);font:inherit;font-size:16px;cursor:pointer;width:100%;text-align:left}
+.fsearch svg{width:22px;height:22px;color:var(--accent);flex:none}
+.fq{font:inherit;font-size:17px;min-height:52px;padding:12px 16px 12px 46px;border-radius:999px;border:1px solid var(--field-line);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%238A6D4E' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 16px center;color:var(--ink);width:100%}
+.fres{display:flex;flex-direction:column;gap:10px}
+.fcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:16px;display:flex;flex-direction:column;gap:6px}
+.fcard .fh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.fcard b{font-size:17px}
+.fv{flex:none;font-size:14px;font-weight:700;border-radius:999px;padding:4px 12px;white-space:nowrap}
+.fv.ok{background:var(--ok-soft);color:var(--ok)} .fv.prec{background:var(--soon-soft);color:var(--soon)} .fv.non{background:var(--late-soft);color:var(--late)} .fv.info{background:var(--accent-soft);color:var(--accent-ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:0 16px;font-size:15px;cursor:pointer}
+.photo-in{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.tiles.big{gap:12px}
+.tiles.big .tile{min-height:190px;border:0;border-radius:24px;padding:18px;gap:4px}
+.tiles.big .tile .ic{background:color-mix(in srgb,var(--surface) 75%,transparent);width:44px;height:44px;margin-bottom:6px}
+.tiles.big .tile b{font-size:19px}
+.tiles.big .tile .tv{margin-top:auto;font-family:var(--display);font-size:28px;line-height:1.1;font-variant-numeric:lining-nums;color:var(--ink)}
+.tiles.big .tile .tvs{font-family:var(--body);font-size:15px;color:var(--muted)}
+.tiles.big .tile .tv svg{width:28px;height:28px;color:var(--accent)}
+.tiles.big .tile>span.tx{font-size:15px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tiles.big .tile .tx i{display:inline-block;vertical-align:middle;margin:-2px 6px 0 0;width:8px;height:8px;border-radius:50%;background:var(--soon)}
+.tiles.big .tile .tx i.late{background:var(--late)}
+.heroH{background:linear-gradient(160deg,var(--hero-a),var(--hero-b));border:1px solid var(--hero-line);border-radius:28px;padding:22px;display:flex;gap:18px;align-items:center}
+.heroH .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.heroH h1{font-size:26px;line-height:1.15}
+@media (max-width:340px){.heroH{flex-direction:column;align-items:flex-start}}
+/* Lisibilité et cibles tactiles */
+.heroH .lnk,.tcards .item.hot summary,.tcards .item.hot a{color:var(--accent-ink)}
+.leaflet-container a.leaflet-popup-close-button{width:44px;height:44px;font:24px/44px var(--body)}
+.leaflet-touch .leaflet-bar a,.leaflet-control-zoom a{width:44px;height:44px;line-height:44px}
+html{scroll-padding-top:72px;scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+a.call{color:var(--ink);text-decoration:none}
+::placeholder{color:var(--muted);opacity:1}
+header.top .iconbtn{white-space:nowrap}
+@media (max-width:400px){.brand{font-size:21px;gap:8px}.brand svg{width:22px;height:22px}header.top .topbtns{gap:6px}header.top .iconbtn{padding:0 10px;gap:5px}}
+/* Tour du 24/11 : boutons de choix plus légers, choix actif bien visible, onglets à 6 */
+.choices:not(.seg) button{font-weight:500;background:var(--bg);border-color:transparent;box-shadow:inset 0 0 0 1px var(--field-line)}
+.choices:not(.seg) button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);box-shadow:none;font-weight:700}
+.choices.jobs{display:flex;flex-wrap:wrap;gap:8px}
+.choices.jobs button{min-height:44px;border-radius:999px;padding:0 16px}
+.choices.seg button{white-space:nowrap}
+.choices.seg button[aria-pressed="true"]{box-shadow:0 1px 2px rgba(46,40,34,.10);font-weight:700}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .choices.seg button[aria-pressed="true"]{box-shadow:none}}
+:root[data-theme="dark"] .choices.seg button[aria-pressed="true"]{box-shadow:none}
+/* Tour du 30/11 : choix actif en pastille douce, recherche dans Démarches */
+.st-q{margin-bottom:-8px}
+/* Tour du 30/11 (2) : titres et arrondis pareils partout */
+.card>h3,.focus>h3,.focus h3,.card section>h3{font-size:20px;line-height:1.3}
+.note b{font-family:var(--display);font-weight:500;font-size:20px;line-height:1.3}
+.heroH,.phero,.heroA{border-radius:24px}
+.tiles.big .tile{border-radius:var(--r-card)}
+.phero .pi{border-radius:14px}
+.phero h2,.heroH h1{font-size:26px;line-height:1.15}
+.note b{font-weight:500;font-size:19px}
+/* Tour du 26/11 : rien ne dépasse de l'écran */
+.grid2>*{min-width:0} .grid2 input{min-width:0;max-width:100%}
+nav.tabs button{font-size:14px;letter-spacing:-.02em;padding:0;min-width:0}
+/* Tour du 29/11 : libellés à 14px, « Démarches » a un peu plus de place */
+nav.tabs .in{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) repeat(3,minmax(0,1fr))}
+@media (max-width:359px){nav.tabs button{font-size:13px}}
+/* Message « Noté » avec Annuler */
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:15;width:calc(100% - 32px);max-width:448px;background:var(--ink);color:var(--bg);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:15px}
+.toast span{flex:1;min-width:0}
+/* Tour du 29/11 (2) : couleurs plus calmes */
+:root{--m-ok:#A9BFA0;--m-tired:#C9B08E;--m-over:#D8BE86;--m-sad:#B8ADA2;--m-out:#D49A8C}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--m-ok:#A9C7A2;--m-tired:#C8AA84;--m-over:#E2C178;--m-sad:#C4BAAE;--m-out:#EC9384}}
+:root[data-theme="dark"]{--m-ok:#A9C7A2;--m-tired:#C8AA84;--m-over:#E2C178;--m-sad:#C4BAAE;--m-out:#EC9384}
+.moods button .dot{width:18px;height:18px}
+.tcards .item.hot{background:var(--surface);border-color:color-mix(in srgb,var(--accent) 35%,var(--line));box-shadow:none}
+.tcards .item.hot.urg{background:var(--c-sand);border-color:transparent;box-shadow:none}
+.toast button{flex:none;min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:var(--bg);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+nav.tabs .pip{right:8px}
+/* Tour du 1/12 : accueil, un seul beige, valeurs sur une ligne */
+.tiles.big .tile{min-height:168px}
+.tiles.big .tile .tv{font-size:24px;white-space:nowrap}
+.tiles.big .tile .tv.tva{font-family:var(--body);font-size:16px;font-weight:700;color:var(--accent-ink)}
+/* Tour du 2/12 (2) : case Bons plans sur toute la largeur */
+.tiles.big #tile-bonsplans{grid-column:1/-1;min-height:0;display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:14px;row-gap:0}
+.tiles.big #tile-bonsplans .ic{grid-row:1/3;margin:0}
+.tiles.big #tile-bonsplans .tv{grid-row:1/3;grid-column:3;margin:0}
+/* Tour du 2/12 : 5 onglets, l'Aide reste en haut de chaque écran */
+@media (prefers-reduced-motion:no-preference){.panel{animation:in .25s ease-out}@keyframes in{from{transform:translateY(6px)}to{transform:none}}.ring .fg{transition:stroke-dashoffset .8s ease}}

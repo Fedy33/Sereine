@@ -1,0 +1,11 @@
+{
+  "appId": "fr.sereine.app",
+  "appName": "Sereine",
+  "webDir": "www",
+  "backgroundColor": "#FBF8F3",
+  "ios": { "contentInset": "never", "scheme": "Sereine" },
+  "android": { "backgroundColor": "#FBF8F3" },
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#8A6D4E" }
+  }
+}

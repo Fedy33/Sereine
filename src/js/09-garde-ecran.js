@@ -1,0 +1,162 @@
+/* ---------- Garde ---------- */
+const NEAR={}; let nearType='all', nearShown=[];
+const NT={creche:'Crèche',micro:'Micro-crèche',mam:'Maison d’assistantes maternelles',domicile:'Garde à domicile',rpe:'Relais Petite Enfance',autre:'Accueil petite enfance'};
+const NT2G={creche:'Crèche',micro:'Micro-crèche',mam:'Assistante maternelle',domicile:'Garde à domicile',autre:'Autre'};
+const depOf=cp=>cp.startsWith('97')?cp.slice(0,3):cp.startsWith('20')?(+cp<20200?'2A':'2B'):cp.slice(0,2);
+const km=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return 6371*Math.hypot(x,y)};
+const mapQ=x=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x[0]+', '+x[1]);
+const mapD=x=>x[4]!=null?'https://www.google.com/maps/dir/?api=1&destination='+x[4]+','+x[5]:mapQ(x);
+async function fillNear(){
+  const box=document.getElementById('near-list'); if(!box)return;
+  const cp=S.cp||''; if(!/^\d{5}$/.test(cp)){box.innerHTML='';return}
+  loadLeaf();
+  const dep=depOf(cp);
+  if(!NEAR[dep]){box.innerHTML='<p class="small muted" style="margin:0">Je cherche les lieux autour de '+cp+'…</p>';
+    try{const r=await fetch('g/'+dep+'.json');if(!r.ok)throw 0;NEAR[dep]=await r.json()}catch(e){if(document.getElementById('near-list'))document.getElementById('near-list').innerHTML='<p class="small muted" style="margin:0">La liste n’a pas pu se charger. Utilise « Chercher aussi ailleurs » juste en dessous.</p>';return}}
+  const b2=document.getElementById('near-list'); if(!b2||(S.cp||'')!==cp)return;
+  const L=NEAR[dep];
+  const ctr=a=>a.length?[a.reduce((t,x)=>t+x[4],0)/a.length,a.reduce((t,x)=>t+x[5],0)/a.length]:null;
+  const geo=L.filter(x=>x[4]!=null);
+  const c=ctr(geo.filter(x=>x[2]===cp))||ctr(geo.filter(x=>x[2].slice(0,4)===cp.slice(0,4)))||ctr(geo.filter(x=>x[2].slice(0,3)===cp.slice(0,3)));
+  let A=L.map(x=>[x,c&&x[4]!=null?km(c[0],c[1],x[4],x[5]):(x[2]===cp?0:999)]);
+  const counts={}; A.filter(([x,d])=>d<=12).forEach(([x])=>counts[x[6]]=(counts[x[6]]||0)+1);
+  if(nearType!=='all')A=A.filter(([x])=>x[6]===nearType);
+  A=A.filter(([x,d])=>d<=12).sort((a,b)=>a[1]-b[1]);
+  const tot=A.length; nearShown=A.slice(0,nearMore?60:10).map(a=>a[0]); nearAll=A; nearC=c; if(nearSel>=nearAll.length)nearSel=-1; setTimeout(initLeaf,0);
+  const chips=[['all','Tout']].concat(['creche','micro','mam','domicile','rpe'].filter(t=>counts[t]).map(t=>[t,NT[t].replace('Maison d’assistantes maternelles','Maisons d’assistantes mat.')]));
+  b2.innerHTML=`<div class="btns" role="group" aria-label="Type de garde">${chips.map(([t,l])=>`<button type="button" class="${nearType===t?'btn sm':'btn ghost sm'}" id="nt-${t}" data-nt="${t}" aria-pressed="${nearType===t}">${l}</button>`).join('')}</div>
+    ${tot?`<p class="small muted" style="margin:0">${tot} lieu${tot>1?'x':''} à moins de 12 km, du plus proche au plus loin.</p>
+    <div id="near-map" class="sect">${nearMapHTML()}</div>
+    <span class="label">Liste</span>
+    <div class="list">${nearShown.map((x,i)=>nearItem(x,A[i][1],i)).join('')}</div>
+    ${tot>nearShown.length?`<button class="iconbtn" style="align-self:flex-start" type="button" id="near-more" data-nearmore="1">Voir plus de lieux</button>`:''}`
+    :`<p class="small muted" style="margin:0">Aucun lieu trouvé à moins de 12 km. Essaie le code postal de la ville voisine, ou « Chercher aussi ailleurs ».</p>`}
+    <p class="small muted" style="margin:0">Liste tirée du registre officiel des entreprises (Insee). « Téléphone » ouvre la fiche du lieu sur la carte. Les crèches gérées par la mairie et les assistantes maternelles n’y sont pas toutes : demande aussi la liste à ta mairie et au Relais Petite Enfance.</p>`;
+}
+let nearMore=false, nearR=5, nearAll=[], nearSel=-1, nearC=null;
+const TC={creche:'var(--accent)',micro:'var(--t-micro)',mam:'var(--t-mam)',domicile:'var(--late)',rpe:'var(--ink)',autre:'var(--t-autre)'};
+function nearItem(x,d,key){const fol=S.garde.some(g=>g.name===x[0]);return `<div class="item"><div class="body">
+      <span class="title">${esc(x[0])}</span>
+      <div class="meta"><span>${NT[x[6]]}</span>${d<999?`<span>· ${d<1?'moins de 1 km':d.toFixed(1).replace('.',',')+' km'}</span>`:''}</div>
+      <span class="small muted">${esc(x[1])}</span>
+      <div class="btns" style="margin-top:4px">
+        <a class="btn ghost sm" href="${mapQ(x)}" target="_blank" rel="noopener">Téléphone ↗</a>
+        <a class="btn ghost sm" href="${mapD(x)}" target="_blank" rel="noopener">Itinéraire ↗</a>
+        ${x[6]==='rpe'?'':fol?'<span class="st ok" style="align-self:center">Suivie</span>':`<button class="lnk" type="button" id="nf-${key}" data-follow="${key}">+ Suivre</button>`}
+      </div></div></div>`}
+function followNear(f){const x=f[0]==='a'?(nearAll[+f.slice(1)]||[])[0]:nearShown[+f];if(x){S.garde.push({id:'g'+Date.now(),name:x[0],type:NT2G[x[6]],status:'À contacter',relance:iso(add(today,14))});save();render();say('Ajoutée à tes gardes')}}
+let leafState=window.SEREINE_SITE?'ok':'idle';
+const SITE=()=>leafState==='ok'&&!!window.L;
+function loadLeaf(){if(leafState!=='idle')return;if(window.L){leafState='ok';return}leafState='loading';
+  const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+  sc.onload=()=>{leafState=window.L?'ok':'fail';const m=document.getElementById('near-map');if(m){m.innerHTML=nearMapHTML();initLeaf()}};
+  sc.onerror=()=>{leafState='fail'};document.head.appendChild(sc)}
+let LM=null;
+function initLeaf(){
+  const el=document.getElementById('lmap'); if(!el||!SITE()||!nearC)return;
+  if(LM){LM.remove();LM=null}
+  const cs=getComputedStyle(document.documentElement), col=t=>cs.getPropertyValue(TC[t].slice(4,-1)).trim()||'#8A6D4E';
+  const dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light';
+  LM=L.map(el,{zoomControl:true,attributionControl:true}).setView(nearC,{2:14,5:13,12:11}[nearR]||13);
+  el.classList.toggle('dark-tiles',dark);
+  const TL=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(LM);
+  /* Si les fonds de carte ne se chargent pas (connexion, page protégée), on revient à la carte simple */
+  let tOK=false;TL.on('tileload',()=>{tOK=true});
+  setTimeout(()=>{if(!tOK&&LM&&document.getElementById('lmap')){leafState='fail';LM.remove();LM=null;const m=document.getElementById('near-map');if(m)m.innerHTML=nearMapHTML()}},7000);
+  const order={autre:0,domicile:1,rpe:2,mam:3,micro:4,creche:5};
+  nearAll.map((a,j)=>[a,j]).filter(([[x]])=>x[4]!=null).sort((a,b)=>order[a[0][0][6]]-order[b[0][0][6]]).forEach(([[x,d],j])=>{
+    L.circleMarker([x[4],x[5]],{radius:x[6]==='autre'?6:8,color:'#fff',weight:2,fillColor:col(x[6]),fillOpacity:1,interactive:false}).addTo(LM);
+    /* Zone de toucher plus grande, invisible : c'est elle qui ouvre la fiche */
+    L.circleMarker([x[4],x[5]],{radius:22,opacity:0,fillOpacity:0})
+     .bindPopup(`<div class="pop"><b>${esc(x[0])}</b><br><span>${NT[x[6]]} · ${d<1?'moins de 1 km':d.toFixed(1).replace('.',',')+' km'}</span><br><span>${esc(x[1])}</span>
+       <div class="btns" style="margin-top:8px"><a class="btn ghost sm" href="${mapQ(x)}" target="_blank" rel="noopener">Téléphone ↗</a><a class="btn ghost sm" href="${mapD(x)}" target="_blank" rel="noopener">Itinéraire ↗</a>${x[6]==='rpe'||S.garde.some(g=>g.name===x[0])?'':`<button class="lnk" type="button" data-follow="a${j}">+ Suivre</button>`}</div></div>`,{maxWidth:260}).addTo(LM);
+  });
+  LM.on('popupopen',e=>{const el=e.popup.getElement();if(el)el.querySelectorAll('[data-follow]').forEach(b=>b.addEventListener('click',()=>followNear(b.dataset.follow)))});
+  setTimeout(()=>LM&&LM.invalidateSize(),50);
+  L.circleMarker(nearC,{radius:9,color:cs.getPropertyValue('--ink').trim(),weight:3,fillColor:'#fff',fillOpacity:1,interactive:false}).addTo(LM);
+  L.circle(nearC,{radius:nearR*1000,color:cs.getPropertyValue('--accent').trim(),weight:1.5,dashArray:'4 6',fill:false,interactive:false}).addTo(LM);
+}
+function nearMapHTML(){
+  if(!nearC)return '<p class="small muted" style="margin:0">Pas de position connue pour ce code postal : la carte n’est pas disponible, la liste reste juste en dessous.</p>';
+  if(SITE()){const ty0=new Set(nearAll.filter(([x])=>x[4]!=null).map(([x])=>x[6]));const types=['creche','micro','mam','domicile','rpe','autre'].filter(t=>ty0.has(t));
+    return `<div class="choices seg" style="grid-template-columns:repeat(3,1fr)" role="group" aria-label="Zoom de la carte">${[2,5,12].map(r=>`<button type="button" id="nz-${r}" data-nz="${r}" aria-pressed="${nearR===r}">${r} km</button>`).join('')}</div>
+    <div id="lmap" class="nmap" role="region" aria-label="Carte des lieux de garde"></div>
+    <div class="legend"><span><i style="background:var(--surface);box-shadow:inset 0 0 0 2px var(--ink)"></i>Ton code postal</span>${types.map(t=>`<span><i style="background:${TC[t]}"></i>${NT[t]}</span>`).join('')}</div>
+    <p class="small muted" style="margin:0">Touche un point pour voir le lieu. Tu peux déplacer et zoomer la carte avec tes doigts.</p>`}
+  const W=340,C=170,Rp=148,sc=Rp/nearR,cos=Math.cos(nearC[0]*Math.PI/180);
+  const leafNote=leafState==='loading'?'<p class="small muted" style="margin:0">La carte avec les rues se charge…</p>':leafState==='fail'?'<p class="small muted" style="margin:0">La carte avec les rues ne peut pas s\'afficher ici. Elle marche sur le site de Sereine.</p>':'';
+  const order={autre:0,domicile:1,rpe:2,mam:3,micro:4,creche:5};
+  const vis=nearAll.map((a,j)=>[a,j]).filter(([[x,d]])=>x[4]!=null&&d<=nearR).sort((a,b)=>order[a[0][0][6]]-order[b[0][0][6]]);
+  const pos=x=>[C+(x[5]-nearC[1])*111.32*cos*sc,C-(x[4]-nearC[0])*110.57*sc];
+  const dot=([[x,d],j],big)=>{const [px,py]=pos(x);const r=big?9:x[6]==='autre'?4.5:6;
+    return `<g data-pt="${j}" tabindex="0" role="button" aria-label="${esc(x[0])}, ${d.toFixed(1).replace('.',',')} km"><circle class="hit" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="25"></circle><circle class="pt${big?' sel':''}" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r}" fill="${TC[x[6]]}"></circle></g>`};
+  const pts=vis.filter(v=>v[1]!==nearSel).map(v=>dot(v,false)).join('')+(vis.find(v=>v[1]===nearSel)?dot(vis.find(v=>v[1]===nearSel),true):'');
+  const RG={2:[0.5,1,2],5:[1,2,5],12:[3,6,12]}[nearR]||[nearR/4,nearR/2,nearR];
+  const circ=RG.map(r=>`<circle class="ring" cx="${C}" cy="${C}" r="${(r*sc).toFixed(1)}"></circle>`).join('');
+  const labs=RG.map(r=>`<text class="rl" x="${C}" y="${(C+r*sc+4).toFixed(1)}" text-anchor="middle" pointer-events="none">${String(r).replace('.',',')} km</text>`).join('');
+  const rings=circ;
+  const nIn=nearAll.filter(([x,d])=>x[4]!=null&&d<=nearR).length;
+  const ty0=new Set(nearAll.filter(([x,d])=>d<=nearR).map(([x])=>x[6]));const types=['creche','micro','mam','domicile','rpe','autre'].filter(t=>ty0.has(t));
+  const sel=nearSel>=0&&nearAll[nearSel]?nearAll[nearSel]:null;
+  return `<div class="choices seg" style="grid-template-columns:repeat(3,1fr)" role="group" aria-label="Zoom de la carte">${[2,5,12].map(r=>`<button type="button" id="nz-${r}" data-nz="${r}" aria-pressed="${nearR===r}">${r} km</button>`).join('')}</div>
+    <svg class="nmap" viewBox="0 0 ${W} ${W}" role="group" aria-label="Carte des ${nIn} lieux de garde à moins de ${nearR} km">${rings}${pts}
+      <g pointer-events="none"><circle cx="${C}" cy="${C}" r="10" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.5"></circle><circle cx="${C}" cy="${C}" r="4" fill="var(--ink)"></circle></g>${labs}</svg>
+    <div class="legend"><span><i style="background:var(--surface);box-shadow:inset 0 0 0 2px var(--ink)"></i>Ton code postal</span>${types.map(t=>`<span><i style="background:${TC[t]}"></i>${NT[t]}</span>`).join('')}</div>
+    ${sel?`<div class="list">${nearItem(sel[0],sel[1],'a'+nearSel)}</div>`:`<p class="small muted" style="margin:0">Touche un point pour voir le lieu. ${nIn} lieu${nIn>1?'x':''} sur la carte.</p>`}${leafNote}`;
+}
+function nearLinks(){
+  const cp=(S.cp||'').trim(); const ok=/^\d{5}$/.test(cp);
+  if(!ok)return '<p class="small muted" style="margin:0">Tape tes 5 chiffres pour voir les gardes autour de toi.</p>';
+  const m=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q+' '+cp);
+  return `<div class="btns">
+    <a class="btn ghost sm" href="https://monenfant.fr" target="_blank" rel="noopener">Chercher sur monenfant.fr ↗</a>
+    <a class="btn ghost sm" href="${m('crèche')}" target="_blank" rel="noopener">Crèches sur la carte ↗</a>
+    <a class="btn ghost sm" href="${m('micro-crèche')}" target="_blank" rel="noopener">Micro-crèches ↗</a>
+    <a class="btn ghost sm" href="${m('relais petite enfance')}" target="_blank" rel="noopener">Relais Petite Enfance ↗</a>
+  </div><p class="small muted" style="margin:8px 0 0">Sur monenfant.fr, tape ${esc(cp)} dans la recherche.</p>`;
+}
+const CAP_AM=8;
+const eur=v=>v.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+const capMsg=t=>t>CAP_AM?`La Caf ne prend en compte le coût de l'heure (salaire, repas et entretien compris) que jusqu'à environ 8 €. Au-dessus, la différence reste pour toi.`:`La Caf prend en compte le coût de l'heure (salaire, repas et entretien compris) jusqu'à environ 8 €. Ajoute les repas et l'entretien pour savoir si tu restes en dessous.`;
+function vGarde(){
+  const act=activeGarde().length; const acc=S.garde.some(g=>g.status==='Acceptée'); const rd=relanceDue().length;
+  const rows=S.garde.map(g=>{
+    const due=g.relance&&g.status!=='À contacter'&&parse(g.relance)<=today&&g.status!=='Refusée'&&g.status!=='Acceptée';
+    const c=g.status==='Acceptée'?'ok':g.status==='Refusée'?'late':due?'soon':'idle';
+    return `<div class="item"><div class="body">
+      <div class="title">${esc(g.name)}</div>
+      <div class="meta"><span class="st ${c}">${esc(g.status)}</span><span>· ${esc(g.type)}</span>${g.status==='À contacter'?'<span>· à appeler</span>':g.relance&&c!=='ok'&&c!=='late'?`<span>· ${due?'relance à faire':'relance le '+fmt(parse(g.relance))}</span>`:''}</div>
+      <div class="btns" style="margin-top:6px;align-items:center">
+        <select class="inl" data-gstat="${g.id}" id="gs-${g.id}" aria-label="Statut : ${esc(g.name)}">${STATUSES.map(s=>`<option ${s===g.status?'selected':''}>${s}</option>`).join('')}</select>
+        ${due?`<button class="btn sm" data-grel="${g.id}" id="gr-${g.id}" type="button">J'ai relancé</button>`:''}
+        <button class="btn ghost sm" data-gdel="${g.id}" id="gd-${g.id}" type="button" aria-label="Retirer ${esc(g.name)}">Retirer</button>
+      </div></div></div>`}).join('');
+  const n=S.nounou; const nk=+n.k||S.nb; const monthly=n.t*n.h*Math.min(52,n.w)/12*nk;
+  const summary=acc?'Une place est obtenue. Bravo !'
+    :`${act===0?'Aucune garde suivie':act+' garde'+(act>1?'s':'')+' suivie'+(act>1?'s':'')}${rd?' · '+rd+' relance'+(rd>1?'s':'')+' à faire':''}. ${act<3?'Ajoute encore '+(3-act)+' lieu'+(3-act>1?'x':'')+' pour plus de chances.':'C’est bien, continue de relancer.'}`;
+  const GT=[['Crèche','Crèche'],['Micro-crèche','Micro-crèche'],['Assistante maternelle','Nounou agréée'],['Garde à domicile','Nounou à la maison']];
+  const form=gAdding?`<form class="card" id="gForm">
+      <h3>Nouvelle garde</h3>
+      <div class="field" role="group" aria-labelledby="g-type-l"><span id="g-type-l">C'est quoi ?</span>
+        <div class="choices" style="grid-template-columns:1fr 1fr">${GT.map(([v,l])=>`<button type="button" id="gt-${v.replace(/\W+/g,'')}" data-gtype="${v}" aria-pressed="${gType===v}" style="min-height:52px">${l}</button>`).join('')}</div></div>
+      <label class="field">Son nom<input id="g-name" required placeholder="${gType==='Assistante maternelle'||gType==='Garde à domicile'?'Ex. Sophie Martin':'Ex. Crèche Les Petits Pas'}"></label>
+      <p class="small muted" style="margin:0">Une fois ton dossier envoyé, on te rappellera de relancer 2 semaines après.</p>
+      <div class="btns"><button class="btn" type="submit">Ajouter</button><button class="btn ghost" type="button" id="g-cancel" data-gcancel="1">Annuler</button></div>
+    </form>`:`<button class="btn ghost wide" type="button" id="g-add" data-gadd="1">+ Ajouter une crèche ou une nounou</button>`;
+  if(gView==='nounou')return vNounou();
+  return `<div class="panel">
+    ${phero('--c-sky','garde','Garde',acc?'Une place est trouvée':act?'Tu cherches, c\'est bien':'Trouvons une garde',summary,null)}
+    ${gSeg()}
+    ${form}
+    ${multi()?`<div class="note"><b>${S.nb} places en même temps</b><span>Dis-le dans chaque demande. Une nounou agréée doit avoir le droit d'accueillir ${S.nb} bébés ensemble : demande-le-lui.</span></div>`:''}
+    ${rows?`<section class="sect"><span class="label">Tes gardes</span><div class="list">${rows}</div></section>`:''}
+    <section class="card" aria-labelledby="near-t">
+      <h3 id="near-t">Près de chez toi</h3>
+      <label class="field">Ton code postal<input type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" id="cp" placeholder="Ex. 33000" value="${esc(S.cp||'')}"></label>
+      <div id="near-list" aria-live="polite"></div>
+      <details class="more"><summary>Chercher aussi ailleurs</summary><div id="near-links">${nearLinks()}</div></details>
+      <details class="more"><summary>Comment trouver une place ?</summary><p class="detail" style="margin:0">monenfant.fr est le site officiel de la Caf : il liste les crèches, les nounous agréées (assistantes maternelles) et la garde à domicile. Le Relais Petite Enfance, un service gratuit de ta ville, connaît aussi les nounous qui ont de la place. Pour une crèche, la demande se fait à la mairie : demande la date de la prochaine commission, la réunion où les places sont attribuées.</p></details>
+    </section>
+  </div>`;
+}
+

@@ -1,0 +1,54 @@
+</style>
+
+<div class="app" id="app">
+  <header class="top" id="topbar">
+    <div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke="var(--accent)" stroke-width="1.5"/><circle cx="13" cy="13" r="4" fill="var(--accent)"/></svg>Sereine</div>
+    <div class="topbtns"><button class="iconbtn" id="openHelp" type="button" aria-label="Aide et numéros d'urgence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z"/></svg><span class="tl">Aide · 15</span></button>
+    <button class="iconbtn" id="openSettings" type="button" aria-label="Mes dates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><span class="tl">Mes dates</span></button></div>
+  </header>
+  <main id="view"></main>
+</div>
+
+<nav class="tabs" id="tabbar" aria-label="Navigation">
+  <div class="in" id="tabs"></div>
+</nav>
+<p id="sr-status" class="sr" aria-live="polite"></p>
+<div id="toast" class="toast" role="status" hidden><span id="toast-t"></span><button type="button" id="toast-undo">Annuler</button></div>
+
+<div class="sheet" id="settings" hidden>
+  <form class="inner" id="settingsForm" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <h2 id="settingsTitle">Mes dates</h2>
+    <p class="muted small" style="margin:0">Tout le calendrier se calcule à partir de ces informations. Elles restent sur ton téléphone.</p>
+    <label class="field">Date prévue d'accouchement
+      <input type="date" id="f-dpa" required></label>
+    <label class="field" id="f-sa-l">Tu en es à combien de semaines ?
+      <input type="number" inputmode="numeric" id="f-sa" min="3" max="42" step="1">
+      <span class="hint">Le chiffre donné par ta sage-femme ou ton médecin. Il corrige le calcul, surtout pour des jumeaux.</span></label>
+    <label class="field">Bébés attendus
+      <select id="f-nb"><option value="1">1 bébé</option><option value="2">Jumeaux</option><option value="3">Triplés ou plus</option></select></label>
+    <div class="btns">
+      <button class="btn" type="submit">Enregistrer</button>
+      <button class="btn ghost" type="button" id="closeSettings">Fermer</button>
+    </div>
+    <details class="more" id="f-more"><summary>Plus de précisions</summary>
+      <div class="detail" style="gap:16px">
+        <label class="field">Enfants déjà à la maison
+          <select id="f-rank"><option value="0">Aucun</option><option value="1">1</option><option value="2">2 ou plus</option></select></label>
+        <label class="field">Bébé déjà né ? Sa date de naissance
+          <input type="date" id="f-birth"></label>
+        <label class="field">Ton travail
+          <select id="f-job"></select>
+          <span class="hint">Les congés, les indemnités et les démarches s'adaptent à ton statut.</span></label>
+        <label class="field">Le travail du second parent
+          <select id="f-job2"></select>
+          <span class="hint">Papa ou co-parent : son congé et ses indemnités s'adaptent aussi.</span></label>
+        <button class="btn" type="submit" style="align-self:flex-start">Enregistrer</button>
+      </div></details>
+    <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:4px 0">
+    <div class="btns" style="align-items:center"><button class="btn ghost sm" type="button" id="resetAll">Tout effacer</button><span class="small muted" id="resetMsg" aria-live="polite"></span></div>
+    <button class="lnk" type="button" id="openPrivacy" style="align-self:flex-start">Confidentialité de tes données</button>
+  </form>
+</div>
+
+<script>
+(function(){

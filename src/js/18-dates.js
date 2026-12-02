@@ -1,0 +1,35 @@
+/* ---------- Mes dates ---------- */
+const sheet=document.getElementById('settings');
+const opener=document.getElementById('openSettings');
+function openSettings(){document.getElementById('f-nb').value=String(S.nb);document.getElementById('f-rank').value=String(S.rank);document.getElementById('f-dpa').value=S.dpa;document.getElementById('f-birth').value=S.birth||'';document.getElementById('f-job').innerHTML=jobOpts(jobK());document.getElementById('f-job2').innerHTML=jobOpts2(job2K());document.getElementById('f-sa-l').hidden=!!S.birth;document.getElementById('f-sa').value=S.birth?'':String(saNow());document.getElementById('f-sa').dataset.was=document.getElementById('f-sa').value;delete document.getElementById('f-sa').dataset.auto;document.getElementById('resetMsg').textContent='';document.getElementById('f-more').open=false;sheet.hidden=false;document.getElementById('app').inert=true;document.getElementById('tabbar').inert=true;document.getElementById('f-dpa').focus()}
+function closeSettings(){if(sheet.hidden)return;sheet.hidden=true;document.getElementById('app').inert=false;document.getElementById('tabbar').inert=false;resetArmed=false;document.getElementById('resetAll').textContent='Tout effacer';if(!opener.hidden)opener.focus()}
+opener.addEventListener('click',openSettings);
+/* Nouvelle date prévue : les semaines se recalculent toutes seules */
+document.getElementById('f-dpa').addEventListener('input',e=>{const v=e.target.value,f=document.getElementById('f-sa');if(!v||document.getElementById('f-birth').value)return;const w=String(Math.max(0,Math.floor(diff(today,add(parse(v),-280))/7)));f.value=w;f.dataset.auto=w});
+document.getElementById('openHelp').addEventListener('click',()=>{if(isFull()){go('aide');return}
+  /* Pendant le démarrage : l'Aide s'ouvre par-dessus, « ‹ Retour » ramène au même écran */
+  if(!ready())keepOnb(); helpPre=true; render(); window.scrollTo(0,0); const h=document.querySelector('#view h2'); if(h){h.tabIndex=-1;h.focus({preventScroll:true})} say('Aide')});
+document.getElementById('closeSettings').addEventListener('click',closeSettings);
+document.getElementById('openPrivacy').addEventListener('click',()=>{closeSettings();go('aide');const d=document.getElementById('confidentialite');if(d){d.open=true;d.scrollIntoView({block:'start'});const sm=d.querySelector('summary');if(sm)sm.focus({preventScroll:true})}});
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeSettings()});
+document.getElementById('settingsForm').addEventListener('submit',e=>{e.preventDefault();
+  const before=JSON.stringify([S.dpa,S.birth||'',S.nb,S.rank,S.saRef||null,S.job||'',S.job2||'']);
+  S.job=document.getElementById('f-job').value; S.job2=document.getElementById('f-job2').value;
+  S.nb=+document.getElementById('f-nb').value;S.rank=+document.getElementById('f-rank').value;
+  const fsa=document.getElementById('f-sa'), sv2=parseInt(fsa.value,10);
+  if(fsa.value===''||(fsa.dataset.auto!==undefined&&fsa.value===fsa.dataset.auto))delete S.saRef; else if(fsa.value!==fsa.dataset.was&&sv2>=3&&sv2<=42)S.saRef={w:sv2,on:iso(today)};
+  S.dpa=document.getElementById('f-dpa').value;S.birth=document.getElementById('f-birth').value;
+  /* On ne repose « Qu'as-tu déjà fait ? » que si les dates ont vraiment changé */
+  /* Plus d'écran « Qu'as-tu déjà fait ? » après une correction : les dates passées restent dans Démarches (tour du 1/12) */
+  save();closeSettings();render()});
+let resetArmed=false;
+document.getElementById('resetAll').addEventListener('click',e=>{
+  if(!resetArmed){resetArmed=true;e.target.textContent="Oui, tout effacer";document.getElementById('resetMsg').textContent='Toutes tes données seront supprimées.';return}
+  S=defaults();save();onb={nb:1,dpa:'',birth:'',rank:0,born:false,job:''};closeSettings();render()});
+document.addEventListener('keydown',e=>{if(e.key==='Tab'){const sb=document.getElementById('scanbox');const box=!sheet.hidden?document.getElementById('settingsForm'):sb&&!sb.hidden?sb.querySelector('.inner'):null;
+    if(box){const f=[...box.querySelectorAll('button,input,select,textarea,summary,a[href]')].filter(x=>!x.disabled&&x.tabIndex>=0&&x.getClientRects().length);if(f.length){const a=f[0],z=f[f.length-1];if(e.shiftKey&&(document.activeElement===a||!box.contains(document.activeElement))){e.preventDefault();z.focus()}else if(!e.shiftKey&&(document.activeElement===z||!box.contains(document.activeElement))){e.preventDefault();a.focus()}}}}
+  if(e.key==='Escape'){closeSettings();scanStop()}if(e.key==='Enter'&&e.target.id==='bc-code'){e.preventDefault();bcLookup(e.target.value)}const pt=e.target.closest&&e.target.closest('[data-pt]');if(pt&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pt.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+
+render();
+notifyDue();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifyDue()});

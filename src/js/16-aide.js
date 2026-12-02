@@ -1,0 +1,96 @@
+/* ---------- Aide ---------- */
+const MOODS=[['bien','Ça va','var(--m-ok)'],['fatigue','Fatiguée','var(--m-tired)'],['deborde','Débordée','var(--m-over)'],['triste','Triste','var(--m-sad)'],['bout','À bout','var(--m-out)']];
+const PH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
+const callRow=(t,num,tel,s)=>`<a class="call" href="tel:${tel}" aria-label="Appeler le ${num}, ${t}"><span class="body"><span class="title" style="font-weight:700">${t}</span><span class="num">${num}</span><span class="small muted">${s}</span></span><span class="callbtn" aria-hidden="true">${PH}</span></a>`;
+function vAide(){
+  const k=iso(today); const m=S.mood[k];
+  const last=Object.keys(S.mood).sort().slice(-7).map(d=>S.mood[d]);
+  const heavy=last.filter(x=>x==='triste'||x==='bout').length;
+  return `<div class="panel">
+    ${helpPre&&!isFull()?'<button type="button" class="lnk" id="help-back" data-helpback="1" style="align-self:flex-start">‹ Retour</button>':''}
+    ${phero('--c-rose','care','Aide','Tu n\'es pas seule','Des personnes sont là pour t\'écouter et t\'aider.',null)}
+    ${m==='bout'?`<div class="note bad"><b>Tu n'as pas à tenir seule.</b><span>Si tu as des idées noires, appelle le 3114, jour et nuit, gratuit. En danger immédiat : le 15.</span></div>`:''}
+    <section class="sect"><span class="label">Urgence</span><div class="list">
+      ${callRow('Urgence médicale','15','15','ou 112 depuis un portable')}
+      ${callRow('Prévention du suicide','3114','3114','24 h/24, 7 j/7, gratuit')}
+    </div></section>
+    <section class="sect"><span class="label">Une question sur tes droits</span><div class="list">
+      ${callRow('Caf','3230','3230','Aides, prime, allocation de base')}
+      ${callRow('Assurance maladie','36 46','3646','Congé maternité, indemnités, carte Vitale')}
+      ${callRow('Allô Parents Bébé','0 800 00 34 56','0800003456','Gratuit · lun.–ven., 10 h–13 h et 14 h–18 h')}
+    </div></section>
+    ${vMails()}
+    <section class="sect"><span class="label">Et toi, comment ça va aujourd'hui ?</span>
+      <div class="moods" role="group" aria-label="Mon humeur du jour">${MOODS.map(([id,l,c])=>`<button type="button" id="mood-${id}" data-mood="${id}" aria-pressed="${m===id}"><span class="dot" style="background:${c}"></span>${l}</button>`).join('')}</div>
+      ${heavy>=2&&m!=='bout'?`<div class="note"><b>Plusieurs jours difficiles</b><span>Parles-en cette semaine à ta sage-femme, ton médecin ou la PMI. Après une naissance, c'est fréquent et ça se soigne.</span></div>`:''}
+    </section>
+    <section class="sect"><span class="label">Près de chez toi</span><div class="list">
+      <div class="item"><div class="body"><span class="title">PMI de ton département</span><span class="small muted">Puéricultrices et sages-femmes gratuites, visites à la maison possibles. Le numéro est dans ton carnet de santé ou sur le site de ton département.</span></div></div>
+      ${multi()?`<div class="item"><div class="body"><span class="title">Jumeaux et Plus</span><span class="small muted">Associations de parents de jumeaux et plus : entraide, prêt de matériel, conseils.</span><a class="small" href="https://www.jumeaux-et-plus.fr" target="_blank" rel="noopener">jumeaux-et-plus.fr ↗</a></div></div>`:''}
+      <div class="item"><div class="body"><span class="title">Maman Blues</span><span class="small muted">Association de soutien aux mères en difficulté après la naissance.</span><a class="small" href="https://www.maman-blues.fr" target="_blank" rel="noopener">maman-blues.fr ↗</a></div></div>
+    </div></section>
+    ${ready()?vRappels():''}
+    ${vConfid()}
+    <p class="small muted" style="margin:0">Sereine ne remplace pas un avis médical. Tes réponses restent sur ton téléphone.</p>
+  </div>`;
+}
+
+let rvPay=null, rvSteps=null, autoG=[];
+const stillOpen=s=>['csn','cmg','epn','tisf'].includes(s.id)||(s.id==='second'&&diff(today,refs().B)<183);
+const pastSteps=()=>steps().filter(s=>!S.done[s.id]&&s.d<today).sort((a,b)=>a.d-b.d);
+const pastPays=()=>payments().filter(p=>!S.received[p.id]&&p.d<=today);
+/* Ce qui a déjà été présenté dans « Qu'as-tu déjà fait ? » n'est plus redemandé */
+const seen=()=>S.rvSeen||(S.rvSeen={});
+const newSteps=()=>pastSteps().filter(s=>!seen()[s.id]);
+const newPays=()=>pastPays().filter(p=>!seen()[p.id]);
+/* Au démarrage, on ne montre plus cet écran : l'accueil pose les questions une par une. Il reste ouvrable avec « Tout cocher d'un coup ». */
+let rvOpen=false;
+const needsReview=()=>(rvOpen||!S.reviewed)&&(newSteps().length>0||newPays().length>0);
+const rvLink=()=>{const n=newSteps().length+newPays().length;return n>1?`<button type="button" class="lnk" id="rv-open" data-rvopen="1" style="align-self:flex-start">Tout cocher d'un coup (${n} dates déjà passées)</button>`:''};
+/* Anciennes données : déjà passée par le questionnaire, on considère comme vu ce qui est passé aujourd'hui */
+if(!S.rvSeen){S.rvSeen={};if(S.reviewed&&ready()){try{pastSteps().forEach(s=>{S.rvSeen[s.id]=1});pastPays().forEach(p=>{S.rvSeen[p.id]=1})}catch(_){}save()}}
+let helpPre=false;
+const isFull=()=>ready()&&!needsReview();
+const rvSingle=()=>(newSteps().length>0)!==(newPays().length>0)&&!autoG.length;
+/* Liste courte sous chaque question : 3 lignes, le reste se déplie */
+const rvUl=L=>`<ul class="small" style="font-weight:400;margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const rvList=L=>L.length>4?rvUl(L.slice(0,3))+`<details class="more"><summary>Voir les ${L.length-3} autres</summary>${rvUl(L.slice(3))}</details>`:rvUl(L);
+function vReview(){
+  const ps=newSteps(), pp=newPays();
+  return `<form class="panel" id="rvForm" style="padding-top:20px;padding-bottom:90px">
+    <div class="sect"><span class="label">Avant de commencer</span><h1>Qu'as-tu déjà fait ?</h1>
+      <p class="muted" style="margin:0">Certaines démarches avaient une date déjà passée. Réponds si tu veux, ou passe pour l'instant.</p></div>
+    ${pp.length?`<div class="field" role="group" aria-labelledby="rvp-l"><span id="rvp-l">Les ${pp.length} versement${pp.length>1?'s':''} prévu${pp.length>1?'s':''} avant aujourd'hui, tu les as reçus ?</span>
+      ${rvList(pp.map(p=>`${esc(p.t)} <span class="muted">· ${p.org}, prévu le ${fmt(p.d)}</span>`))}
+      <div class="choices" style="grid-template-columns:1fr 1fr"><button type="button" id="rvp-all" data-rvpay="all" aria-pressed="${rvPay==='all'}">Tout est arrivé</button><button type="button" id="rvp-one" data-rvpay="one" aria-pressed="${rvPay==='one'}">Je vérifierai plus tard</button></div></div>`:''}
+    ${ps.length?`<div class="field" role="group" aria-labelledby="rvs-l"><span id="rvs-l">${ps.length>1?'Ces '+ps.length+' démarches, tu les as déjà faites ?':'Cette démarche, tu l\'as déjà faite ?'}</span>
+      <div class="choices" style="grid-template-columns:1fr 1fr"><button type="button" id="rvs-all" data-rvsteps="all" aria-pressed="${rvSteps==='all'}">Oui, j'ai fait tout ça</button><button type="button" id="rvs-one" data-rvsteps="one" aria-pressed="${rvSteps==='one'}">Je coche une par une</button></div>
+      ${rvSteps!=='one'?rvList(ps.map(s=>esc(s.t))):''}
+      ${rvSteps==='all'?'<span class="hint">Tu pourras en remettre une à faire dans l\'onglet Démarches.</span>':''}</div>`:''}
+    ${ps.length&&rvSteps==='one'?`<p class="small muted" style="margin:0">Coche celles que tu as faites. Les autres resteront dans ta liste.</p><div class="list">${ps.map(s=>`<div class="item"><input type="checkbox" class="check" id="rv-${s.id}" data-rv="${s.id}"><div class="body"><label class="title" for="rv-${s.id}">${esc(s.t)}</label><span class="small muted">${esc(s.org)}</span></div></div>`).join('')}</div>`:''}
+    ${autoG.length?`<details class="more"><summary>Démarches de grossesse, déjà cochées pour toi (${autoG.length})</summary><p class="small muted" style="margin:0">Décoche celles que tu n'as pas faites : elles resteront dans ta liste.</p><div class="list">${autoG.map(id=>steps().find(s=>s.id===id)).filter(Boolean).map(s=>`<div class="item"><input type="checkbox" class="check" id="rvg-${s.id}" data-rvg="${s.id}" checked><div class="body"><label class="title" for="rvg-${s.id}">${esc(s.t)}</label><span class="small muted">${esc(s.org)}</span></div></div>`).join('')}</div></details>`:''}
+    <div style="position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:3;display:flex;flex-direction:column;gap:8px"><p class="small" id="rv-msg" aria-live="polite" style="margin:0;color:var(--late);font-weight:700;background:var(--bg);border-radius:8px"></p><button class="btn wide" type="submit" id="rv-submit" style="box-shadow:0 6px 18px color-mix(in srgb,#000 18%,transparent)">${rvSteps||rvPay?'C\'est bon':'Je verrai plus tard'}</button></div>
+  </form>`;
+}
+const VIEWS={bonsplans:vBonsPlans,suivi:vSuivi,accueil:vAccueil,demarches:vDemarches,garde:vGarde,argent:vArgent,aide:vAide,manger:vManger};
+function render(){
+  const a=document.activeElement; const inView=!!(a&&a!==document.body&&document.getElementById('view').contains(a)); const fid=inView&&a.id?a.id:null;
+  const on=ready(); const rv=on&&needsReview(); const full=on&&!rv;
+  document.getElementById('app').classList.toggle('onb',!full);
+  document.getElementById('tabbar').hidden=!full;
+  document.getElementById('openSettings').hidden=!full;
+  if(full)helpPre=false;
+  document.getElementById('openHelp').setAttribute('aria-current',(tab==='aide'&&full)||(helpPre&&!full)?'page':'false');
+  const srT={aide:'Aide et numéros d\'urgence',suivi:'Mon suivi',bonsplans:'Bons plans'};
+  document.getElementById('view').innerHTML=helpPre&&!full?'<h1 class="sr">'+srT.aide+'</h1>'+vAide():!on?vOnboarding():rv?vReview():(tab!=='accueil'&&tab!=='aide'&&tab!=='suivi'&&tab!=='bonsplans'?`<h1 class="sr">${(TABS.find(x=>x[0]===tab)||[])[1]||''}</h1>`:srT[tab]?`<h1 class="sr">${srT[tab]}</h1>`:'')+VIEWS[tab]();
+  if(full)renderTabs();
+  if(full&&tab==='garde'&&gView==='find')fillNear();
+  if(fid||inView){const el=fid&&document.getElementById(fid);if(el)el.focus({preventScroll:true});else{const h=document.querySelector('#view h1,#view h2,#view h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
+}
+let toastT=null,toastUndo=null;
+function toast(t,undo){const el=document.getElementById('toast');document.getElementById('toast-t').textContent=t;toastUndo=undo||null;document.getElementById('toast-undo').hidden=!undo;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true;toastUndo=null},undo?10000:6000)}
+/* Le message reste tant qu'on le touche ou qu'on y est avec le clavier */
+{const tEl=document.getElementById('toast');['focusin','mouseenter','touchstart'].forEach(ev=>tEl.addEventListener(ev,()=>clearTimeout(toastT),{passive:true}));['focusout','mouseleave'].forEach(ev=>tEl.addEventListener(ev,()=>{if(tEl.hidden)return;clearTimeout(toastT);toastT=setTimeout(()=>{tEl.hidden=true;toastUndo=null},4000)}))}
+document.getElementById('toast-undo').addEventListener('click',()=>{const u=toastUndo;document.getElementById('toast').hidden=true;clearTimeout(toastT);toastUndo=null;if(u){u();say('Annulé')}});
+function say(t){const el=document.getElementById('sr-status');el.textContent='';setTimeout(()=>{el.textContent=t},50)}
+

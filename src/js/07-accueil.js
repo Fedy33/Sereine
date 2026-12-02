@@ -1,0 +1,83 @@
+/* ---------- Accueil ---------- */
+function ring(pct,big,lab){
+  const r=52, C=2*Math.PI*r;
+  return `<svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="bgc" cx="60" cy="60" r="${r}"/><circle class="fg" cx="60" cy="60" r="${r}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-pct/100)).toFixed(1)}"/><text x="60" y="64">${big}</text><text class="rl" x="60" y="82">${lab}</text></svg>`;
+}
+function vAccueil(){
+  const {dpa,start,born,B}=refs();
+  let pill, sub, big, pct, rN, rL;
+  if(!born){
+    const days=Math.max(0,diff(today,start)); const sa=Math.floor(days/7);
+    const mois=Math.min(9,Math.max(1,Math.ceil(Math.max(1,days-14)/30.44)));
+    const left=Math.max(0,diff(dpa,today));
+    pill=(S.nb===2?'Jumeaux · ':S.nb>=3?'Triplés · ':'')+mois+'e mois · '+sa+' semaine'+(sa>1?'s':'');
+    sub='Naissance prévue le '+fmtL(dpa);
+    big=left>0?'Encore '+left+' jour'+(left>1?'s':''):'C\'est le moment';
+    pct=Math.min(100,days/Math.max(1,diff(dpa,start))*100); rN=sa; rL='SEMAINES';
+    pill=(S.nb===2?'Jumeaux · ':S.nb>=3?'Triplés · ':'')+mois+'e mois';
+  } else {
+    const d=Math.max(0,diff(today,B)); const w=Math.floor(d/7);
+    pill=(S.nb>=2?'Tes bébés ont ':'Bébé a ')+(w?w+' semaine'+(w>1?'s':''):d+' jour'+(d>1?'s':''));
+    const e=add(B,conge().post*7);
+    sub=(S.nb>=2?'Nés':'Né·e')+' le '+fmtL(B)+' · '+(e<today?'congé maternité terminé le '+fmtL(e):'fin du congé le '+fmtL(e));
+    big=pill; pill=S.nb>=2?'Tes bébés':'Ton bébé';
+    pct=Math.min(100,d/365*100); rN=w||d; rL=w?'SEMAINES':'JOURS';
+  }
+  const todo=steps().filter(s=>!S.done[s.id]).sort((a,b)=>(stepState(b)[0]==='late')-(stepState(a)[0]==='late')||a.d-b.d);
+  const first=todo[0];
+  const focus=first?(()=>{const [c,l]=stepState(first);
+    /* Date passée : on demande d'abord si c'est déjà fait, sans affoler */
+    if(first.d<today&&!S.pasEncore[first.id])return `<section class="sect">
+    <div class="focus"><span class="label">Ta prochaine démarche</span><h3>Déjà fait : ${esc(first.t.charAt(0).toLowerCase()+first.t.slice(1))} ?</h3>
+      <div class="meta"><span>Prévu avant le ${fmt(first.d)} · ${esc(first.org)}</span></div>
+      <div class="btns"><button class="btn" type="button" id="done-${first.id}" data-done="${first.id}" style="flex:1">Oui, déjà fait</button><button class="btn ghost" type="button" data-pasencore="${first.id}" style="flex:1">Pas encore</button></div></div></section>`;
+    return `<section class="sect">
+    <div class="focus"><span class="label">Ta prochaine démarche</span><h3>${esc(first.t)}</h3>
+      <div class="meta"><span class="st ${c}">${l}</span>${c!=='idle'&&first.d>today?`<span>· ${fmt(first.d)}</span>`:''}<span>· ${esc(first.org)}</span></div>
+      <details class="more"><summary>Comment faire</summary><div class="detail"><span>${esc(first.x)}</span>${first.l?`<a href="${first.l[1]}" target="_blank" rel="noopener">Aller sur ${first.l[0]} ↗</a>`:''}</div></details>
+      ${(L=>L?tplBox('f-'+first.id,L[0],null,L[1]):'')(stepLetter(first))}
+      <button class="btn wide" type="button" id="done-${first.id}" data-done="${first.id}">C'est fait</button></div></section>`})()
+    :`<section class="sect"><div class="focus"><h3>Tout est fait. Bravo.</h3><p class="muted" style="margin:0">Repose-toi, l'app te préviendra s'il y a du nouveau.</p></div></section>`;
+  const bornAsk=!born&&diff(today,dpa)>3?`<section class="sect"><form class="focus" id="bornForm"><h3>${S.nb>=2?'Tes bébés sont nés ?':'Ton bébé est né ?'}</h3>
+      <p class="muted" style="margin:0">Note la date : ton calendrier se met à jour.</p>
+      <label class="field">Date de naissance<input type="date" id="bf-date" max="${iso(today)}" value="${iso(dpa<=today?dpa:today)}"></label>
+      <button class="btn wide" type="submit">Oui, enregistrer</button></form></section>`:'';
+  const asks=toAsk();
+  const askBlock=asks.length?`<section class="sect">${askCard(asks[0])}</section>`:'';
+  /* La phrase du haut : combien de choses à faire aujourd'hui */
+  const od=todo.filter(s=>diff(s.d,today)<=0).length;
+  const nowN=od+asks.length;
+  const hello=!first&&!asks.length?'Bonjour. Tout est fait.'
+    :nowN===0?'Bonjour. Rien ne presse aujourd\'hui. Voici ta prochaine étape.'
+    :nowN>3?'Bonjour. On avance une chose à la fois.'
+    :'Bonjour. Aujourd\'hui, tu as <b>'+nowN+' chose'+(nowN>1?'s':'')+'</b> à faire.';
+  /* Les 4 cases : l'essentiel de chaque onglet */
+  const lateSteps=todo.filter(s=>stepState(s)[0]==='late').length;
+  const P=payments(); const latePay=P.filter(p=>payState(p)[0]==='late').length;
+  const pend=P.filter(p=>!S.received[p.id]&&p.d<=today).length; const nextP=P.find(p=>!S.received[p.id]&&p.d>today);
+  const rel=relanceDue().length; const act=activeGarde().length; const acc=S.garde.some(g=>g.status==='Acceptée');
+  const nc=S.nnC.find(c=>parse(c.to)>=today&&diff(parse(c.from),today)<=21);
+  const pl=(n,w)=>n+' '+w+(n>1?'s':'');
+  const fmtS=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+  const V={demarches:!todo.length?'✓':od?String(od):fmtS(first.d),argent:latePay?String(latePay):pend?String(pend):nextP?fmtS(nextP.d):'—',garde:act?String(act):'',manger:'',bonsplans:''};
+  const VA={garde:'Ajouter ›',manger:'Chercher ›',bonsplans:'Voir ›'};
+  const T=[
+    ['demarches','steps','Démarches',!todo.length?'Tout est fait':(od?od+' à faire maintenant. ':'')+'Prochaine : '+first.t,lateSteps?'late':od?'soon':''],
+    ['argent','money','Argent',latePay?pl(latePay,'versement')+' en retard':pend?pend+' à vérifier':nextP?'Prochain : vers le '+fmt(nextP.d):'Aucun versement prévu',latePay?'late':pend?'soon':''],
+    ['garde','garde','Garde',nc?'Nounou en congé le '+fmt(parse(nc.from)):rel?pl(rel,'relance')+' à faire':acc?'Une place est obtenue':act===0?'Aucune garde suivie':act+' garde'+(act>1?'s':'')+' suivie'+(act>1?'s':''),nc||rel?'soon':''],
+    ['manger','plate','Je peux ?','Manger, beauté : oui ou non ?',''],
+    ['bonsplans','gift','Bons plans','Échantillons et coffrets gratuits','']
+  ];
+  const TBG={demarches:'--c-sand',argent:'--c-sand',garde:'--c-sand',manger:'--c-sand',bonsplans:'--c-sand'};
+  const TX={demarches:!todo.length?'Tout est fait':od?'À faire maintenant':'Prochaine : '+first.t,argent:latePay?(latePay>1?'Versements en retard':'Versement en retard'):pend?'À vérifier':nextP?'Prochain versement':'Aucun versement prévu',garde:nc?'Nounou en congé le '+fmt(parse(nc.from)):rel?pl(rel,'relance')+' à faire':acc?'Une place est obtenue':act>1?'Gardes suivies':act?'Garde suivie':'Ajoute une crèche',manger:'Je peux manger ça ?',bonsplans:'Échantillons gratuits'};
+  const tiles=`<section class="sect" aria-label="Tout ton dossier"><div class="tiles big">${T.map(([g,ic,t,x,dot])=>`<button type="button" class="tile" id="tile-${g}" data-go="${g}" style="background:var(${TBG[g]})"><span class="ic">${ICONS[ic]}</span><b>${t}</b><span class="tx">${dot?`<i class="${dot}" aria-hidden="true"></i>`:''}${esc(TX[g])}</span><span class="tv${V[g]?'':' tva'}" aria-hidden="true">${esc(V[g]||VA[g]||'')}</span><span class="sr">${esc(x)}</span></button>`).join('')}</div></section>`;
+  const endMat=add(B,conge().post*7);
+  const csnCard=(!S.csnHide&&!S.done.csn&&today>=add(endMat,-60)&&diff(today,B)<270)?`<button type="button" class="newrow" id="csn-see" data-go="demarches"><span class="tagn">Nouveau</span><span class="wt"><b>Congé de naissance : 1 ou 2 mois en plus</b><span>À demander à ton employeur 1 mois avant</span></span><span class="chev muted" aria-hidden="true">›</span></button>`:'';
+  return `<div class="panel">
+    <section class="sect" style="gap:8px" aria-label="${born?'Ton bébé':'Ta grossesse'}">
+      <div class="heroH">${ring(pct,rN,rL)}<div class="txt"><span class="label">${pill}</span><h1>${big}</h1>${born?`<span class="muted small">${sub}</span>`:`<span class="sr">${sub}</span>`}${!born?'<button type="button" class="lnk" id="suivi-open" data-go="suivi" style="align-self:flex-start;padding:0">Voir mon suivi ›</button>':''}</div></div>
+    </section>
+    ${askBlock}${bornAsk}${first?focus:''}
+    ${tiles}${csnCard}</div>`;
+}
+

@@ -1,0 +1,145 @@
+/* ---------- Événements ---------- */
+const view=document.getElementById('view');
+view.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.step){S.done[t.dataset.step]=t.checked;save();render();say(t.checked?'Marqué comme fait':'Remis à faire')}
+  else if(t.dataset.nc){S.nounouCheck[t.dataset.nc]=t.checked;save();render()}
+  else if(t.dataset.ck){S[t.dataset.ck][t.dataset.ckid]=t.checked;save();render()}
+  else if(t.id==='nn-start'){S.nn.start=t.value;save();render()}
+  else if(t.dataset.nf){S.notif[t.dataset.nf]=t.checked;save();render()}
+  else if(t.dataset.gstat){const g=S.garde.find(x=>x.id===t.dataset.gstat);if(t.value==='Dossier envoyé'&&g.status!==t.value)g.relance=iso(add(today,14));g.status=t.value;save();render()}
+  else if(t.id==='o-dpa'){onb.dpa=t.value;onb.pastOk=false}
+  else if(t.id==='bc-photo'){bcFromPhoto(t.files&&t.files[0]);t.value=''}
+  else if(t.id==='a-sit'){S.aides.sit=t.value;save();updAides();toAides()}
+  else if(t.id==='a-rev'){toAides()}
+  else if(t.id==='a-job2'){S.job2=t.value;save();render();const x=document.getElementById('a-job2');if(x)x.focus({preventScroll:true});say('Enregistré')}
+  else if(t.id==='a-job'||t.id==='o-job'){if(t.id==='a-job'){S.job=t.value;save();render();const x=document.getElementById('a-job');if(x)x.focus({preventScroll:true});say('Situation enregistrée')}else onb.job=t.value}
+});
+view.addEventListener('input',e=>{
+  if(e.target.dataset.me){const k=e.target.dataset.me;S.me[k]=e.target.value;save();document.querySelectorAll('[data-me="'+k+'"]').forEach(x=>{if(x!==e.target)x.value=e.target.value});refreshTpl();return}
+  if(e.target.dataset.raw!==undefined&&e.target.tagName==='TEXTAREA'){e.target.dataset.edited='1';return}
+  if(['n-h','n-w','n-t','n-k'].includes(e.target.id)){
+    const h=+document.getElementById('n-h').value||0,w=+document.getElementById('n-w').value||0,t=+document.getElementById('n-t').value||0,k=+document.getElementById('n-k').value||1;
+    S.nounou={h,w,t,k};save();
+    {const r=document.getElementById('nr-res');if(r&&!document.getElementById('nr-rev'))r.innerHTML=nnResteHTML()}
+    document.getElementById('n-res').textContent=(t*h*Math.min(52,w)/12*k).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+    const cap=document.getElementById('n-cap'); if(cap)cap.textContent=capMsg(t);
+  }
+  if(e.target.id==='nr-rev'&&e.target.value!==''){S.aides.rev=e.target.value;save();clearTimeout(aT);aT=setTimeout(()=>{const r=document.getElementById('nr-res');if(r){r.innerHTML=nnResteHTML()}},900)}
+  if(e.target.id==='nh-plus'||e.target.id==='nh-abs'){const mk=iso(today).slice(0,7);S.nnH[mk]=S.nnH[mk]||{plus:'',abs:''};S.nnH[mk][e.target.id.slice(3)]=e.target.value;save();
+    const f=document.getElementById('nhForm');const r=document.getElementById('nh-res');const tmp=document.createElement('div');tmp.innerHTML=nnMoisHTML();r.textContent=tmp.querySelector('#nh-res').textContent;f.lastElementChild.textContent=tmp.lastElementChild.textContent}
+  if(e.target.id==='st-q'){stepQ=e.target.value;const r=document.getElementById('st-list');if(r)r.innerHTML=stepListHTML();clearTimeout(aT);aT=setTimeout(()=>{const c=document.querySelector('#st-list > p, #st-list h3');if(c&&nrm(stepQ).length>=2)say(c.textContent)},700);return}
+  if(e.target.id==='food-q'){foodQ=e.target.value;const r=document.getElementById('food-res');if(r)r.innerHTML=foodResHTML()}
+  if(e.target.id==='nn-name'||e.target.id==='nn-tel'){S.nn[e.target.id.slice(3)]=e.target.value;save()}
+  if(e.target.id==='cp'){S.cp=e.target.value.replace(/\D/g,'').slice(0,5);save();nearMore=false;nearType='all';nearSel=-1;const n=document.getElementById('near-links');if(n)n.innerHTML=nearLinks();fillNear()}
+  const AK={'a-rev':'rev','a-kids':'kids','a-brut':'brut','a-brut2':'brut2'}[e.target.id];
+  if(AK){S.aides[AK]=e.target.value;save();updAides()}
+});
+view.addEventListener('click',e=>{
+  const pt=e.target.closest('[data-pt]'); if(pt){nearSel=+pt.dataset.pt;const m=document.getElementById('near-map');if(m){m.innerHTML=nearMapHTML();const q=m.querySelector('[data-pt="'+nearSel+'"]');if(q)q.focus({preventScroll:true})}return}
+  const b=e.target.closest('button'); if(!b)return;
+  if(b.dataset.opensettings){openSettings()}
+  else if(b.dataset.go){if(b.id==='tile-argent')argView='versements';go(b.dataset.go)}
+  else if(b.dataset.fq){foodQ=b.dataset.fq;const i=document.getElementById('food-q');if(i){i.value=foodQ;i.focus({preventScroll:true})}const r=document.getElementById('food-res');if(r)r.innerHTML=foodResHTML()}
+  else if(b.dataset.bcgo){bcLookup(document.getElementById('bc-code').value)}
+  else if(b.dataset.bcphoto){scanStop();const f=document.getElementById('bc-photo');if(f)f.click()}
+  else if(b.dataset.bcscan){scanStart()}
+  else if(b.dataset.onbJob!==undefined){keepOnb();onb.job=b.dataset.onbJob;render();const x=document.getElementById('o-job-'+(onb.job||'ns'));if(x)x.focus({preventScroll:true})}
+  else if(b.dataset.setjob!==undefined){S.job=b.dataset.setjob;save();render();say('Statut enregistré')}
+  else if(b.dataset.onbNb){onb.nb=+b.dataset.onbNb;keepOnb();render()}
+  else if(b.dataset.onbM){onb.m=+b.dataset.onbM;keepOnb();render()}
+  else if(b.dataset.jobfix){openSettings();document.getElementById('f-more').open=true;const f=document.getElementById('f-job');if(f)f.focus()}
+  else if(b.dataset.fixsa){openSettings();const f=document.getElementById('f-sa');if(f){f.focus();f.select&&f.select()}}
+  else if(b.dataset.onbPast){keepOnb();if(b.dataset.onbPast==='y'){onb.born=true;onb.dpa=onb.past}else onb.pastOk=true;onb.past=null;render();const f=document.getElementById('onbForm');if(f)f.requestSubmit()}
+  else if(b.dataset.onbBorn){keepOnb();onb.born=b.dataset.onbBorn==='1';onb.err=false;render()}
+  else if(b.dataset.gadd){gAdding=true;render();const i=document.getElementById('g-name');if(i)i.focus()}
+  else if(b.dataset.gcancel){gAdding=false;render()}
+  else if(b.dataset.gtype){gType=b.dataset.gtype;const v=document.getElementById('g-name').value;render();const i=document.getElementById('g-name');i.value=v;i.focus()}
+  else if(b.dataset.pasencore){S.pasEncore[b.dataset.pasencore]=iso(today);save();render();say('D\'accord, on garde cette démarche');const h=document.querySelector('.focus h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+  else if(b.dataset.done){S.done[b.dataset.done]=true;save();render();say('Marqué comme fait')}
+  else if(b.dataset.sf){stepFilter=b.dataset.sf;stepMore=false;render()}
+  else if(b.dataset.stmore){stepMore=true;render();const h=document.querySelector('#view h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+  else if(b.dataset.av){argView=b.dataset.av;render()}
+  else if(b.dataset.asit){S.aides.sit=b.dataset.asit;save();view.querySelectorAll('[data-asit]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.asit===S.aides.sit)));updAides();say('Situation enregistrée');toAides()}
+  else if(b.dataset.scroll){const el=document.getElementById(b.dataset.scroll);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});if(b.dataset.scroll==='a-res')say('Tes aides sont affichées en haut')}}
+  else if(b.dataset.nt){nearType=b.dataset.nt;nearMore=false;nearSel=-1;fillNear()}
+  else if(b.dataset.nearmore){nearMore=true;fillNear()}
+  else if(b.dataset.nz){nearR=+b.dataset.nz;nearSel=-1;const m=document.getElementById('near-map');if(m){m.innerHTML=nearMapHTML();initLeaf()}}
+  else if(b.dataset.follow!==undefined)followNear(b.dataset.follow);
+  else if(b.dataset.cadd){const f=document.getElementById('nc-from').value,t=document.getElementById('nc-to').value;if(!f||!t||t<f)return;S.nnC.push({id:'c'+Date.now(),from:f,to:t});save();render();say('Congé ajouté')}
+  else if(b.dataset.cdel){S.nnC=S.nnC.filter(c=>c.id!==b.dataset.cdel);save();render()}
+  else if(b.dataset.gv){gView=b.dataset.gv;gAdding=false;render()}
+  else if(b.dataset.ansNs){S.aides.rev=S.aides.rev==='ns'?'':'ns';save();render();toAides()}
+  else if(b.dataset.csnhide){S.csnHide=true;save();render()}
+  else if(b.dataset.pendmore){showAllPend=true;render()}
+  else if(b.dataset.pendall){const L=payments().filter(p=>!S.received[p.id]&&p.d<=today);L.forEach(p=>{S.received[p.id]=true});argView='versements';save();render();toast('Noté : '+L.length+' versements arrivés.',()=>{L.forEach(p=>{delete S.received[p.id]});save();render()})}
+  else if(b.dataset.bkstart){bulk=true;render()}
+  else if(b.dataset.bkcancel){bulk=false;render()}
+  else if(b.dataset.bkok){view.querySelectorAll('[data-bk]').forEach(x=>{if(x.checked)S.received[x.dataset.bk]=true});bulk=false;argView='versements';save();render()}
+  else if(b.dataset.csn!==undefined){S.csn=b.dataset.csn==='1';save();render()}
+  else if(b.dataset.rvsteps){rvSteps=b.dataset.rvsteps;const one=rvSingle();render();const x=document.getElementById(rvSteps==='all'?'rvs-all':'rvs-one');if(x)x.focus({preventScroll:true});
+    if(rvSteps==='all'&&(one||!newPays().length||rvPay)){const f=document.getElementById('rvForm');if(f)f.requestSubmit()}}
+  else if(b.dataset.rvpay){rvPay=b.dataset.rvpay;
+    view.querySelectorAll('[data-rvpay]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.rvpay===rvPay)));
+    const m=document.getElementById('rv-msg');if(m)m.textContent='';
+    const sb=document.getElementById('rv-submit');if(sb)sb.textContent='C\'est bon';
+    if(rvSingle()||(newSteps().length&&rvSteps==='all')){const f=document.getElementById('rvForm');if(f)f.requestSubmit()}}
+  else if(b.dataset.rvopen){rvOpen=true;render();window.scrollTo(0,0);const h=document.querySelector('#view h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+  else if(b.dataset.helpback){helpPre=false;render();window.scrollTo(0,0);document.getElementById('openHelp').focus({preventScroll:true})}
+  else if(b.dataset.grel){const g=S.garde.find(x=>x.id===b.dataset.grel);g.relance=iso(add(today,14));save();render()}
+  else if(b.dataset.gdel){S.garde=S.garde.filter(x=>x.id!==b.dataset.gdel);save();render()}
+  else if(b.dataset.pay){const id=b.dataset.pay,pp=payments().find(x=>x.id===id);S.received[id]=true;save();render();toast('Noté, c\'est arrivé : '+(pp?pp.t:'ton versement')+'.',()=>{delete S.received[id];save();render()})}
+  else if(b.dataset.unpay){delete S.received[b.dataset.unpay];save();render()}
+  else if(b.dataset.ansYes){S.received[b.dataset.ansYes]=true;save();render()}
+  else if(b.dataset.ansAll){const L=toAsk();L.forEach(p=>{S.received[p.id]=true});save();render();say(L.length+' versements notés comme reçus')}
+  else if(b.dataset.ansNo){S.asked[b.dataset.ansNo]=iso(today);save();render()}
+  else if(b.dataset.mood){S.mood[iso(today)]=b.dataset.mood;save();render()}
+  else if(b.dataset.nftoggle){
+    if(S.notif.on){S.notif.on=false;notifMsg='Rappels coupés.';save();render();return}
+    S.notif.on=true;save();
+    let fired=false;const done=st=>{if(fired)return;fired=true;notifMsg=st==='granted'?"C'est activé. Tu seras prévenue avant chaque date.":"Ton téléphone ne permet pas les notifications ici. Tes rappels restent visibles dans Sereine, et ils marcheront dans l'app iPhone.";save();render();notifyDue();const f=document.getElementById('nf-toggle');if(f)f.focus({preventScroll:true})};
+    try{if(!('Notification' in window))return done('none');if(Notification.permission!=='default')return done(Notification.permission);const r=Notification.requestPermission(done);if(r&&r.then)r.then(done,()=>done('denied'))}catch(_){done('denied')}
+  }
+  else if(b.dataset.nd){S.notif.days=+b.dataset.nd;save();render()}
+  else if(b.dataset.share){const ta=document.getElementById(b.dataset.share);try{navigator.share({text:ta.value}).catch(()=>{})}catch(_){}}
+  else if(b.dataset.copy){
+    const ta=document.getElementById(b.dataset.copy), msg=document.getElementById('cp-'+b.dataset.copy);
+    const fallback=()=>{ta.focus();ta.select();msg.textContent='Texte sélectionné : copie-le avec ton téléphone.'};
+    try{navigator.clipboard.writeText(ta.value).then(()=>{msg.textContent='Copié. Colle-le dans ta messagerie en ligne.'},fallback)}catch(_){fallback()}
+  }
+});
+view.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(e.target.id==='gForm'){
+    const name=document.getElementById('g-name').value.trim(); if(!name)return;
+    S.garde.push({id:'g'+Date.now(),name,type:gType,status:'À contacter',relance:iso(add(today,14))});
+    gAdding=false;save();render();
+  } else if(e.target.id==='onbForm'){
+    keepOnb(); let d=onb.dpa;
+    if(!d&&!onb.born&&onb.ddr)d=iso(add(parse(onb.ddr),280));
+    const saV=onb.born?NaN:parseInt(onb.sa,10); const saOk=saV>=3&&saV<=42;
+    if(!d&&saOk)d=iso(add(today,(40-saV)*7));
+    if(!d&&!onb.born&&onb.m)d=iso(add(today,Math.round((9-onb.m)*30.44+15)));
+    if(!d){onb.err=true;render();return}
+    /* Date de terme passée de plus de 2 semaines : on demande si bébé est déjà né */
+    if(!onb.born&&!onb.pastOk&&parse(d)<add(today,-14)){onb.err=false;onb.past=d;render();const y=document.getElementById('o-past-y');if(y)y.focus();return}
+    onb.past=null; onb.pastOk=false;
+    const ob=document.getElementById('o-birth');
+    onb.err=false; S.dpa=d; S.nb=onb.nb; S.rank=+document.getElementById('o-rank').value; S.job=onb.job||''; S.birth=onb.born?d:(ob&&ob.value||''); if(saOk)S.saRef={w:saV,on:iso(today)}; else delete S.saRef;
+    autoG=[]; if(onb.born){steps().filter(s=>s.ph==='g'&&s.d<parse(d)&&!stillOpen(s)&&!S.done[s.id]).forEach(s=>{S.done[s.id]=true;autoG.push(s.id)})}
+    S.rvSeen={}; S.reviewed=true; rvOpen=false; save(); tab='accueil'; render(); window.scrollTo(0,0);
+  } else if(e.target.id==='bornForm'){
+    const v=document.getElementById('bf-date').value; if(!v)return;
+    S.birth=v; save(); render(); window.scrollTo(0,0); say('Date de naissance enregistrée');
+  } else if(e.target.id==='rvForm'){
+    const ps=newSteps(), pp=newPays();
+    if(rvSteps==='all')ps.forEach(s=>{S.done[s.id]=true});
+    else view.querySelectorAll('[data-rv]').forEach(x=>{if(x.checked)S.done[x.dataset.rv]=true});
+    view.querySelectorAll('[data-rvg]').forEach(x=>{if(!x.checked)delete S.done[x.dataset.rvg]});
+    if(rvPay==='all')pp.forEach(p=>{S.received[p.id]=true});
+    else pp.forEach(p=>{S.rvLater[p.id]=iso(today);S.asked[p.id]=iso(today)});
+    ps.forEach(s=>{seen()[s.id]=1}); pp.forEach(p=>{seen()[p.id]=1});
+    S.reviewed=true; rvOpen=false; rvPay=null; rvSteps=null; autoG=[]; save(); tab='accueil'; render(); window.scrollTo(0,0);
+  }
+});
+
