@@ -2,7 +2,7 @@
 const view=document.getElementById('view');
 view.addEventListener('change',e=>{
   const t=e.target;
-  if(t.dataset.step){S.done[t.dataset.step]=t.checked;save();render();say(t.checked?'Marqué comme fait':'Remis à faire')}
+  if(t.dataset.step){const id=t.dataset.step,on=t.checked,i=[...view.querySelectorAll('[data-step]')].indexOf(t);S.done[id]=on;save();render();stayNear('[data-step]',t.id,i);if(on)toast('Noté : c\'est fait.',()=>{S.done[id]=false;save();render()});else say('Remis à faire')}
   else if(t.dataset.nc){S.nounouCheck[t.dataset.nc]=t.checked;save();render()}
   else if(t.dataset.ck){S[t.dataset.ck][t.dataset.ckid]=t.checked;save();render()}
   else if(t.id==='nn-start'){S.nn.start=t.value;save();render()}
@@ -31,7 +31,7 @@ view.addEventListener('input',e=>{
   if(e.target.id==='st-q'){stepQ=e.target.value;const r=document.getElementById('st-list');if(r)r.innerHTML=stepListHTML();clearTimeout(aT);aT=setTimeout(()=>{const c=document.querySelector('#st-list > p, #st-list h3');if(c&&nrm(stepQ).length>=2)say(c.textContent)},700);return}
   if(e.target.id==='food-q'){foodQ=e.target.value;const r=document.getElementById('food-res');if(r)r.innerHTML=foodResHTML()}
   if(e.target.id==='nn-name'||e.target.id==='nn-tel'){S.nn[e.target.id.slice(3)]=e.target.value;save()}
-  if(e.target.id==='cp'){S.cp=e.target.value.replace(/\D/g,'').slice(0,5);save();nearMore=false;nearType='all';nearSel=-1;const n=document.getElementById('near-links');if(n)n.innerHTML=nearLinks();fillNear()}
+  if(e.target.id==='cp'){S.cp=e.target.value.replace(/\D/g,'').slice(0,5);save();{const h=document.getElementById('mef-hint');if(h)h.textContent='Le site officiel de la Caf. Les nounous agréées y indiquent elles-mêmes leurs places libres. '+(/^\d{5}$/.test(S.cp)?'Tape '+S.cp+' dans la recherche.':'Tape ton code postal dans la recherche.')}nearMore=false;nearType='all';nearSel=-1;const n=document.getElementById('near-links');if(n)n.innerHTML=nearLinks();fillNear()}
   const AK={'a-rev':'rev','a-kids':'kids','a-brut':'brut','a-brut2':'brut2'}[e.target.id];
   if(AK){S.aides[AK]=e.target.value;save();updAides()}
 });
@@ -56,7 +56,7 @@ view.addEventListener('click',e=>{
   else if(b.dataset.gcancel){gAdding=false;render()}
   else if(b.dataset.gtype){gType=b.dataset.gtype;const v=document.getElementById('g-name').value;render();const i=document.getElementById('g-name');i.value=v;i.focus()}
   else if(b.dataset.pasencore){S.pasEncore[b.dataset.pasencore]=iso(today);save();render();say('D\'accord, on garde cette démarche');const h=document.querySelector('.focus h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
-  else if(b.dataset.done){S.done[b.dataset.done]=true;save();render();say('Marqué comme fait')}
+  else if(b.dataset.done){const id=b.dataset.done;S.done[id]=true;save();render();const n=view.querySelector('[data-done]')||view.querySelector('.focus h3');if(n){if(n.tagName==='H3')n.tabIndex=-1;n.focus({preventScroll:true})}toast('Noté : c\'est fait.',()=>{delete S.done[id];save();render()})}
   else if(b.dataset.sf){stepFilter=b.dataset.sf;stepMore=false;render()}
   else if(b.dataset.stmore){stepMore=true;render();const h=document.querySelector('#view h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
   else if(b.dataset.av){argView=b.dataset.av;render()}
@@ -127,7 +127,8 @@ view.addEventListener('submit',e=>{
     const ob=document.getElementById('o-birth');
     onb.err=false; S.dpa=d; S.nb=onb.nb; S.rank=+document.getElementById('o-rank').value; S.job=onb.job||''; S.birth=onb.born?d:(ob&&ob.value||''); if(saOk)S.saRef={w:saV,on:iso(today)}; else delete S.saRef;
     autoG=[]; if(onb.born){steps().filter(s=>s.ph==='g'&&s.d<parse(d)&&!stillOpen(s)&&!S.done[s.id]).forEach(s=>{S.done[s.id]=true;autoG.push(s.id)})}
-    S.rvSeen={}; S.reviewed=true; rvOpen=false; save(); tab='accueil'; render(); window.scrollTo(0,0);
+    /* Inscription tardive : s'il y a plus de 2 dates déjà passées, « Qu'as-tu déjà fait ? » s'affiche tout de suite (tour du 3/12) */
+    S.rvSeen={}; rvOpen=false; S.reviewed=(newSteps().length+newPays().length)<=2; save(); tab='accueil'; render(); window.scrollTo(0,0);
   } else if(e.target.id==='bornForm'){
     const v=document.getElementById('bf-date').value; if(!v)return;
     S.birth=v; save(); render(); window.scrollTo(0,0); say('Date de naissance enregistrée');

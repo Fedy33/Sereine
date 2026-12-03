@@ -6,16 +6,16 @@
   --late:#B0473A; --late-soft:#F9EAE6; --soon:#7A5C17; --soon-soft:#F8F0DC; --ok:#46663F; --ok-soft:#EDF3EA;
   --display:"Fraunces", "Iowan Old Style", Georgia, serif;
   --body:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --r-card:20px; --r-ctl:12px; --c-sand:#F1E6D6; --c-sage:#EEE8DE; --c-sky:#ECE6DE; --c-rose:#F5EAE2; --field-line:#8F8275; --t-mam:#4A6FA5; --t-micro:#3F7A52; --t-autre:#8A7E72;
+  --r-card:20px; --r-ctl:12px; --c-sand:#F1E6D6; --c-sage:#EEE8DE; --c-sky:#ECE6DE; --c-rose:#F5EAE2; --field-line:#8F8275; --t-mam:#4A6FA5; --t-micro:#3F7A52; --t-autre:#8A7E72; --t-am:#A0607A;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#1A1714; --surface:#221E1A; --ink:#F3EDE5; --muted:#C4BAAE; --line:#332D27; --field-line:#7D7266; --t-mam:#8FB0DC; --t-micro:#8CC79C; --t-autre:#9A8F84;
+  --bg:#1A1714; --surface:#221E1A; --ink:#F3EDE5; --muted:#C4BAAE; --line:#332D27; --field-line:#7D7266; --t-mam:#8FB0DC; --t-micro:#8CC79C; --t-autre:#9A8F84; --t-am:#D9A3B8;
   --accent:#C8AA84; --accent-soft:#2D2620; --on-accent:#1A1714; --accent-ink:#C8AA84;
   --hero-a:#342A21; --hero-b:#221D18; --hero-line:rgba(211,182,144,.18);
   --late:#EC9384; --late-soft:#3A221E; --soon:#E2C178; --soon-soft:#2E2718; --ok:#A9C7A2; --ok-soft:#232E21; --c-sand:#2E261E; --c-sage:#2A251F; --c-sky:#26221E; --c-rose:#2D2420; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#1A1714; --surface:#221E1A; --ink:#F3EDE5; --muted:#C4BAAE; --line:#332D27; --field-line:#7D7266; --t-mam:#8FB0DC; --t-micro:#8CC79C; --t-autre:#9A8F84;
+  --bg:#1A1714; --surface:#221E1A; --ink:#F3EDE5; --muted:#C4BAAE; --line:#332D27; --field-line:#7D7266; --t-mam:#8FB0DC; --t-micro:#8CC79C; --t-autre:#9A8F84; --t-am:#D9A3B8;
   --accent:#C8AA84; --accent-soft:#2D2620; --on-accent:#1A1714; --accent-ink:#C8AA84;
   --hero-a:#342A21; --hero-b:#221D18; --hero-line:rgba(211,182,144,.18);
   --late:#EC9384; --late-soft:#3A221E; --soon:#E2C178; --soon-soft:#2E2718; --ok:#A9C7A2; --ok-soft:#232E21; --c-sand:#2E261E; --c-sage:#2A251F; --c-sky:#26221E; --c-rose:#2D2420; color-scheme:dark}
@@ -28,7 +28,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .app.onb{padding-block:0 32px}
 header.top .topbtns{display:flex;gap:8px;align-items:center}
 header.top .iconbtn[aria-current="page"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
-@media (max-width:374px){header.top .tl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}header.top .iconbtn{padding:0 12px}}
+@media (max-width:374px){#openSettings .tl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}header.top .iconbtn{padding:0 12px}}
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding-block:12px 8px}
 .brand{font-family:var(--display);font-weight:500;font-size:24px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
 .brand svg{width:26px;height:26px}

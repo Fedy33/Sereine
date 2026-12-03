@@ -92,5 +92,7 @@ function toast(t,undo){const el=document.getElementById('toast');document.getEle
 /* Le message reste tant qu'on le touche ou qu'on y est avec le clavier */
 {const tEl=document.getElementById('toast');['focusin','mouseenter','touchstart'].forEach(ev=>tEl.addEventListener(ev,()=>clearTimeout(toastT),{passive:true}));['focusout','mouseleave'].forEach(ev=>tEl.addEventListener(ev,()=>{if(tEl.hidden)return;clearTimeout(toastT);toastT=setTimeout(()=>{tEl.hidden=true;toastUndo=null},4000)}))}
 document.getElementById('toast-undo').addEventListener('click',()=>{const u=toastUndo;document.getElementById('toast').hidden=true;clearTimeout(toastT);toastUndo=null;if(u){u();say('Annulé')}});
+/* Après « C'est fait » : on reste au même endroit de la liste (tour du 3/12) */
+function stayNear(sel,id,i){if(id&&document.getElementById(id))return;const M=[...view.querySelectorAll(sel)];const n=M[Math.min(Math.max(i,0),M.length-1)];if(n)n.focus({preventScroll:true})}
 function say(t){const el=document.getElementById('sr-status');el.textContent='';setTimeout(()=>{el.textContent=t},50)}
 

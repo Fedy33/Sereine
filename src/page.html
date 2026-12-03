@@ -17,9 +17,9 @@
 
 <div class="sheet" id="settings" hidden>
   <form class="inner" id="settingsForm" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-    <h2 id="settingsTitle">Mes dates</h2>
+    <h2 id="settingsTitle" tabindex="-1">Mes dates</h2>
     <p class="muted small" style="margin:0">Tout le calendrier se calcule à partir de ces informations. Elles restent sur ton téléphone.</p>
-    <label class="field">Date prévue d'accouchement
+    <label class="field" id="f-dpa-l"><span id="f-dpa-t">Date prévue d'accouchement</span>
       <input type="date" id="f-dpa" required></label>
     <label class="field" id="f-sa-l">Tu en es à combien de semaines ?
       <input type="number" inputmode="numeric" id="f-sa" min="3" max="42" step="1">
@@ -34,7 +34,7 @@
       <div class="detail" style="gap:16px">
         <label class="field">Enfants déjà à la maison
           <select id="f-rank"><option value="0">Aucun</option><option value="1">1</option><option value="2">2 ou plus</option></select></label>
-        <label class="field">Bébé déjà né ? Sa date de naissance
+        <label class="field" id="f-birth-l"><span id="f-birth-t">Ton bébé est déjà né ? Sa date de naissance</span>
           <input type="date" id="f-birth"></label>
         <label class="field">Ton travail
           <select id="f-job"></select>
