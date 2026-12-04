@@ -8,6 +8,7 @@ function stepRow(s){
     <div class="body"><span class="title">${esc(s.t)}</span>
       <div class="meta"><span class="st ${c}">${l}</span><span>· ${esc(s.org)}</span>${s.ph==='n'&&!S.birth&&!S.done[s.id]?'<span>· date estimée</span>':''}</div>
       <details class="more"><summary>Comment faire</summary><div class="detail"><span>${esc(s.x)}</span>${s.l?`<a href="${s.l[1]}" target="_blank" rel="noopener">Aller sur ${s.l[0]} ↗</a>`:''}</div></details>
+      ${c==='ask'?`<div class="btns" style="margin-top:4px"><button class="btn sm" type="button" id="sd-${s.id}" data-done="${s.id}">Oui, déjà fait</button><button class="btn ghost sm" type="button" id="sp-${s.id}" data-pasencore="${s.id}">Pas encore</button></div>`:''}
       ${(L=>L?tplBox('s-'+s.id,L[0],null,L[1]):'')(stepLetter(s))}
     </div></div>`;
 }
@@ -22,7 +23,7 @@ function stepListHTML(){
 function stepGroupsHTML(all){
   let list=(stepFilter==='todo'?all.filter(s=>!S.done[s.id]):all).slice().sort((a,b)=>a.d-b.d);
   const todoAll=all.filter(s=>!S.done[s.id]).sort((a,b)=>a.d-b.d);
-  const dueN=todoAll.filter(s=>diff(s.d,today)<=0).length, showN=Math.max(3,dueN);
+  const dueN=todoAll.filter(s=>diff(s.d,today)<=0).length, showN=3; /* 3 à la fois, le reste derrière « Voir les autres » (tour du 4/12) */
   const short=stepFilter==='todo'&&!stepMore&&todoAll.length>showN;
   if(short)list=todoAll.slice(0,showN);
   const doneN=all.filter(s=>S.done[s.id]).length;
@@ -39,12 +40,12 @@ function stepGroupsHTML(all){
 function vDemarches(){
   const all=steps();
   const todoAll=all.filter(s=>!S.done[s.id]);
-  const dueN=todoAll.filter(s=>diff(s.d,today)<=0).length, showN=Math.max(3,dueN);
+  const dueN=todoAll.filter(s=>diff(s.d,today)<=0).length, showN=3;
   const short=stepFilter==='todo'&&!stepMore&&todoAll.length>showN;
   const doneN=all.filter(s=>S.done[s.id]).length;
   const title=doneN===all.length?'Tout est fait. Bravo':doneN?'Tu avances bien':dueN>1?'Une chose à la fois':'On commence doucement';
   return `<div class="panel">
-    ${phero('--c-sand','steps','Démarches',title,(doneN?doneN+' sur '+all.length+' faites':all.length+' démarches en tout')+(dueN?' · '+dueN+' à faire maintenant':short?' · voici les 3 prochaines':''),doneN/all.length*100)}
+    ${phero('--c-sand','steps','Démarches',title,(doneN?doneN+' sur '+all.length+' faites':all.length+' démarches en tout')+(dueN?' · '+dueN+' à faire maintenant'+(short?', voici les 3 premières':''):short?' · voici les 3 prochaines':''),doneN/all.length*100)}
     <div class="choices seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Afficher"><button type="button" id="sf-todo" data-sf="todo" aria-pressed="${stepFilter==='todo'}" style="min-height:48px">À faire</button><button type="button" id="sf-all" data-sf="all" aria-pressed="${stepFilter==='all'}" style="min-height:48px">Toutes</button></div>
     <label class="sr" for="st-q">Chercher une démarche</label>
     <input type="search" class="fq st-q" id="st-q" placeholder="Ex. carte Vitale, crèche, congé" autocomplete="off" enterkeyhint="search" value="${esc(stepQ)}">

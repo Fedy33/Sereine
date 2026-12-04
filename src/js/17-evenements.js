@@ -120,7 +120,7 @@ view.addEventListener('submit',e=>{
     const saV=onb.born?NaN:parseInt(onb.sa,10); const saOk=saV>=3&&saV<=42;
     if(!d&&saOk)d=iso(add(today,(40-saV)*7));
     if(!d&&!onb.born&&onb.m)d=iso(add(today,Math.round((9-onb.m)*30.44+15)));
-    if(!d){onb.err=true;render();return}
+    if(!d){onb.err=true;render();const od=document.getElementById('o-dpa');if(od)od.focus();return}
     /* Date de terme passée de plus de 2 semaines : on demande si bébé est déjà né */
     if(!onb.born&&!onb.pastOk&&parse(d)<add(today,-14)){onb.err=false;onb.past=d;render();const y=document.getElementById('o-past-y');if(y)y.focus();return}
     onb.past=null; onb.pastOk=false;

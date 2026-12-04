@@ -9,8 +9,8 @@ function vOnboarding(){
       <h1>${onb.born?(onb.nb>=2?'Quand sont nés tes bébés ?':'Quand est né ton bébé ?'):(onb.nb>=2?'Quand doivent naître tes bébés ?':'Quand doit naître ton bébé ?')}</h1>
       <p class="muted" style="margin:0">On prépare ton calendrier de démarches, d'aides et de garde à partir de cette date.</p></div>
     <form class="card" id="onbForm">
-      <div class="choices seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Ta situation"><button type="button" id="o-born-0" data-onb-born="0" aria-pressed="${!onb.born}">J'attends un bébé</button><button type="button" id="o-born-1" data-onb-born="1" aria-pressed="${onb.born}">${onb.nb>=2?'Ils sont nés':'Mon bébé est né'}</button></div>
-      <label class="field">${onb.born?'Date de naissance':'Date prévue d\'accouchement'}<input type="date" id="o-dpa" value="${onb.dpa}"${onb.born?` max="${iso(today)}"`:''}></label>
+      <div class="choices seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Ta situation"><button type="button" id="o-born-0" data-onb-born="0" aria-pressed="${!onb.born}">${onb.nb>=2?'J\'attends des bébés':'J\'attends un bébé'}</button><button type="button" id="o-born-1" data-onb-born="1" aria-pressed="${onb.born}">${onb.nb>=2?'Ils sont nés':'Mon bébé est né'}</button></div>
+      <label class="field">${onb.born?'Date de naissance':'Date prévue d\'accouchement'}<input type="date" id="o-dpa" value="${onb.dpa}"${onb.born?` max="${iso(today)}"`:''}${onb.err?' aria-invalid="true" aria-describedby="o-err"':''}></label>
       ${!onb.born&&onb.nb>=2?saField():''}
       ${onb.born?'':`<details class="more" id="o-unk" ${onb.open?'open':''}><summary>Je ne connais pas ma date</summary>
         <div class="detail" style="gap:14px">
@@ -20,7 +20,7 @@ function vOnboarding(){
           <span class="hint">On calcule une date approximative. Tu pourras la corriger dans « Mes dates » après ta prochaine échographie.</span>
         </div></details>`}
       ${onb.past?`<div class="note" role="alert"><b>Ta date est déjà passée</b><span>Le ${fmtL(parse(onb.past))}, c'est avant aujourd'hui. ${onb.nb>=2?'Tes bébés sont déjà nés\u00a0?':'Ton bébé est déjà né\u00a0?'}</span><div class="btns"><button class="btn sm" type="button" id="o-past-y" data-onb-past="y">${onb.nb>=2?'Oui, ils sont nés':'Oui, mon bébé est né'}</button><button class="btn ghost sm" type="button" id="o-past-n" data-onb-past="n">Non, ma date est bonne</button></div></div>`:''}
-      ${onb.err?`<p class="small" role="alert" style="margin:0;color:var(--late);font-weight:700">${onb.born?'Indique la date de naissance.':'Indique ta date, ou ouvre « Je ne connais pas ma date ».'}</p>`:''}
+      ${onb.err?`<p class="small" id="o-err" role="alert" style="margin:0;color:var(--late);font-weight:700">${onb.born?'Indique la date de naissance.':'Indique ta date, ou ouvre « Je ne connais pas ma date ».'}</p>`:''}
       <div class="field" role="group" aria-labelledby="o-nb-l"><span id="o-nb-l">Combien de bébés ?</span>
         <div class="choices">${[[1,'1 bébé'],[2,'Jumeaux'],[3,'Triplés ou plus']].map(([v,l])=>`<button type="button" id="o-nb-${v}" data-onb-nb="${v}" aria-pressed="${onb.nb===v}">${l}</button>`).join('')}</div></div>
       <details class="more" id="o-more" ${onb.more?'open':''}><summary>Plus de précisions (facultatif)</summary>

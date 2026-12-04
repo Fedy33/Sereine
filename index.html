@@ -539,6 +539,8 @@ const URG=['decl','decln'];
 function stepState(s){
   if(S.done[s.id])return ['ok','Fait'];
   const n=diff(s.d,today);
+  /* Date passée depuis plus d'un mois et jamais confirmée : on demande d'abord si c'est déjà fait, sans « En retard » (tour du 4/12) */
+  if(n<0&&URG.includes(s.id)&&n<-30&&!S.pasEncore[s.id])return ['ask','Déjà fait ?'];
   if(n<0)return URG.includes(s.id)?['late','En retard']:['soon','À faire maintenant'];
   if(n<=14)return ['soon',n===0?"Aujourd'hui":'Dans '+n+' jour'+(n>1?'s':'')];
   return ['idle','Avant le '+fmt(s.d)];
@@ -713,7 +715,7 @@ function renderTabs(){
   document.getElementById('tabs').innerHTML=TABS.map(([id,lab,ic])=>
     `<button type="button" id="tab-${id}" data-tab="${id}" ${tab===id?'aria-current="page"':''}><span class="ic">${ICONS[ic]}${badges[id]?`<span class="pip${soft[id]?' soft':''}"></span>`:''}</span>${lab}${badges[id]?`<span class="sr"> (${badges[id]} à voir)</span>`:''}</button>`).join('');
 }
-function go(t){scanStop();{const te=document.getElementById('toast');if(te&&!te.hidden){te.hidden=true;clearTimeout(toastT);toastUndo=null}}tab=t;try{history.replaceState(null,'','#'+tab)}catch(_){location.hash=tab}render();window.scrollTo(0,0);const tb=document.getElementById('tab-'+t);if(tb)tb.focus({preventScroll:true});say(t==='aide'?'Aide':t==='suivi'?'Mon suivi':t==='bonsplans'?'Bons plans':(TABS.find(x=>x[0]===t)||[])[1]||'')}
+function go(t){scanStop();{const te=document.getElementById('toast');if(te&&!te.hidden){te.hidden=true;clearTimeout(toastT);toastUndo=null}}tab=t;try{history.replaceState(null,'','#'+tab)}catch(_){location.hash=tab}render();window.scrollTo(0,0);/* Le focus va au titre de l'écran : la lecture vocale commence par le contenu (tour du 4/12) */const hd=document.querySelector('#view h1,#view h2');if(hd){hd.tabIndex=-1;hd.focus({preventScroll:true})}else{const tb=document.getElementById('tab-'+t);if(tb)tb.focus({preventScroll:true})}say(t==='aide'?'Aide':t==='suivi'?'Mon suivi':t==='bonsplans'?'Bons plans':(TABS.find(x=>x[0]===t)||[])[1]||'')}
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)go(b.dataset.tab)});
 window.addEventListener('hashchange',()=>{let h=location.hash.slice(1);if(h==='soutien')h='aide';if((TABS.some(t=>t[0]===h)||h==='aide'||h==='suivi'||h==='bonsplans')&&h!==tab){tab=h;render()}});
 
@@ -728,8 +730,8 @@ function vOnboarding(){
       <h1>${onb.born?(onb.nb>=2?'Quand sont nés tes bébés ?':'Quand est né ton bébé ?'):(onb.nb>=2?'Quand doivent naître tes bébés ?':'Quand doit naître ton bébé ?')}</h1>
       <p class="muted" style="margin:0">On prépare ton calendrier de démarches, d'aides et de garde à partir de cette date.</p></div>
     <form class="card" id="onbForm">
-      <div class="choices seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Ta situation"><button type="button" id="o-born-0" data-onb-born="0" aria-pressed="${!onb.born}">J'attends un bébé</button><button type="button" id="o-born-1" data-onb-born="1" aria-pressed="${onb.born}">${onb.nb>=2?'Ils sont nés':'Mon bébé est né'}</button></div>
-      <label class="field">${onb.born?'Date de naissance':'Date prévue d\'accouchement'}<input type="date" id="o-dpa" value="${onb.dpa}"${onb.born?` max="${iso(today)}"`:''}></label>
+      <div class="choices seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Ta situation"><button type="button" id="o-born-0" data-onb-born="0" aria-pressed="${!onb.born}">${onb.nb>=2?'J\'attends des bébés':'J\'attends un bébé'}</button><button type="button" id="o-born-1" data-onb-born="1" aria-pressed="${onb.born}">${onb.nb>=2?'Ils sont nés':'Mon bébé est né'}</button></div>
+      <label class="field">${onb.born?'Date de naissance':'Date prévue d\'accouchement'}<input type="date" id="o-dpa" value="${onb.dpa}"${onb.born?` max="${iso(today)}"`:''}${onb.err?' aria-invalid="true" aria-describedby="o-err"':''}></label>
       ${!onb.born&&onb.nb>=2?saField():''}
       ${onb.born?'':`<details class="more" id="o-unk" ${onb.open?'open':''}><summary>Je ne connais pas ma date</summary>
         <div class="detail" style="gap:14px">
@@ -739,7 +741,7 @@ function vOnboarding(){
           <span class="hint">On calcule une date approximative. Tu pourras la corriger dans « Mes dates » après ta prochaine échographie.</span>
         </div></details>`}
       ${onb.past?`<div class="note" role="alert"><b>Ta date est déjà passée</b><span>Le ${fmtL(parse(onb.past))}, c'est avant aujourd'hui. ${onb.nb>=2?'Tes bébés sont déjà nés\u00a0?':'Ton bébé est déjà né\u00a0?'}</span><div class="btns"><button class="btn sm" type="button" id="o-past-y" data-onb-past="y">${onb.nb>=2?'Oui, ils sont nés':'Oui, mon bébé est né'}</button><button class="btn ghost sm" type="button" id="o-past-n" data-onb-past="n">Non, ma date est bonne</button></div></div>`:''}
-      ${onb.err?`<p class="small" role="alert" style="margin:0;color:var(--late);font-weight:700">${onb.born?'Indique la date de naissance.':'Indique ta date, ou ouvre « Je ne connais pas ma date ».'}</p>`:''}
+      ${onb.err?`<p class="small" id="o-err" role="alert" style="margin:0;color:var(--late);font-weight:700">${onb.born?'Indique la date de naissance.':'Indique ta date, ou ouvre « Je ne connais pas ma date ».'}</p>`:''}
       <div class="field" role="group" aria-labelledby="o-nb-l"><span id="o-nb-l">Combien de bébés ?</span>
         <div class="choices">${[[1,'1 bébé'],[2,'Jumeaux'],[3,'Triplés ou plus']].map(([v,l])=>`<button type="button" id="o-nb-${v}" data-onb-nb="${v}" aria-pressed="${onb.nb===v}">${l}</button>`).join('')}</div></div>
       <details class="more" id="o-more" ${onb.more?'open':''}><summary>Plus de précisions (facultatif)</summary>
@@ -850,6 +852,7 @@ function stepRow(s){
     <div class="body"><span class="title">${esc(s.t)}</span>
       <div class="meta"><span class="st ${c}">${l}</span><span>· ${esc(s.org)}</span>${s.ph==='n'&&!S.birth&&!S.done[s.id]?'<span>· date estimée</span>':''}</div>
       <details class="more"><summary>Comment faire</summary><div class="detail"><span>${esc(s.x)}</span>${s.l?`<a href="${s.l[1]}" target="_blank" rel="noopener">Aller sur ${s.l[0]} ↗</a>`:''}</div></details>
+      ${c==='ask'?`<div class="btns" style="margin-top:4px"><button class="btn sm" type="button" id="sd-${s.id}" data-done="${s.id}">Oui, déjà fait</button><button class="btn ghost sm" type="button" id="sp-${s.id}" data-pasencore="${s.id}">Pas encore</button></div>`:''}
       ${(L=>L?tplBox('s-'+s.id,L[0],null,L[1]):'')(stepLetter(s))}
     </div></div>`;
 }
@@ -864,7 +867,7 @@ function stepListHTML(){
 function stepGroupsHTML(all){
   let list=(stepFilter==='todo'?all.filter(s=>!S.done[s.id]):all).slice().sort((a,b)=>a.d-b.d);
   const todoAll=all.filter(s=>!S.done[s.id]).sort((a,b)=>a.d-b.d);
-  const dueN=todoAll.filter(s=>diff(s.d,today)<=0).length, showN=Math.max(3,dueN);
+  const dueN=todoAll.filter(s=>diff(s.d,today)<=0).length, showN=3; /* 3 à la fois, le reste derrière « Voir les autres » (tour du 4/12) */
   const short=stepFilter==='todo'&&!stepMore&&todoAll.length>showN;
   if(short)list=todoAll.slice(0,showN);
   const doneN=all.filter(s=>S.done[s.id]).length;
@@ -881,12 +884,12 @@ function stepGroupsHTML(all){
 function vDemarches(){
   const all=steps();
   const todoAll=all.filter(s=>!S.done[s.id]);
-  const dueN=todoAll.filter(s=>diff(s.d,today)<=0).length, showN=Math.max(3,dueN);
+  const dueN=todoAll.filter(s=>diff(s.d,today)<=0).length, showN=3;
   const short=stepFilter==='todo'&&!stepMore&&todoAll.length>showN;
   const doneN=all.filter(s=>S.done[s.id]).length;
   const title=doneN===all.length?'Tout est fait. Bravo':doneN?'Tu avances bien':dueN>1?'Une chose à la fois':'On commence doucement';
   return `<div class="panel">
-    ${phero('--c-sand','steps','Démarches',title,(doneN?doneN+' sur '+all.length+' faites':all.length+' démarches en tout')+(dueN?' · '+dueN+' à faire maintenant':short?' · voici les 3 prochaines':''),doneN/all.length*100)}
+    ${phero('--c-sand','steps','Démarches',title,(doneN?doneN+' sur '+all.length+' faites':all.length+' démarches en tout')+(dueN?' · '+dueN+' à faire maintenant'+(short?', voici les 3 premières':''):short?' · voici les 3 prochaines':''),doneN/all.length*100)}
     <div class="choices seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Afficher"><button type="button" id="sf-todo" data-sf="todo" aria-pressed="${stepFilter==='todo'}" style="min-height:48px">À faire</button><button type="button" id="sf-all" data-sf="all" aria-pressed="${stepFilter==='all'}" style="min-height:48px">Toutes</button></div>
     <label class="sr" for="st-q">Chercher une démarche</label>
     <input type="search" class="fq st-q" id="st-q" placeholder="Ex. carte Vitale, crèche, congé" autocomplete="off" enterkeyhint="search" value="${esc(stepQ)}">
@@ -1703,7 +1706,7 @@ function vReview(){
   return `<form class="panel" id="rvForm" style="padding-top:20px;padding-bottom:90px">
     <div class="sect"><span class="label">Avant de commencer</span><h1>Qu'as-tu déjà fait ?</h1>
       <p class="muted" style="margin:0">Certaines démarches avaient une date déjà passée. Réponds si tu veux, ou passe pour l'instant.</p></div>
-    ${pp.length?`<div class="field" role="group" aria-labelledby="rvp-l"><span id="rvp-l">Les ${pp.length} versement${pp.length>1?'s':''} prévu${pp.length>1?'s':''} avant aujourd'hui, tu les as reçus ?</span>
+    ${pp.length?`<div class="field" role="group" aria-labelledby="rvp-l"><span id="rvp-l">${pp.length>1?'Les '+pp.length+' versements prévus avant aujourd\'hui, tu les as reçus ?':'Ce versement prévu avant aujourd\'hui, tu l\'as reçu ?'}</span>
       ${rvList(pp.map(p=>`${esc(p.t)} <span class="muted">· ${p.org}, prévu le ${fmt(p.d)}</span>`))}
       <div class="choices" style="grid-template-columns:1fr 1fr"><button type="button" id="rvp-all" data-rvpay="all" aria-pressed="${rvPay==='all'}">Tout est arrivé</button><button type="button" id="rvp-one" data-rvpay="one" aria-pressed="${rvPay==='one'}">Je vérifierai plus tard</button></div></div>`:''}
     ${ps.length?`<div class="field" role="group" aria-labelledby="rvs-l"><span id="rvs-l">${ps.length>1?'Ces '+ps.length+' démarches, tu les as déjà faites ?':'Cette démarche, tu l\'as déjà faite ?'}</span>
@@ -1861,7 +1864,7 @@ view.addEventListener('submit',e=>{
     const saV=onb.born?NaN:parseInt(onb.sa,10); const saOk=saV>=3&&saV<=42;
     if(!d&&saOk)d=iso(add(today,(40-saV)*7));
     if(!d&&!onb.born&&onb.m)d=iso(add(today,Math.round((9-onb.m)*30.44+15)));
-    if(!d){onb.err=true;render();return}
+    if(!d){onb.err=true;render();const od=document.getElementById('o-dpa');if(od)od.focus();return}
     /* Date de terme passée de plus de 2 semaines : on demande si bébé est déjà né */
     if(!onb.born&&!onb.pastOk&&parse(d)<add(today,-14)){onb.err=false;onb.past=d;render();const y=document.getElementById('o-past-y');if(y)y.focus();return}
     onb.past=null; onb.pastOk=false;
@@ -1925,6 +1928,7 @@ notifyDue();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifyDue()});
 })();
 </script>
+
 
 
 

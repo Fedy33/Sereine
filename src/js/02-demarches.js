@@ -65,6 +65,8 @@ const URG=['decl','decln'];
 function stepState(s){
   if(S.done[s.id])return ['ok','Fait'];
   const n=diff(s.d,today);
+  /* Date passée depuis plus d'un mois et jamais confirmée : on demande d'abord si c'est déjà fait, sans « En retard » (tour du 4/12) */
+  if(n<0&&URG.includes(s.id)&&n<-30&&!S.pasEncore[s.id])return ['ask','Déjà fait ?'];
   if(n<0)return URG.includes(s.id)?['late','En retard']:['soon','À faire maintenant'];
   if(n<=14)return ['soon',n===0?"Aujourd'hui":'Dans '+n+' jour'+(n>1?'s':'')];
   return ['idle','Avant le '+fmt(s.d)];
