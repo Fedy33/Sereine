@@ -347,6 +347,11 @@ h3.mo{font-family:var(--body);font-size:14px;font-weight:700;letter-spacing:.04e
 .choices.seg{border-radius:16px}
 .choices.seg button{border-radius:12px}
 .fq,.fsearch{border-radius:var(--r-ctl)}
+/* Tour du 5/12 (2) : choix sélectionné et pastilles bien visibles */
+.chips button{border-color:var(--field-line)}
+.choices.seg button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .choices.seg button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}}
+:root[data-theme="dark"] .choices.seg button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
 </style>
 
 <div class="app" id="app">
@@ -536,7 +541,7 @@ function steps(){
     {id:'conge',ph:'g',t:"Début du congé maternité",d:add(dpa,-c.pre*7),org:{fp:"Ton administration",agri:"MSA",sans:"Pour toi"}[job()]||"Assurance maladie",x:"Pour toi : "+c.pre+" semaines avant le terme et "+c.post+" après, soit "+(c.pre+c.post)+" semaines."+JOBC[job()]+(S.nb===2?" Pour des jumeaux, tu peux avancer jusqu'à 4 semaines du congé d'après la naissance. Ils arrivent souvent avant le terme : prépare tout tôt.":"")},
     {id:'decln',ph:'n',t:S.nb>=2?"Déclarer les naissances":"Déclarer la naissance",d:add(B,5),org:"Mairie du lieu de naissance",x:"Dans les 5 jours. C'est souvent possible directement à la maternité : demande dès ton arrivée."},
     {id:'second',ph:'n',t:"Congé du second parent",d:add(B,7),org:SEC[job2()].org,x:SEC[job2()].x()+" Congé de naissance en plus (1 ou 2 mois) : "+SEC[job2()].csn,l:[job2()==='agri'?"msa.fr":"service-public.fr",SEC[job2()].l]},
-    {id:'csn',ph:'n',t:"Prévoir le congé de naissance (1 ou 2 mois par parent)",d:add(B,c.post*7-31),org:CSNO[job()],x:"Nouveau depuis juillet 2026. Chaque parent peut prendre 1 ou 2 mois en plus, après le congé maternité ou paternité. À prendre avant le "+fmtY(lim)+". "+CSNX[job()]+" Il ne se cumule pas avec la PreParE"+(job()==='cho'?"":", le chômage")+" ni des indemnités journalières (arrêt maladie par exemple). Pour le même bébé, la Caf arrête aussi l'aide pour la garde pendant ce congé, sauf pour un bébé né avant juillet 2026 déjà en crèche ou chez une assistante maternelle. Déclare ses indemnités à la Caf. Avec le RSA, la prime d'activité ou l'AAH : dans ta déclaration de chaque trimestre, à la ligne « Indemnités journalières de maternité, paternité, adoption ».",l:job()==='ind'||job()==='micro'?["service-public.fr","https://entreprendre.service-public.gouv.fr/vosdroits/F39686"]:job()==='fp'?["service-public.fr","https://www.service-public.gouv.fr/particuliers/vosdroits/F39693"]:["service-public.fr","https://www.service-public.gouv.fr/particuliers/vosdroits/F39685"]},
+    {id:'csn',ph:'n',t:"Prévoir le congé de naissance (1 ou 2 mois par parent)",d:add(B,c.post*7-31),org:CSNO[job()],x:"Nouveau depuis juillet 2026. Chaque parent peut prendre 1 ou 2 mois en plus, après le congé maternité ou paternité. À prendre avant le "+fmtY(lim)+". Ce délai peut être prolongé dans certains cas : "+(multi()?"naissance de jumeaux ou plus, ":"naissance multiple, ")+"bébé hospitalisé, congé maternité allongé. Demande ta date exacte "+(job()==='fp'?"à ton administration":job()==='agri'?"à la MSA":"à l'Assurance maladie")+". "+CSNX[job()]+" Il ne se cumule pas avec la PreParE"+(job()==='cho'?"":", le chômage")+" ni des indemnités journalières (arrêt maladie par exemple). Pour le même bébé, la Caf arrête aussi l'aide pour la garde pendant ce congé, sauf pour un bébé né avant juillet 2026 déjà en crèche ou chez une assistante maternelle. Déclare ses indemnités à la Caf. Avec le RSA, la prime d'activité ou l'AAH : dans ta déclaration de chaque trimestre, à la ligne « Indemnités journalières de maternité, paternité, adoption ».",l:job()==='ind'||job()==='micro'?["service-public.fr","https://entreprendre.service-public.gouv.fr/vosdroits/F39686"]:job()==='fp'?["service-public.fr","https://www.service-public.gouv.fr/particuliers/vosdroits/F39693"]:["service-public.fr","https://www.service-public.gouv.fr/particuliers/vosdroits/F39685"]},
     {id:'acte',ph:'n',t:"Envoyer l'acte de naissance à la Caf et à l'Assurance maladie",d:add(B,14),org:"Caf et Assurance maladie",x:"Sans lui, les aides et les indemnités peuvent rester bloquées. Demande plusieurs copies à la mairie."},
     {id:'vitale',ph:'n',t:"Ajouter "+bebes()+" sur ta carte Vitale et ta mutuelle",d:add(B,30),org:"Assurance maladie et mutuelle",x:"Pour que les consultations soient remboursées."},
     {id:'epn',ph:'n',t:"Rendez-vous pour faire le point sur toi après la naissance (entretien postnatal)",d:add(B,56),org:"Sage-femme ou médecin",x:"Entre la 4e et la 8e semaine après la naissance. Il sert à faire le point sur toi : sommeil, moral, douleurs, retour à la maison."},
@@ -853,7 +858,7 @@ function vAccueil(){
     <section class="sect" style="gap:8px" aria-label="${born?'Ton bébé':'Ta grossesse'}">
       <div class="heroH">${ring(pct,rN,rL)}<div class="txt"><span class="label">${pill}</span><h1>${big}</h1>${born?`<span class="muted small">${sub}</span>`:`<span class="sr">${sub}</span>`}${!born?'<button type="button" class="lnk" id="suivi-open" data-go="suivi" style="align-self:flex-start;padding:0">Voir mon suivi ›</button>':''}</div></div>
     </section>
-    ${jobCard}${askBlock}${bornAsk}${first?focus:''}
+    ${askBlock}${bornAsk}${first?focus:''}${jobCard}
     ${tiles}${csnCard}</div>`;
 }
 
@@ -1197,7 +1202,7 @@ function aidesResults(){
   const {dpa,B,born}=refs(); const c=conge(); const pat=multi()?32:25;
   const bb=S.nb===2?'des jumeaux':S.nb>=3?'des triplés':'un bébé';
   const R=[];
-  const need=aCalc?'<span class="amt no">Choisis ta situation et indique tes revenus plus bas</span>':'<span class="amt no">Touche « Calculer combien pour moi » pour le montant</span>'; const known=!!A.sit&&rev!==null;
+  const need=aCalc?'<span class="amt no">Choisis ta situation et indique tes revenus plus bas</span>':'<span class="amt no">Montant après le calcul</span>'; const known=!!A.sit&&rev!==null;
   /* Prime */
   let a1=need; if(known){const pp=plaf('partiel',n,maj);a1=rev<=pp?`<span class="amt">${eur(1093.08*S.nb)}</span>${S.nb>1?`<span class="small muted">${S.nb} primes de 1 093,08 €</span>`:''}`:rev<=pp*1.05?`<span class="amt no">Juste au-dessus du plafond (${eur0(pp)}) : vérifie avec le simulateur de la Caf</span>`:`<span class="amt no">Pas pour toi : plafond de ${eur0(pp)}</span>`}
   R.push(['Prime à la naissance',a1,'Versée au 7e mois de grossesse.',"Ton médecin ou ta sage-femme déclare ta grossesse avant la fin du 3e mois. Ensuite, sur caf.fr, demande la prestation d'accueil du jeune enfant et déclare tes revenus.",['caf.fr','https://www.caf.fr'],['caf',LT.prime()]]);
@@ -1217,7 +1222,7 @@ function aidesResults(){
     agri:['<span class="amt no">Ton remplacement payé par la MSA</span><span class="small muted">Ou des indemnités si personne ne peut te remplacer</span>',"Demande-le à la MSA au moins 20 jours avant le début."],
     cho:['<span class="amt">70 % puis 60 %</span><span class="small muted">Si tu touches l\'allocation chômage. Elle est mise en pause pendant ce congé</span>',"Préviens France Travail 1 mois avant, puis fais la demande à l'Assurance maladie."],
     sans:['<span class="amt no">Pas pour toi</span><span class="small muted">Il faut travailler ou toucher le chômage. Le second parent peut le prendre s\'il travaille</span>',"Si le second parent travaille, il prévient son employeur 1 mois avant."]}[job()];
-  R.push(['Congé de naissance (1 ou 2 mois)',CSA[0],'À commencer dans les 9 mois après la naissance.',CSA[1]+" Déclare aussi ses indemnités à la Caf. Avec le RSA, la prime d'activité ou l'AAH : dans ta déclaration de chaque trimestre. Le congé parental payé (PreParE) et, pour le même bébé, l'aide pour la garde s'arrêtent pendant ce congé (sauf bébé né avant juillet 2026 déjà gardé).",job()==='ind'||job()==='micro'?['service-public.fr','https://entreprendre.service-public.gouv.fr/vosdroits/F39686']:job()==='fp'?['service-public.fr','https://www.service-public.gouv.fr/particuliers/vosdroits/F39693']:['service-public.fr','https://www.service-public.gouv.fr/particuliers/vosdroits/F39685'],job()==='sal'||job()==='fp'?['csn',LT.csn()]:null]);
+  R.push(['Congé de naissance (1 ou 2 mois)',CSA[0],'À commencer dans les 9 mois après la naissance. Plus tard dans certains cas'+(multi()?', par exemple pour des jumeaux':' (naissance multiple, bébé hospitalisé)')+'.',CSA[1]+" Déclare aussi ses indemnités à la Caf. Avec le RSA, la prime d'activité ou l'AAH : dans ta déclaration de chaque trimestre. Le congé parental payé (PreParE) et, pour le même bébé, l'aide pour la garde s'arrêtent pendant ce congé (sauf bébé né avant juillet 2026 déjà gardé).",job()==='ind'||job()==='micro'?['service-public.fr','https://entreprendre.service-public.gouv.fr/vosdroits/F39686']:job()==='fp'?['service-public.fr','https://www.service-public.gouv.fr/particuliers/vosdroits/F39693']:['service-public.fr','https://www.service-public.gouv.fr/particuliers/vosdroits/F39685'],job()==='sal'||job()==='fp'?['csn',LT.csn()]:null]);
   /* Second parent */
   const j2=job2(), b2=A.brut2===''?null:+A.brut2;
   const amt2=j2==='sal'||j2==='cho'?(b2?`<span class="amt">≈ ${eur(ijSal(b2))} par jour</span><span class="small muted">Soit ≈ ${eur0(ijSal(b2)*pat)} pour ses ${pat} jours${j2==='sal'?', plus 3 jours payés par son employeur':''}</span>`:`<span class="amt">${pat} jours${j2==='sal'?' + 3 jours':''}</span><span class="small muted">Jusqu'à 104,02 € par jour. Indique son salaire brut plus haut pour une estimation</span>`)
@@ -1229,11 +1234,11 @@ function aidesResults(){
   R.push(['Congé du second parent'+(job2K()?' ('+jobName2()+')':''),amt2,'Dans les 6 mois après la naissance.',SEC[j2].x()+" Congé de naissance : "+SEC[j2].csn,[j2==='agri'?'msa.fr':'service-public.fr',SEC[j2].l],j2==='sal'||j2==='fp'?['pat',LT.pat()]:null]);
   /* PreParE */
   const dur=A.sit==='seule'?(n<=1?"jusqu'au 1er anniversaire de bébé":"jusqu'aux 3 ans du plus jeune"):(n<=1?"6 mois par parent, avant le 1er anniversaire":"jusqu'à 24 mois par parent, avant les 3 ans du plus jeune");
-  R.push(['Congé parental payé par la Caf (PreParE)','<span class="amt">459,69 € par mois</span><span class="small muted">Si tu arrêtes de travailler. 297,17 € à mi-temps</span>',dur.charAt(0).toUpperCase()+dur.slice(1)+', moins les mois de congé maternité indemnisés. Il faut avoir cotisé 8 trimestres sur les 2, 4 ou 5 dernières années selon ton nombre d\'enfants.'+(job()==='cho'?' Pour un 1er enfant, les mois de chômage indemnisé ne comptent pas dans ces trimestres. Tes allocations chômage sont mises en pause pendant la PreParE.':job()==='sans'?' Sans emploi depuis longtemps, tu n\'y as en général pas droit.':''),"Après la fin du congé maternité, envoie à la Caf le formulaire de demande (cerfa 12324, sur caf.fr), et aussi le cerfa 11423 si tu n'es pas encore allocataire.",['service-public.fr','https://www.service-public.gouv.fr/particuliers/vosdroits/F32485'],null]);
+  R.push(['Congé parental payé par la Caf (PreParE)','<span class="amt">459,69 € par mois</span><span class="small muted">Si tu arrêtes de travailler. 297,17 € à mi-temps</span>',dur.charAt(0).toUpperCase()+dur.slice(1)+', moins les mois de congé maternité indemnisés. Il faut avoir cotisé 8 trimestres sur les 2, 4 ou 5 dernières années selon ton nombre d\'enfants.'+(job()==='cho'?' Pour un 1er enfant, les mois de chômage indemnisé ne comptent pas dans ces trimestres. Tes allocations chômage sont mises en pause pendant la PreParE.':job()==='sans'?' Sans emploi depuis longtemps, tu n\'y as en général pas droit.':''),"Après la fin du congé maternité, envoie à la Caf le formulaire de demande du congé parental (sur caf.fr, n° 12324). Pas encore allocataire ? Ajoute la déclaration de situation (n° 11423).",['service-public.fr','https://www.service-public.gouv.fr/particuliers/vosdroits/F32485'],null]);
   /* Garde */
-  R.push(["Aide pour payer la garde (CMG)",'<span class="amt no">Selon les heures et tes revenus</span><span class="small muted">La Caf prend en compte jusqu\'à environ 8 € de l\'heure pour une assistante maternelle (repas et entretien compris)</span>','Chaque mois, pendant la garde.',"Demande-la sur caf.fr dès que la garde commence. Pour une assistante maternelle, ça ouvre ton compte Pajemploi."+(job()==='cho'?" Le chômage indemnisé compte comme un travail pour y avoir droit.":job()==='sans'?" Il faut en principe travailler. Exceptions : étudiante, RSA avec inscription à France Travail, AAH ou ASS. Vérifie ta situation sur service-public.fr.":""),job()==='sans'?['service-public.fr','https://www.service-public.gouv.fr/particuliers/vosdroits/F39152']:['caf.fr','https://www.caf.fr'],null]);
-  R.push(["Crédit d'impôt pour la garde",'<span class="amt">Jusqu\'à 1 750 € par enfant et par an</span><span class="small muted">50 % des frais de crèche ou d\'assistante maternelle, avant ses 6 ans</span>','Au moment de ta déclaration de revenus.',"Déclare les frais dans les cases 7GA à 7GC, après avoir retiré l'aide de la Caf.",['impots.gouv.fr','https://www.impots.gouv.fr'],null]);
-  R.push(["Aide à domicile de la Caf",'<span class="amt no">Tu paies selon tes revenus</span>','Pendant la grossesse ou après la naissance.',"Regarde d'abord ta mutuelle, puis contacte un service d'aide à domicile conventionné par la Caf.",['caf.fr','https://caf.fr/allocataires/aides-et-demarches/ma-situation/vie-personnelle/je-souhaite-beneficier-d-une-aide-et-d-un-accompagnement-domicile'],null]);
+  R.push(["Aide de la Caf pour payer la garde",'<span class="amt no">Selon les heures et tes revenus</span><span class="small muted">La Caf prend en compte jusqu\'à environ 8 € de l\'heure pour une assistante maternelle (repas et entretien compris)</span>','Chaque mois, pendant la garde.',"Demande-la sur caf.fr dès que la garde commence. Pour une assistante maternelle, ça ouvre ton compte Pajemploi."+(job()==='cho'?" Le chômage indemnisé compte comme un travail pour y avoir droit.":job()==='sans'?" Il faut en principe travailler. Exceptions : étudiante, RSA avec inscription à France Travail, AAH ou ASS. Vérifie ta situation sur service-public.fr.":""),job()==='sans'?['service-public.fr','https://www.service-public.gouv.fr/particuliers/vosdroits/F39152']:['caf.fr','https://www.caf.fr'],null]);
+  R.push(["Crédit d'impôt pour la garde",'<span class="amt">Jusqu\'à 1 750 € par enfant et par an</span><span class="small muted">50 % des frais de crèche ou d\'assistante maternelle, avant ses 6 ans</span>','Au moment de ta déclaration de revenus.',"Dans ta déclaration de revenus, indique ce que tu as payé pour la garde, moins l'aide de la Caf (cases 7GA à 7GC).",['impots.gouv.fr','https://www.impots.gouv.fr'],null]);
+  R.push(["Aide à domicile de la Caf",'<span class="amt no">Tu paies selon tes revenus</span>','Pendant la grossesse ou après la naissance.',"Regarde d'abord ta mutuelle, puis contacte un service d'aide à domicile qui travaille avec la Caf.",['caf.fr','https://caf.fr/allocataires/aides-et-demarches/ma-situation/vie-personnelle/je-souhaite-beneficier-d-une-aide-et-d-un-accompagnement-domicile'],null]);
   let sum='';
   if(known){const pp=plaf('partiel',n,maj); const pr=rev<=pp?1093.08*S.nb:0;
     const ab=(rev<=plaf('plein',n,maj)?198.16:rev<=pp?99.09:0)*S.nb;
@@ -1259,15 +1264,17 @@ function aidesResults(){
       <p style="margin:0">Plus de ${eur0(pp)} : pas de prime ni d'allocation de base.</p>
       <span class="hint">L'allocation de base est versée chaque mois par la Caf.</span>
       <span class="hint">Le chiffre à regarder : « revenu net imposable » sur ton avis d'impôt 2025. En couple, additionne les deux.</span></div>`;
-  } else if(!aCalc){sum=`<div class="note"><b>Tu as peut-être droit à ces ${R.length} aides</b><span>Pour chacune, tu vois juste en dessous comment la demander. Pour savoir combien tu toucherais, réponds à 2 questions.</span><button type="button" class="btn" id="a-calc" data-acalc="1" style="align-self:flex-start;margin-top:6px">Calculer combien pour moi</button></div>`;
+  } else if(!aCalc){sum=`<div class="note"><b>Tu as peut-être droit à ces ${R.length} aides</b><span>Pour chacune, touche « Comment la demander » juste en dessous. Pour savoir combien tu toucherais, réponds à 2 questions.</span><button type="button" class="btn" id="a-calc" data-acalc="1" style="align-self:flex-start;margin-top:6px">Calculer combien pour moi</button></div>`;
   } else sum=`<div class="note"><b>Combien pour toi ?</b><span>Réponds à 2 questions juste en dessous pour voir combien tu peux toucher.</span></div>`;
   const listOpen=!known&&A.rev!=='ns'&&!aCalc;
   return sum+`<details class="more"${listOpen?' open':''}><summary>${listOpen?'Les aides, une par une':'Toutes les aides et comment les demander'} (${R.length})</summary><div class="list">${R.map(([t,amt,when,how,l,tp])=>`<div class="item"><div class="body">
     <span class="title">${t}</span>${amt}
     <span class="small muted">${esc(when)}</span>
+    <details class="more"><summary>Comment la demander</summary><div class="detail">
     <p class="how">${esc(how)}</p>
     ${l?`<a class="small" href="${l[1]}" target="_blank" rel="noopener">Aller sur ${l[0]} ↗</a>`:''}
     ${tp?tplBox('a-'+tp[0],tp[1]):''}
+    </div></details>
   </div></div>`).join('')}</div></details>`;
 }
 let aT=0;
@@ -1956,6 +1963,7 @@ notifyDue();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifyDue()});
 })();
 </script>
+
 
 
 

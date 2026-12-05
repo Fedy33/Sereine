@@ -99,3 +99,8 @@ h3.mo{font-family:var(--body);font-size:14px;font-weight:700;letter-spacing:.04e
 .choices.seg{border-radius:16px}
 .choices.seg button{border-radius:12px}
 .fq,.fsearch{border-radius:var(--r-ctl)}
+/* Tour du 5/12 (2) : choix sélectionné et pastilles bien visibles */
+.chips button{border-color:var(--field-line)}
+.choices.seg button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .choices.seg button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}}
+:root[data-theme="dark"] .choices.seg button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
