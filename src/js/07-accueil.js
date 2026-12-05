@@ -43,6 +43,10 @@ function vAccueil(){
       <p class="muted" style="margin:0">Note la date : ton calendrier se met à jour.</p>
       <label class="field">Date de naissance<input type="date" id="bf-date" max="${iso(today)}" value="${iso(dpa<=today?dpa:today)}"></label>
       <button class="btn wide" type="submit">Oui, enregistrer</button></form></section>`:'';
+  /* Statut de travail demandé dès l'accueil, en une touche (tour du 5/12) */
+  const jobCard=!jobK()&&!S.jobAsk?`<section class="sect"><div class="focus" id="job-card"><span class="label">Une seule question</span><h3>Tu travailles comment ?</h3>
+      <span class="small muted">Tes congés, tes aides et tes démarches en dépendent. Une touche suffit.</span>
+      <div class="chips">${JOBS_SHORT.map(([v,l])=>v?`<button type="button" id="hj-${v}" data-setjob="${v}">${l}</button>`:`<button type="button" id="hj-ns" data-jobskip="1">${l}</button>`).join('')}</div></div></section>`:'';
   const asks=toAsk();
   const askBlock=asks.length?`<section class="sect">${askCard(asks[0])}</section>`:'';
   /* La phrase du haut : combien de choses à faire aujourd'hui */
@@ -78,7 +82,7 @@ function vAccueil(){
     <section class="sect" style="gap:8px" aria-label="${born?'Ton bébé':'Ta grossesse'}">
       <div class="heroH">${ring(pct,rN,rL)}<div class="txt"><span class="label">${pill}</span><h1>${big}</h1>${born?`<span class="muted small">${sub}</span>`:`<span class="sr">${sub}</span>`}${!born?'<button type="button" class="lnk" id="suivi-open" data-go="suivi" style="align-self:flex-start;padding:0">Voir mon suivi ›</button>':''}</div></div>
     </section>
-    ${askBlock}${bornAsk}${first?focus:''}
+    ${jobCard}${askBlock}${bornAsk}${first?focus:''}
     ${tiles}${csnCard}</div>`;
 }
 

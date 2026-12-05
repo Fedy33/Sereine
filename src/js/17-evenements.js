@@ -45,7 +45,8 @@ view.addEventListener('click',e=>{
   else if(b.dataset.bcphoto){scanStop();const f=document.getElementById('bc-photo');if(f)f.click()}
   else if(b.dataset.bcscan){scanStart()}
   else if(b.dataset.onbJob!==undefined){keepOnb();onb.job=b.dataset.onbJob;render();const x=document.getElementById('o-job-'+(onb.job||'ns'));if(x)x.focus({preventScroll:true})}
-  else if(b.dataset.setjob!==undefined){S.job=b.dataset.setjob;save();render();say('Statut enregistré')}
+  else if(b.dataset.setjob!==undefined){S.job=b.dataset.setjob;save();render();say('Statut enregistré : '+((JOBS_SHORT.find(j=>j[0]===S.job)||[])[1]||'').toLowerCase())}
+  else if(b.dataset.jobskip){S.jobAsk=true;save();render();say('D\'accord. Tu pourras le dire plus tard dans Mes dates')}
   else if(b.dataset.onbNb){onb.nb=+b.dataset.onbNb;keepOnb();render()}
   else if(b.dataset.onbM){onb.m=+b.dataset.onbM;keepOnb();render()}
   else if(b.dataset.jobfix){openSettings();document.getElementById('f-more').open=true;const f=document.getElementById('f-job');if(f)f.focus()}
