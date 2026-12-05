@@ -19,7 +19,6 @@ function vAide(){
       ${callRow('Assurance maladie','36 46','3646','Congé maternité, indemnités, carte Vitale')}
       ${callRow('Allô Parents Bébé','0 800 00 34 56','0800003456','Gratuit · lun.–ven., 10 h–13 h et 14 h–18 h')}
     </div></section>
-    ${vMails()}
     <section class="sect"><span class="label">Et toi, comment ça va aujourd'hui ?</span>
       <div class="moods" role="group" aria-label="Mon humeur du jour">${MOODS.map(([id,l,c])=>`<button type="button" id="mood-${id}" data-mood="${id}" aria-pressed="${m===id}"><span class="dot" style="background:${c}"></span>${l}</button>`).join('')}</div>
       ${heavy>=2&&m!=='bout'?`<div class="note"><b>Plusieurs jours difficiles</b><span>Parles-en cette semaine à ta sage-femme, ton médecin ou la PMI. Après une naissance, c'est fréquent et ça se soigne.</span></div>`:''}
@@ -29,8 +28,7 @@ function vAide(){
       ${multi()?`<div class="item"><div class="body"><span class="title">Jumeaux et Plus</span><span class="small muted">Associations de parents de jumeaux et plus : entraide, prêt de matériel, conseils.</span><a class="small" href="https://www.jumeaux-et-plus.fr" target="_blank" rel="noopener">jumeaux-et-plus.fr ↗</a></div></div>`:''}
       <div class="item"><div class="body"><span class="title">Maman Blues</span><span class="small muted">Association de soutien aux mères en difficulté après la naissance.</span><a class="small" href="https://www.maman-blues.fr" target="_blank" rel="noopener">maman-blues.fr ↗</a></div></div>
     </div></section>
-    ${ready()?vRappels():''}
-    ${vConfid()}
+    ${isFull()?'<button type="button" class="lnk" id="aide-regl" data-go="reglages" style="align-self:flex-start">Mes rappels, mes mails et mes données ›</button>':vConfid()}
     <p class="small muted" style="margin:0">Sereine ne remplace pas un avis médical. Tes réponses restent sur ton téléphone.</p>
   </div>`;
 }
@@ -72,7 +70,17 @@ function vReview(){
     <div style="position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:3;display:flex;flex-direction:column;gap:8px"><p class="small" id="rv-msg" aria-live="polite" style="margin:0;color:var(--late);font-weight:700;background:var(--bg);border-radius:8px"></p><button class="btn wide" type="submit" id="rv-submit" style="box-shadow:0 6px 18px color-mix(in srgb,#000 18%,transparent)">${rvSteps||rvPay?'C\'est bon':'Je verrai plus tard'}</button></div>
   </form>`;
 }
-const VIEWS={bonsplans:vBonsPlans,suivi:vSuivi,accueil:vAccueil,demarches:vDemarches,garde:vGarde,argent:vArgent,aide:vAide,manger:vManger};
+/* Réglages : rappels, mails et données, sortis de la page Aide (tour du 5/12) */
+function vReglages(){
+  return `<div class="panel">
+    <button type="button" class="lnk" id="regl-back" data-go="accueil" style="align-self:flex-start">‹ Accueil</button>
+    ${phero('--c-sky','steps','Réglages','Mes réglages','Tes rappels, tes mails et tes données.',null)}
+    ${vRappels()}
+    ${vMails()}
+    ${vConfid()}
+  </div>`;
+}
+const VIEWS={reglages:vReglages,bonsplans:vBonsPlans,suivi:vSuivi,accueil:vAccueil,demarches:vDemarches,garde:vGarde,argent:vArgent,aide:vAide,manger:vManger};
 function render(){
   const a=document.activeElement; const inView=!!(a&&a!==document.body&&document.getElementById('view').contains(a)); const fid=inView&&a.id?a.id:null;
   const on=ready(); const rv=on&&needsReview(); const full=on&&!rv;
@@ -81,8 +89,8 @@ function render(){
   document.getElementById('openSettings').hidden=!full;
   if(full)helpPre=false;
   document.getElementById('openHelp').setAttribute('aria-current',(tab==='aide'&&full)||(helpPre&&!full)?'page':'false');
-  const srT={aide:'Aide et numéros d\'urgence',suivi:'Mon suivi',bonsplans:'Bons plans'};
-  document.getElementById('view').innerHTML=helpPre&&!full?'<h1 class="sr">'+srT.aide+'</h1>'+vAide():!on?vOnboarding():rv?vReview():(tab!=='accueil'&&tab!=='aide'&&tab!=='suivi'&&tab!=='bonsplans'?`<h1 class="sr">${(TABS.find(x=>x[0]===tab)||[])[1]||''}</h1>`:srT[tab]?`<h1 class="sr">${srT[tab]}</h1>`:'')+VIEWS[tab]();
+  const srT={reglages:'Mes réglages',aide:'Aide et numéros d\'urgence',suivi:'Mon suivi',bonsplans:'Bons plans'};
+  document.getElementById('view').innerHTML=helpPre&&!full?'<h1 class="sr">'+srT.aide+'</h1>'+vAide():!on?vOnboarding():rv?vReview():(tab!=='accueil'&&tab!=='aide'&&tab!=='suivi'&&tab!=='bonsplans'&&tab!=='reglages'?`<h1 class="sr">${(TABS.find(x=>x[0]===tab)||[])[1]||''}</h1>`:srT[tab]?`<h1 class="sr">${srT[tab]}</h1>`:'')+VIEWS[tab]();
   if(full)renderTabs();
   if(full&&tab==='garde'&&gView==='find')fillNear();
   if(fid||inView){const el=fid&&document.getElementById(fid);if(el)el.focus({preventScroll:true});else{const h=document.querySelector('#view h1,#view h2,#view h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}

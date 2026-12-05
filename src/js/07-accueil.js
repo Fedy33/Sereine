@@ -28,9 +28,10 @@ function vAccueil(){
   const focus=first?(()=>{const [c,l]=stepState(first);
     /* Date passée : on demande d'abord si c'est déjà fait, sans affoler */
     if(first.d<today&&!S.pasEncore[first.id])return `<section class="sect">
-    <div class="focus"><span class="label">Ta prochaine démarche</span><h3>Déjà fait : ${esc(first.t.charAt(0).toLowerCase()+first.t.slice(1))} ?</h3>
-      <div class="meta"><span>Prévu avant le ${fmt(first.d)} · ${esc(first.org)}</span></div>
-      <div class="btns"><button class="btn" type="button" id="done-${first.id}" data-done="${first.id}" style="flex:1">Oui, déjà fait</button><button class="btn ghost" type="button" data-pasencore="${first.id}" style="flex:1">Pas encore</button></div></div></section>`;
+    <div class="focus"><span class="label">Ta prochaine démarche</span><h3>${esc(first.t)}</h3>
+      <div class="meta"><span class="st soon">Date conseillée passée (${fmt(first.d)})</span><span>· ${esc(first.org)}</span></div>
+      <details class="more"><summary>Comment faire</summary><div class="detail"><span>${esc(first.x)}</span>${first.l?`<a href="${first.l[1]}" target="_blank" rel="noopener">Aller sur ${first.l[0]} ↗</a>`:''}</div></details>
+      <div class="btns"><button class="btn" type="button" id="done-${first.id}" data-done="${first.id}" style="flex:1">C'est fait</button><button class="btn ghost" type="button" data-pasencore="${first.id}" style="flex:1">Pas encore</button></div></div></section>`;
     return `<section class="sect">
     <div class="focus"><span class="label">Ta prochaine démarche</span><h3>${esc(first.t)}</h3>
       <div class="meta"><span class="st ${c}">${l}</span>${c!=='idle'&&first.d>today?`<span>· ${fmt(first.d)}</span>`:''}<span>· ${esc(first.org)}</span></div>

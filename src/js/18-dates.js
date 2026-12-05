@@ -13,7 +13,8 @@ document.getElementById('openHelp').addEventListener('click',()=>{if(isFull()){g
   /* Pendant le démarrage : l'Aide s'ouvre par-dessus, « ‹ Retour » ramène au même écran */
   if(!ready())keepOnb(); helpPre=true; render(); window.scrollTo(0,0); const h=document.querySelector('#view h2'); if(h){h.tabIndex=-1;h.focus({preventScroll:true})} say('Aide')});
 document.getElementById('closeSettings').addEventListener('click',closeSettings);
-document.getElementById('openPrivacy').addEventListener('click',()=>{closeSettings();go('aide');const d=document.getElementById('confidentialite');if(d){d.open=true;d.scrollIntoView({block:'start'});const sm=d.querySelector('summary');if(sm)sm.focus({preventScroll:true})}});
+document.getElementById('openReglages').addEventListener('click',()=>{closeSettings();go('reglages')});
+document.getElementById('openPrivacy').addEventListener('click',()=>{closeSettings();go('reglages');const d=document.getElementById('confidentialite');if(d){d.open=true;d.scrollIntoView({block:'start'});const sm=d.querySelector('summary');if(sm)sm.focus({preventScroll:true})}});
 sheet.addEventListener('click',e=>{if(e.target===sheet)closeSettings()});
 document.getElementById('settingsForm').addEventListener('submit',e=>{e.preventDefault();
   const before=JSON.stringify([S.dpa,S.birth||'',S.nb,S.rank,S.saRef||null,S.job||'',S.job2||'']);

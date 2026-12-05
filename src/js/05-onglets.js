@@ -10,7 +10,7 @@ const ICONS={
   gift:sv('<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3.5 9h17M12 9v11M12 9c-1.5-3.5-5.5-4-5.5-1.5S10 9 12 9zm0 0c1.5-3.5 5.5-4 5.5-1.5S14 9 12 9z"/>')
 };
 const TABS=[['accueil','Accueil','home'],['demarches','Démarches','steps'],['garde','Garde','garde'],['argent','Argent','money'],['manger','Je peux ?','plate']];
-let tab=(location.hash||'').slice(1); if(tab==='soutien')tab='aide'; if(!TABS.some(t=>t[0]===tab)&&tab!=='aide'&&tab!=='suivi'&&tab!=='bonsplans')tab='accueil';
+let tab=(location.hash||'').slice(1); if(tab==='soutien')tab='aide'; if(!TABS.some(t=>t[0]===tab)&&tab!=='aide'&&tab!=='suivi'&&tab!=='bonsplans'&&tab!=='reglages')tab='accueil';
 let stepFilter='todo', stepMore=false;
 
 function renderTabs(){
@@ -22,7 +22,7 @@ function renderTabs(){
   document.getElementById('tabs').innerHTML=TABS.map(([id,lab,ic])=>
     `<button type="button" id="tab-${id}" data-tab="${id}" ${tab===id?'aria-current="page"':''}><span class="ic">${ICONS[ic]}${badges[id]?`<span class="pip${soft[id]?' soft':''}"></span>`:''}</span>${lab}${badges[id]?`<span class="sr"> (${badges[id]} à voir)</span>`:''}</button>`).join('');
 }
-function go(t){scanStop();{const te=document.getElementById('toast');if(te&&!te.hidden){te.hidden=true;clearTimeout(toastT);toastUndo=null}}tab=t;try{history.replaceState(null,'','#'+tab)}catch(_){location.hash=tab}render();window.scrollTo(0,0);/* Le focus va au titre de l'écran : la lecture vocale commence par le contenu (tour du 4/12) */const hd=document.querySelector('#view h1,#view h2');if(hd){hd.tabIndex=-1;hd.focus({preventScroll:true})}else{const tb=document.getElementById('tab-'+t);if(tb)tb.focus({preventScroll:true})}say(t==='aide'?'Aide':t==='suivi'?'Mon suivi':t==='bonsplans'?'Bons plans':(TABS.find(x=>x[0]===t)||[])[1]||'')}
+function go(t){scanStop();{const te=document.getElementById('toast');if(te&&!te.hidden){te.hidden=true;clearTimeout(toastT);toastUndo=null}}tab=t;try{history.replaceState(null,'','#'+tab)}catch(_){location.hash=tab}render();window.scrollTo(0,0);/* Le focus va au titre de l'écran : la lecture vocale commence par le contenu (tour du 4/12) */const hd=document.querySelector('#view h1,#view h2');if(hd){hd.tabIndex=-1;hd.focus({preventScroll:true})}else{const tb=document.getElementById('tab-'+t);if(tb)tb.focus({preventScroll:true})}say(t==='aide'?'Aide':t==='reglages'?'Mes réglages':t==='suivi'?'Mon suivi':t==='bonsplans'?'Bons plans':(TABS.find(x=>x[0]===t)||[])[1]||'')}
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)go(b.dataset.tab)});
-window.addEventListener('hashchange',()=>{let h=location.hash.slice(1);if(h==='soutien')h='aide';if((TABS.some(t=>t[0]===h)||h==='aide'||h==='suivi'||h==='bonsplans')&&h!==tab){tab=h;render()}});
+window.addEventListener('hashchange',()=>{let h=location.hash.slice(1);if(h==='soutien')h='aide';if((TABS.some(t=>t[0]===h)||h==='aide'||h==='suivi'||h==='bonsplans'||h==='reglages')&&h!==tab){tab=h;render()}});
 

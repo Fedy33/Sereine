@@ -8,7 +8,7 @@ function stepRow(s){
     <div class="body"><span class="title">${esc(s.t)}</span>
       <div class="meta"><span class="st ${c}">${l}</span><span>· ${esc(s.org)}</span>${s.ph==='n'&&!S.birth&&!S.done[s.id]?'<span>· date estimée</span>':''}</div>
       <details class="more"><summary>Comment faire</summary><div class="detail"><span>${esc(s.x)}</span>${s.l?`<a href="${s.l[1]}" target="_blank" rel="noopener">Aller sur ${s.l[0]} ↗</a>`:''}</div></details>
-      ${c==='ask'?`<div class="btns" style="margin-top:4px"><button class="btn sm" type="button" id="sd-${s.id}" data-done="${s.id}">Oui, déjà fait</button><button class="btn ghost sm" type="button" id="sp-${s.id}" data-pasencore="${s.id}">Pas encore</button></div>`:''}
+      ${c==='ask'?`<div class="btns" style="margin-top:4px"><button class="btn sm" type="button" id="sd-${s.id}" data-done="${s.id}">C'est fait</button><button class="btn ghost sm" type="button" id="sp-${s.id}" data-pasencore="${s.id}">Pas encore</button></div>`:''}
       ${(L=>L?tplBox('s-'+s.id,L[0],null,L[1]):'')(stepLetter(s))}
     </div></div>`;
 }

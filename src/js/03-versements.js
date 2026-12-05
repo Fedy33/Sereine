@@ -11,11 +11,12 @@ function payments(){
   if(EL.ab!==false)for(let k=0;k<3;k++){const d=new Date(B.getFullYear(),B.getMonth()+2+k,5);out.push({id:'p-ab'+k,t:'Allocation de base'+xN()+' · '+d.toLocaleDateString('fr-FR',{month:'long'}),org:'Caf',d,grace:7,kind:'caf'})}
   return out.sort((a,b)=>a.d-b.d);
 }
-function toAsk(){return payments().filter(p=>!S.received[p.id]&&p.d<=today&&!(S.asked[p.id]&&diff(today,parse(S.asked[p.id]))<3))}
+function toAsk(){return payments().filter(p=>!S.received[p.id]&&p.d<=today&&!(S.asked[p.id]&&diff(today,parse(S.asked[p.id]))<3)&&!(S.rvLater&&S.rvLater[p.id]&&diff(today,parse(S.rvLater[p.id]))<7))}
 function payState(p){
   if(S.received[p.id])return ['ok','Reçu'];
   const n=diff(today,p.d);
-  if(S.rvLater&&S.rvLater[p.id]&&parse(S.rvLater[p.id])>=add(p.d,p.grace))return ['soon','À vérifier'];
+  /* « Je vérifierai plus tard » : 7 jours de répit, ensuite on peut dire « Pas encore » et réclamer (tour du 5/12) */
+  if(S.rvLater&&S.rvLater[p.id]&&diff(today,parse(S.rvLater[p.id]))<7)return ['soon','À vérifier'];
   if(n>p.grace)return S.asked[p.id]?['late','En retard']:['soon','À vérifier'];
   if(S.asked[p.id])return ['soon','Pas encore reçu'];
   if(n>=0)return ['soon',"Devrait être arrivé"];

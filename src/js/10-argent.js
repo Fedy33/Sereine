@@ -23,7 +23,7 @@ function payRow(p){
     </div></details>`:''}
   </div></div>`;
 }
-let argView=null;
+let argView=null, aCalc=false;
 /* Barèmes Caf au 1er avril 2026 (revenus 2024) */
 const PL={partiel:{b:[37118,44542,53450,62358],m:[49054,56478,65386,74294],s:8908},plein:{b:[31066,37279,44735,52191],m:[41055,47268,54724,62180],s:7456}};
 const plaf=(t,n,maj)=>{const a=PL[t][maj?'m':'b'];return n<=4?a[n-1]:a[3]+(n-4)*PL[t].s};
@@ -81,7 +81,7 @@ function aidesResults(){
   const {dpa,B,born}=refs(); const c=conge(); const pat=multi()?32:25;
   const bb=S.nb===2?'des jumeaux':S.nb>=3?'des triplés':'un bébé';
   const R=[];
-  const need='<span class="amt no">Choisis ta situation et indique tes revenus plus haut</span>'; const known=!!A.sit&&rev!==null;
+  const need=aCalc?'<span class="amt no">Choisis ta situation et indique tes revenus plus bas</span>':'<span class="amt no">Touche « Calculer combien pour moi » pour le montant</span>'; const known=!!A.sit&&rev!==null;
   /* Prime */
   let a1=need; if(known){const pp=plaf('partiel',n,maj);a1=rev<=pp?`<span class="amt">${eur(1093.08*S.nb)}</span>${S.nb>1?`<span class="small muted">${S.nb} primes de 1 093,08 €</span>`:''}`:rev<=pp*1.05?`<span class="amt no">Juste au-dessus du plafond (${eur0(pp)}) : vérifie avec le simulateur de la Caf</span>`:`<span class="amt no">Pas pour toi : plafond de ${eur0(pp)}</span>`}
   R.push(['Prime à la naissance',a1,'Versée au 7e mois de grossesse.',"Ton médecin ou ta sage-femme déclare ta grossesse avant la fin du 3e mois. Ensuite, sur caf.fr, demande la prestation d'accueil du jeune enfant et déclare tes revenus.",['caf.fr','https://www.caf.fr'],['caf',LT.prime()]]);
@@ -143,8 +143,10 @@ function aidesResults(){
       <p style="margin:0">Plus de ${eur0(pp)} : pas de prime ni d'allocation de base.</p>
       <span class="hint">L'allocation de base est versée chaque mois par la Caf.</span>
       <span class="hint">Le chiffre à regarder : « revenu net imposable » sur ton avis d'impôt 2025. En couple, additionne les deux.</span></div>`;
+  } else if(!aCalc){sum=`<div class="note"><b>Tu as peut-être droit à ces ${R.length} aides</b><span>Pour chacune, tu vois juste en dessous comment la demander. Pour savoir combien tu toucherais, réponds à 2 questions.</span><button type="button" class="btn" id="a-calc" data-acalc="1" style="align-self:flex-start;margin-top:6px">Calculer combien pour moi</button></div>`;
   } else sum=`<div class="note"><b>Combien pour toi ?</b><span>Réponds à 2 questions juste en dessous pour voir combien tu peux toucher.</span></div>`;
-  return sum+`<details class="more"><summary>Toutes les aides et comment les demander (${R.length})</summary><div class="list">${R.map(([t,amt,when,how,l,tp])=>`<div class="item"><div class="body">
+  const listOpen=!known&&A.rev!=='ns'&&!aCalc;
+  return sum+`<details class="more"${listOpen?' open':''}><summary>${listOpen?'Les aides, une par une':'Toutes les aides et comment les demander'} (${R.length})</summary><div class="list">${R.map(([t,amt,when,how,l,tp])=>`<div class="item"><div class="body">
     <span class="title">${t}</span>${amt}
     <span class="small muted">${esc(when)}</span>
     <p class="how">${esc(how)}</p>
@@ -158,11 +160,11 @@ function updAides(){const r=document.getElementById('a-res');if(!r)return;r.inne
 function vAides(){
   const A=S.aides; const ns=A.rev==='ns';
   return `<p class="sr" aria-live="polite" id="a-say"></p><div id="a-res" class="sect">${aidesResults()}</div>
-    <form class="card" id="aForm" onsubmit="return false">
+    <form class="card" id="aForm" onsubmit="return false"${!A.sit&&A.rev===''&&!aCalc?' hidden':''}>
       <div class="field" role="group" aria-labelledby="a-sit-l"><span id="a-sit-l">1. Ta situation</span>
         <div class="choices" style="grid-template-columns:1fr">${[['couple2','En couple, on travaille tous les deux'],['couple1','En couple, un seul de nous travaille'],['seule','Seule avec mon ou mes enfants']].map(([v,l])=>`<button type="button" id="as-${v}" data-asit="${v}" aria-pressed="${A.sit===v}" style="min-height:52px">${l}</button>`).join('')}</div>
         <details class="more"><summary>Comment savoir ?</summary><span class="hint">« Tous les deux » : chacun a gagné au moins 6 306 € en 2024.</span></details></div>
-      <label class="field">2. Combien ton foyer a gagné en 2024 ? (en €, sur l'année)<input type="number" inputmode="numeric" id="a-rev" min="0" step="100" placeholder="${ns?'Je ne sais pas':'Ex. 42000'}" value="${ns?'':esc(A.rev)}"></label>
+      <label class="field">2. Les revenus de ton foyer en 2024 (en € sur l'année)<input type="number" inputmode="numeric" id="a-rev" min="0" step="100" placeholder="${ns?'Je ne sais pas':'Ex. 42000'}" value="${ns?'':esc(A.rev)}"></label>
       <details class="more" style="margin-top:-10px"><summary>Où trouver ce chiffre ?</summary><span class="hint">Sur ton avis d'impôt 2025, à la ligne « revenu net imposable ». En couple, additionne les deux.</span></details>
       <button type="button" class="btn ghost sm" style="align-self:flex-start" id="a-ns" data-ans-ns="1" aria-pressed="${ns}">${ns?'✓ Je ne sais pas : on te montre les cas possibles':'Je ne sais pas'}</button>
       <details class="more"><summary>${jobK()?'Ton travail : '+esc(jobName().toLowerCase())+' · changer':'Ton travail (facultatif)'}</summary><div class="detail" style="gap:14px">

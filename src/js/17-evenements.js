@@ -60,6 +60,7 @@ view.addEventListener('click',e=>{
   else if(b.dataset.sf){stepFilter=b.dataset.sf;stepMore=false;render()}
   else if(b.dataset.stmore){stepMore=true;render();const h=document.querySelector('#view h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
   else if(b.dataset.av){argView=b.dataset.av;render()}
+  else if(b.dataset.acalc){aCalc=true;render();const f=document.getElementById('as-couple2');if(f)f.focus({preventScroll:false});say('Deux questions : ta situation, puis tes revenus')}
   else if(b.dataset.asit){S.aides.sit=b.dataset.asit;save();view.querySelectorAll('[data-asit]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.asit===S.aides.sit)));updAides();say('Situation enregistrée');toAides()}
   else if(b.dataset.scroll){const el=document.getElementById(b.dataset.scroll);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});if(b.dataset.scroll==='a-res')say('Tes aides sont affichées en haut')}}
   else if(b.dataset.nt){nearType=b.dataset.nt;nearMore=false;nearSel=-1;fillNear()}
@@ -138,7 +139,7 @@ view.addEventListener('submit',e=>{
     else view.querySelectorAll('[data-rv]').forEach(x=>{if(x.checked)S.done[x.dataset.rv]=true});
     view.querySelectorAll('[data-rvg]').forEach(x=>{if(!x.checked)delete S.done[x.dataset.rvg]});
     if(rvPay==='all')pp.forEach(p=>{S.received[p.id]=true});
-    else pp.forEach(p=>{S.rvLater[p.id]=iso(today);S.asked[p.id]=iso(today)});
+    else pp.forEach(p=>{S.rvLater[p.id]=iso(today)});
     ps.forEach(s=>{seen()[s.id]=1}); pp.forEach(p=>{seen()[p.id]=1});
     S.reviewed=true; rvOpen=false; rvPay=null; rvSteps=null; autoG=[]; save(); tab='accueil'; render(); window.scrollTo(0,0);
   }

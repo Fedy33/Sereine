@@ -344,7 +344,7 @@ nav.tabs .pip{right:8px}
 <div class="app" id="app">
   <header class="top" id="topbar">
     <div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke="var(--accent)" stroke-width="1.5"/><circle cx="13" cy="13" r="4" fill="var(--accent)"/></svg>Sereine</div>
-    <div class="topbtns"><button class="iconbtn" id="openHelp" type="button" aria-label="Aide et numéros d'urgence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z"/></svg><span class="tl">Aide · 15</span></button>
+    <div class="topbtns"><button class="iconbtn" id="openHelp" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4h3l1.5 4-2 1.2a10 10 0 0 0 5.8 5.8L16 13l4 1.5v3A2 2 0 0 1 18 19.5 15.5 15.5 0 0 1 4.5 6 2 2 0 0 1 6.5 4z"/></svg><span class="tl">Urgences</span><span class="sr">, aide et soutien</span></button>
     <button class="iconbtn" id="openSettings" type="button" aria-label="Mes dates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><span class="tl">Mes dates</span></button></div>
   </header>
   <main id="view"></main>
@@ -387,6 +387,7 @@ nav.tabs .pip{right:8px}
       </div></details>
     <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:4px 0">
     <div class="btns" style="align-items:center"><button class="btn ghost sm" type="button" id="resetAll">Tout effacer</button><span class="small muted" id="resetMsg" aria-live="polite"></span></div>
+    <button class="lnk" type="button" id="openReglages" style="align-self:flex-start">Mes rappels et mes mails</button>
     <button class="lnk" type="button" id="openPrivacy" style="align-self:flex-start">Confidentialité de tes données</button>
   </form>
 </div>
@@ -540,7 +541,7 @@ function stepState(s){
   if(S.done[s.id])return ['ok','Fait'];
   const n=diff(s.d,today);
   /* Date passée depuis plus d'un mois et jamais confirmée : on demande d'abord si c'est déjà fait, sans « En retard » (tour du 4/12) */
-  if(n<0&&URG.includes(s.id)&&n<-30&&!S.pasEncore[s.id])return ['ask','Déjà fait ?'];
+  if(n<0&&URG.includes(s.id)&&n<-30&&!S.pasEncore[s.id])return ['ask','Date conseillée passée ('+fmt(s.d)+')'];
   if(n<0)return URG.includes(s.id)?['late','En retard']:['soon','À faire maintenant'];
   if(n<=14)return ['soon',n===0?"Aujourd'hui":'Dans '+n+' jour'+(n>1?'s':'')];
   return ['idle','Avant le '+fmt(s.d)];
@@ -559,11 +560,12 @@ function payments(){
   if(EL.ab!==false)for(let k=0;k<3;k++){const d=new Date(B.getFullYear(),B.getMonth()+2+k,5);out.push({id:'p-ab'+k,t:'Allocation de base'+xN()+' · '+d.toLocaleDateString('fr-FR',{month:'long'}),org:'Caf',d,grace:7,kind:'caf'})}
   return out.sort((a,b)=>a.d-b.d);
 }
-function toAsk(){return payments().filter(p=>!S.received[p.id]&&p.d<=today&&!(S.asked[p.id]&&diff(today,parse(S.asked[p.id]))<3))}
+function toAsk(){return payments().filter(p=>!S.received[p.id]&&p.d<=today&&!(S.asked[p.id]&&diff(today,parse(S.asked[p.id]))<3)&&!(S.rvLater&&S.rvLater[p.id]&&diff(today,parse(S.rvLater[p.id]))<7))}
 function payState(p){
   if(S.received[p.id])return ['ok','Reçu'];
   const n=diff(today,p.d);
-  if(S.rvLater&&S.rvLater[p.id]&&parse(S.rvLater[p.id])>=add(p.d,p.grace))return ['soon','À vérifier'];
+  /* « Je vérifierai plus tard » : 7 jours de répit, ensuite on peut dire « Pas encore » et réclamer (tour du 5/12) */
+  if(S.rvLater&&S.rvLater[p.id]&&diff(today,parse(S.rvLater[p.id]))<7)return ['soon','À vérifier'];
   if(n>p.grace)return S.asked[p.id]?['late','En retard']:['soon','À vérifier'];
   if(S.asked[p.id])return ['soon','Pas encore reçu'];
   if(n>=0)return ['soon',"Devrait être arrivé"];
@@ -703,7 +705,7 @@ const ICONS={
   gift:sv('<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3.5 9h17M12 9v11M12 9c-1.5-3.5-5.5-4-5.5-1.5S10 9 12 9zm0 0c1.5-3.5 5.5-4 5.5-1.5S14 9 12 9z"/>')
 };
 const TABS=[['accueil','Accueil','home'],['demarches','Démarches','steps'],['garde','Garde','garde'],['argent','Argent','money'],['manger','Je peux ?','plate']];
-let tab=(location.hash||'').slice(1); if(tab==='soutien')tab='aide'; if(!TABS.some(t=>t[0]===tab)&&tab!=='aide'&&tab!=='suivi'&&tab!=='bonsplans')tab='accueil';
+let tab=(location.hash||'').slice(1); if(tab==='soutien')tab='aide'; if(!TABS.some(t=>t[0]===tab)&&tab!=='aide'&&tab!=='suivi'&&tab!=='bonsplans'&&tab!=='reglages')tab='accueil';
 let stepFilter='todo', stepMore=false;
 
 function renderTabs(){
@@ -715,9 +717,9 @@ function renderTabs(){
   document.getElementById('tabs').innerHTML=TABS.map(([id,lab,ic])=>
     `<button type="button" id="tab-${id}" data-tab="${id}" ${tab===id?'aria-current="page"':''}><span class="ic">${ICONS[ic]}${badges[id]?`<span class="pip${soft[id]?' soft':''}"></span>`:''}</span>${lab}${badges[id]?`<span class="sr"> (${badges[id]} à voir)</span>`:''}</button>`).join('');
 }
-function go(t){scanStop();{const te=document.getElementById('toast');if(te&&!te.hidden){te.hidden=true;clearTimeout(toastT);toastUndo=null}}tab=t;try{history.replaceState(null,'','#'+tab)}catch(_){location.hash=tab}render();window.scrollTo(0,0);/* Le focus va au titre de l'écran : la lecture vocale commence par le contenu (tour du 4/12) */const hd=document.querySelector('#view h1,#view h2');if(hd){hd.tabIndex=-1;hd.focus({preventScroll:true})}else{const tb=document.getElementById('tab-'+t);if(tb)tb.focus({preventScroll:true})}say(t==='aide'?'Aide':t==='suivi'?'Mon suivi':t==='bonsplans'?'Bons plans':(TABS.find(x=>x[0]===t)||[])[1]||'')}
+function go(t){scanStop();{const te=document.getElementById('toast');if(te&&!te.hidden){te.hidden=true;clearTimeout(toastT);toastUndo=null}}tab=t;try{history.replaceState(null,'','#'+tab)}catch(_){location.hash=tab}render();window.scrollTo(0,0);/* Le focus va au titre de l'écran : la lecture vocale commence par le contenu (tour du 4/12) */const hd=document.querySelector('#view h1,#view h2');if(hd){hd.tabIndex=-1;hd.focus({preventScroll:true})}else{const tb=document.getElementById('tab-'+t);if(tb)tb.focus({preventScroll:true})}say(t==='aide'?'Aide':t==='reglages'?'Mes réglages':t==='suivi'?'Mon suivi':t==='bonsplans'?'Bons plans':(TABS.find(x=>x[0]===t)||[])[1]||'')}
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)go(b.dataset.tab)});
-window.addEventListener('hashchange',()=>{let h=location.hash.slice(1);if(h==='soutien')h='aide';if((TABS.some(t=>t[0]===h)||h==='aide'||h==='suivi'||h==='bonsplans')&&h!==tab){tab=h;render()}});
+window.addEventListener('hashchange',()=>{let h=location.hash.slice(1);if(h==='soutien')h='aide';if((TABS.some(t=>t[0]===h)||h==='aide'||h==='suivi'||h==='bonsplans'||h==='reglages')&&h!==tab){tab=h;render()}});
 
 /* ---------- Écran de démarrage ---------- */
 let onb={nb:1,dpa:'',birth:'',rank:0,born:false};
@@ -789,9 +791,10 @@ function vAccueil(){
   const focus=first?(()=>{const [c,l]=stepState(first);
     /* Date passée : on demande d'abord si c'est déjà fait, sans affoler */
     if(first.d<today&&!S.pasEncore[first.id])return `<section class="sect">
-    <div class="focus"><span class="label">Ta prochaine démarche</span><h3>Déjà fait : ${esc(first.t.charAt(0).toLowerCase()+first.t.slice(1))} ?</h3>
-      <div class="meta"><span>Prévu avant le ${fmt(first.d)} · ${esc(first.org)}</span></div>
-      <div class="btns"><button class="btn" type="button" id="done-${first.id}" data-done="${first.id}" style="flex:1">Oui, déjà fait</button><button class="btn ghost" type="button" data-pasencore="${first.id}" style="flex:1">Pas encore</button></div></div></section>`;
+    <div class="focus"><span class="label">Ta prochaine démarche</span><h3>${esc(first.t)}</h3>
+      <div class="meta"><span class="st soon">Date conseillée passée (${fmt(first.d)})</span><span>· ${esc(first.org)}</span></div>
+      <details class="more"><summary>Comment faire</summary><div class="detail"><span>${esc(first.x)}</span>${first.l?`<a href="${first.l[1]}" target="_blank" rel="noopener">Aller sur ${first.l[0]} ↗</a>`:''}</div></details>
+      <div class="btns"><button class="btn" type="button" id="done-${first.id}" data-done="${first.id}" style="flex:1">C'est fait</button><button class="btn ghost" type="button" data-pasencore="${first.id}" style="flex:1">Pas encore</button></div></div></section>`;
     return `<section class="sect">
     <div class="focus"><span class="label">Ta prochaine démarche</span><h3>${esc(first.t)}</h3>
       <div class="meta"><span class="st ${c}">${l}</span>${c!=='idle'&&first.d>today?`<span>· ${fmt(first.d)}</span>`:''}<span>· ${esc(first.org)}</span></div>
@@ -852,7 +855,7 @@ function stepRow(s){
     <div class="body"><span class="title">${esc(s.t)}</span>
       <div class="meta"><span class="st ${c}">${l}</span><span>· ${esc(s.org)}</span>${s.ph==='n'&&!S.birth&&!S.done[s.id]?'<span>· date estimée</span>':''}</div>
       <details class="more"><summary>Comment faire</summary><div class="detail"><span>${esc(s.x)}</span>${s.l?`<a href="${s.l[1]}" target="_blank" rel="noopener">Aller sur ${s.l[0]} ↗</a>`:''}</div></details>
-      ${c==='ask'?`<div class="btns" style="margin-top:4px"><button class="btn sm" type="button" id="sd-${s.id}" data-done="${s.id}">Oui, déjà fait</button><button class="btn ghost sm" type="button" id="sp-${s.id}" data-pasencore="${s.id}">Pas encore</button></div>`:''}
+      ${c==='ask'?`<div class="btns" style="margin-top:4px"><button class="btn sm" type="button" id="sd-${s.id}" data-done="${s.id}">C'est fait</button><button class="btn ghost sm" type="button" id="sp-${s.id}" data-pasencore="${s.id}">Pas encore</button></div>`:''}
       ${(L=>L?tplBox('s-'+s.id,L[0],null,L[1]):'')(stepLetter(s))}
     </div></div>`;
 }
@@ -1124,7 +1127,7 @@ function payRow(p){
     </div></details>`:''}
   </div></div>`;
 }
-let argView=null;
+let argView=null, aCalc=false;
 /* Barèmes Caf au 1er avril 2026 (revenus 2024) */
 const PL={partiel:{b:[37118,44542,53450,62358],m:[49054,56478,65386,74294],s:8908},plein:{b:[31066,37279,44735,52191],m:[41055,47268,54724,62180],s:7456}};
 const plaf=(t,n,maj)=>{const a=PL[t][maj?'m':'b'];return n<=4?a[n-1]:a[3]+(n-4)*PL[t].s};
@@ -1182,7 +1185,7 @@ function aidesResults(){
   const {dpa,B,born}=refs(); const c=conge(); const pat=multi()?32:25;
   const bb=S.nb===2?'des jumeaux':S.nb>=3?'des triplés':'un bébé';
   const R=[];
-  const need='<span class="amt no">Choisis ta situation et indique tes revenus plus haut</span>'; const known=!!A.sit&&rev!==null;
+  const need=aCalc?'<span class="amt no">Choisis ta situation et indique tes revenus plus bas</span>':'<span class="amt no">Touche « Calculer combien pour moi » pour le montant</span>'; const known=!!A.sit&&rev!==null;
   /* Prime */
   let a1=need; if(known){const pp=plaf('partiel',n,maj);a1=rev<=pp?`<span class="amt">${eur(1093.08*S.nb)}</span>${S.nb>1?`<span class="small muted">${S.nb} primes de 1 093,08 €</span>`:''}`:rev<=pp*1.05?`<span class="amt no">Juste au-dessus du plafond (${eur0(pp)}) : vérifie avec le simulateur de la Caf</span>`:`<span class="amt no">Pas pour toi : plafond de ${eur0(pp)}</span>`}
   R.push(['Prime à la naissance',a1,'Versée au 7e mois de grossesse.',"Ton médecin ou ta sage-femme déclare ta grossesse avant la fin du 3e mois. Ensuite, sur caf.fr, demande la prestation d'accueil du jeune enfant et déclare tes revenus.",['caf.fr','https://www.caf.fr'],['caf',LT.prime()]]);
@@ -1244,8 +1247,10 @@ function aidesResults(){
       <p style="margin:0">Plus de ${eur0(pp)} : pas de prime ni d'allocation de base.</p>
       <span class="hint">L'allocation de base est versée chaque mois par la Caf.</span>
       <span class="hint">Le chiffre à regarder : « revenu net imposable » sur ton avis d'impôt 2025. En couple, additionne les deux.</span></div>`;
+  } else if(!aCalc){sum=`<div class="note"><b>Tu as peut-être droit à ces ${R.length} aides</b><span>Pour chacune, tu vois juste en dessous comment la demander. Pour savoir combien tu toucherais, réponds à 2 questions.</span><button type="button" class="btn" id="a-calc" data-acalc="1" style="align-self:flex-start;margin-top:6px">Calculer combien pour moi</button></div>`;
   } else sum=`<div class="note"><b>Combien pour toi ?</b><span>Réponds à 2 questions juste en dessous pour voir combien tu peux toucher.</span></div>`;
-  return sum+`<details class="more"><summary>Toutes les aides et comment les demander (${R.length})</summary><div class="list">${R.map(([t,amt,when,how,l,tp])=>`<div class="item"><div class="body">
+  const listOpen=!known&&A.rev!=='ns'&&!aCalc;
+  return sum+`<details class="more"${listOpen?' open':''}><summary>${listOpen?'Les aides, une par une':'Toutes les aides et comment les demander'} (${R.length})</summary><div class="list">${R.map(([t,amt,when,how,l,tp])=>`<div class="item"><div class="body">
     <span class="title">${t}</span>${amt}
     <span class="small muted">${esc(when)}</span>
     <p class="how">${esc(how)}</p>
@@ -1259,11 +1264,11 @@ function updAides(){const r=document.getElementById('a-res');if(!r)return;r.inne
 function vAides(){
   const A=S.aides; const ns=A.rev==='ns';
   return `<p class="sr" aria-live="polite" id="a-say"></p><div id="a-res" class="sect">${aidesResults()}</div>
-    <form class="card" id="aForm" onsubmit="return false">
+    <form class="card" id="aForm" onsubmit="return false"${!A.sit&&A.rev===''&&!aCalc?' hidden':''}>
       <div class="field" role="group" aria-labelledby="a-sit-l"><span id="a-sit-l">1. Ta situation</span>
         <div class="choices" style="grid-template-columns:1fr">${[['couple2','En couple, on travaille tous les deux'],['couple1','En couple, un seul de nous travaille'],['seule','Seule avec mon ou mes enfants']].map(([v,l])=>`<button type="button" id="as-${v}" data-asit="${v}" aria-pressed="${A.sit===v}" style="min-height:52px">${l}</button>`).join('')}</div>
         <details class="more"><summary>Comment savoir ?</summary><span class="hint">« Tous les deux » : chacun a gagné au moins 6 306 € en 2024.</span></details></div>
-      <label class="field">2. Combien ton foyer a gagné en 2024 ? (en €, sur l'année)<input type="number" inputmode="numeric" id="a-rev" min="0" step="100" placeholder="${ns?'Je ne sais pas':'Ex. 42000'}" value="${ns?'':esc(A.rev)}"></label>
+      <label class="field">2. Les revenus de ton foyer en 2024 (en € sur l'année)<input type="number" inputmode="numeric" id="a-rev" min="0" step="100" placeholder="${ns?'Je ne sais pas':'Ex. 42000'}" value="${ns?'':esc(A.rev)}"></label>
       <details class="more" style="margin-top:-10px"><summary>Où trouver ce chiffre ?</summary><span class="hint">Sur ton avis d'impôt 2025, à la ligne « revenu net imposable ». En couple, additionne les deux.</span></details>
       <button type="button" class="btn ghost sm" style="align-self:flex-start" id="a-ns" data-ans-ns="1" aria-pressed="${ns}">${ns?'✓ Je ne sais pas : on te montre les cas possibles':'Je ne sais pas'}</button>
       <details class="more"><summary>${jobK()?'Ton travail : '+esc(jobName().toLowerCase())+' · changer':'Ton travail (facultatif)'}</summary><div class="detail" style="gap:14px">
@@ -1665,7 +1670,6 @@ function vAide(){
       ${callRow('Assurance maladie','36 46','3646','Congé maternité, indemnités, carte Vitale')}
       ${callRow('Allô Parents Bébé','0 800 00 34 56','0800003456','Gratuit · lun.–ven., 10 h–13 h et 14 h–18 h')}
     </div></section>
-    ${vMails()}
     <section class="sect"><span class="label">Et toi, comment ça va aujourd'hui ?</span>
       <div class="moods" role="group" aria-label="Mon humeur du jour">${MOODS.map(([id,l,c])=>`<button type="button" id="mood-${id}" data-mood="${id}" aria-pressed="${m===id}"><span class="dot" style="background:${c}"></span>${l}</button>`).join('')}</div>
       ${heavy>=2&&m!=='bout'?`<div class="note"><b>Plusieurs jours difficiles</b><span>Parles-en cette semaine à ta sage-femme, ton médecin ou la PMI. Après une naissance, c'est fréquent et ça se soigne.</span></div>`:''}
@@ -1675,8 +1679,7 @@ function vAide(){
       ${multi()?`<div class="item"><div class="body"><span class="title">Jumeaux et Plus</span><span class="small muted">Associations de parents de jumeaux et plus : entraide, prêt de matériel, conseils.</span><a class="small" href="https://www.jumeaux-et-plus.fr" target="_blank" rel="noopener">jumeaux-et-plus.fr ↗</a></div></div>`:''}
       <div class="item"><div class="body"><span class="title">Maman Blues</span><span class="small muted">Association de soutien aux mères en difficulté après la naissance.</span><a class="small" href="https://www.maman-blues.fr" target="_blank" rel="noopener">maman-blues.fr ↗</a></div></div>
     </div></section>
-    ${ready()?vRappels():''}
-    ${vConfid()}
+    ${isFull()?'<button type="button" class="lnk" id="aide-regl" data-go="reglages" style="align-self:flex-start">Mes rappels, mes mails et mes données ›</button>':vConfid()}
     <p class="small muted" style="margin:0">Sereine ne remplace pas un avis médical. Tes réponses restent sur ton téléphone.</p>
   </div>`;
 }
@@ -1718,7 +1721,17 @@ function vReview(){
     <div style="position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:3;display:flex;flex-direction:column;gap:8px"><p class="small" id="rv-msg" aria-live="polite" style="margin:0;color:var(--late);font-weight:700;background:var(--bg);border-radius:8px"></p><button class="btn wide" type="submit" id="rv-submit" style="box-shadow:0 6px 18px color-mix(in srgb,#000 18%,transparent)">${rvSteps||rvPay?'C\'est bon':'Je verrai plus tard'}</button></div>
   </form>`;
 }
-const VIEWS={bonsplans:vBonsPlans,suivi:vSuivi,accueil:vAccueil,demarches:vDemarches,garde:vGarde,argent:vArgent,aide:vAide,manger:vManger};
+/* Réglages : rappels, mails et données, sortis de la page Aide (tour du 5/12) */
+function vReglages(){
+  return `<div class="panel">
+    <button type="button" class="lnk" id="regl-back" data-go="accueil" style="align-self:flex-start">‹ Accueil</button>
+    ${phero('--c-sky','steps','Réglages','Mes réglages','Tes rappels, tes mails et tes données.',null)}
+    ${vRappels()}
+    ${vMails()}
+    ${vConfid()}
+  </div>`;
+}
+const VIEWS={reglages:vReglages,bonsplans:vBonsPlans,suivi:vSuivi,accueil:vAccueil,demarches:vDemarches,garde:vGarde,argent:vArgent,aide:vAide,manger:vManger};
 function render(){
   const a=document.activeElement; const inView=!!(a&&a!==document.body&&document.getElementById('view').contains(a)); const fid=inView&&a.id?a.id:null;
   const on=ready(); const rv=on&&needsReview(); const full=on&&!rv;
@@ -1727,8 +1740,8 @@ function render(){
   document.getElementById('openSettings').hidden=!full;
   if(full)helpPre=false;
   document.getElementById('openHelp').setAttribute('aria-current',(tab==='aide'&&full)||(helpPre&&!full)?'page':'false');
-  const srT={aide:'Aide et numéros d\'urgence',suivi:'Mon suivi',bonsplans:'Bons plans'};
-  document.getElementById('view').innerHTML=helpPre&&!full?'<h1 class="sr">'+srT.aide+'</h1>'+vAide():!on?vOnboarding():rv?vReview():(tab!=='accueil'&&tab!=='aide'&&tab!=='suivi'&&tab!=='bonsplans'?`<h1 class="sr">${(TABS.find(x=>x[0]===tab)||[])[1]||''}</h1>`:srT[tab]?`<h1 class="sr">${srT[tab]}</h1>`:'')+VIEWS[tab]();
+  const srT={reglages:'Mes réglages',aide:'Aide et numéros d\'urgence',suivi:'Mon suivi',bonsplans:'Bons plans'};
+  document.getElementById('view').innerHTML=helpPre&&!full?'<h1 class="sr">'+srT.aide+'</h1>'+vAide():!on?vOnboarding():rv?vReview():(tab!=='accueil'&&tab!=='aide'&&tab!=='suivi'&&tab!=='bonsplans'&&tab!=='reglages'?`<h1 class="sr">${(TABS.find(x=>x[0]===tab)||[])[1]||''}</h1>`:srT[tab]?`<h1 class="sr">${srT[tab]}</h1>`:'')+VIEWS[tab]();
   if(full)renderTabs();
   if(full&&tab==='garde'&&gView==='find')fillNear();
   if(fid||inView){const el=fid&&document.getElementById(fid);if(el)el.focus({preventScroll:true});else{const h=document.querySelector('#view h1,#view h2,#view h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
@@ -1804,6 +1817,7 @@ view.addEventListener('click',e=>{
   else if(b.dataset.sf){stepFilter=b.dataset.sf;stepMore=false;render()}
   else if(b.dataset.stmore){stepMore=true;render();const h=document.querySelector('#view h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
   else if(b.dataset.av){argView=b.dataset.av;render()}
+  else if(b.dataset.acalc){aCalc=true;render();const f=document.getElementById('as-couple2');if(f)f.focus({preventScroll:false});say('Deux questions : ta situation, puis tes revenus')}
   else if(b.dataset.asit){S.aides.sit=b.dataset.asit;save();view.querySelectorAll('[data-asit]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.asit===S.aides.sit)));updAides();say('Situation enregistrée');toAides()}
   else if(b.dataset.scroll){const el=document.getElementById(b.dataset.scroll);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});if(b.dataset.scroll==='a-res')say('Tes aides sont affichées en haut')}}
   else if(b.dataset.nt){nearType=b.dataset.nt;nearMore=false;nearSel=-1;fillNear()}
@@ -1882,7 +1896,7 @@ view.addEventListener('submit',e=>{
     else view.querySelectorAll('[data-rv]').forEach(x=>{if(x.checked)S.done[x.dataset.rv]=true});
     view.querySelectorAll('[data-rvg]').forEach(x=>{if(!x.checked)delete S.done[x.dataset.rvg]});
     if(rvPay==='all')pp.forEach(p=>{S.received[p.id]=true});
-    else pp.forEach(p=>{S.rvLater[p.id]=iso(today);S.asked[p.id]=iso(today)});
+    else pp.forEach(p=>{S.rvLater[p.id]=iso(today)});
     ps.forEach(s=>{seen()[s.id]=1}); pp.forEach(p=>{seen()[p.id]=1});
     S.reviewed=true; rvOpen=false; rvPay=null; rvSteps=null; autoG=[]; save(); tab='accueil'; render(); window.scrollTo(0,0);
   }
@@ -1903,7 +1917,8 @@ document.getElementById('openHelp').addEventListener('click',()=>{if(isFull()){g
   /* Pendant le démarrage : l'Aide s'ouvre par-dessus, « ‹ Retour » ramène au même écran */
   if(!ready())keepOnb(); helpPre=true; render(); window.scrollTo(0,0); const h=document.querySelector('#view h2'); if(h){h.tabIndex=-1;h.focus({preventScroll:true})} say('Aide')});
 document.getElementById('closeSettings').addEventListener('click',closeSettings);
-document.getElementById('openPrivacy').addEventListener('click',()=>{closeSettings();go('aide');const d=document.getElementById('confidentialite');if(d){d.open=true;d.scrollIntoView({block:'start'});const sm=d.querySelector('summary');if(sm)sm.focus({preventScroll:true})}});
+document.getElementById('openReglages').addEventListener('click',()=>{closeSettings();go('reglages')});
+document.getElementById('openPrivacy').addEventListener('click',()=>{closeSettings();go('reglages');const d=document.getElementById('confidentialite');if(d){d.open=true;d.scrollIntoView({block:'start'});const sm=d.querySelector('summary');if(sm)sm.focus({preventScroll:true})}});
 sheet.addEventListener('click',e=>{if(e.target===sheet)closeSettings()});
 document.getElementById('settingsForm').addEventListener('submit',e=>{e.preventDefault();
   const before=JSON.stringify([S.dpa,S.birth||'',S.nb,S.rank,S.saRef||null,S.job||'',S.job2||'']);
@@ -1928,6 +1943,7 @@ notifyDue();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifyDue()});
 })();
 </script>
+
 
 
 
