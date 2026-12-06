@@ -352,6 +352,12 @@ h3.mo{font-family:var(--body);font-size:14px;font-weight:700;letter-spacing:.04e
 .choices.seg button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .choices.seg button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}}
 :root[data-theme="dark"] .choices.seg button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
+/* Tour du 6/12 : fenêtre « Mes dates » plus soignée */
+.sheet .inner{padding:12px max(24px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px));gap:20px}
+.sheet .inner::before{content:"";flex:none;align-self:center;width:40px;height:4px;border-radius:2px;background:var(--field-line);opacity:.5}
+.btns.two>*{flex:1}
+#settingsForm .lnk{padding:0}
+#resetAll{color:var(--late)}
 </style>
 
 <div class="app" id="app">
@@ -380,7 +386,7 @@ h3.mo{font-family:var(--body);font-size:14px;font-weight:700;letter-spacing:.04e
       <span class="hint">Le chiffre donné par ta sage-femme ou ton médecin. Il corrige le calcul, surtout pour des jumeaux.</span></label>
     <label class="field">Bébés attendus
       <select id="f-nb"><option value="1">1 bébé</option><option value="2">Jumeaux</option><option value="3">Triplés ou plus</option></select></label>
-    <div class="btns">
+    <div class="btns two">
       <button class="btn" type="submit">Enregistrer</button>
       <button class="btn ghost" type="button" id="closeSettings">Fermer</button>
     </div>
@@ -399,7 +405,7 @@ h3.mo{font-family:var(--body);font-size:14px;font-weight:700;letter-spacing:.04e
         <button class="btn" type="submit" style="align-self:flex-start">Enregistrer</button>
       </div></details>
     <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:4px 0">
-    <div class="btns" style="align-items:center"><button class="btn ghost sm" type="button" id="resetAll">Tout effacer</button><span class="small muted" id="resetMsg" aria-live="polite"></span></div>
+    <div class="btns" style="align-items:center"><button class="lnk" type="button" id="resetAll">Tout effacer</button><span class="small muted" id="resetMsg" aria-live="polite"></span></div>
     <button class="lnk" type="button" id="openReglages" style="align-self:flex-start">Mes rappels et mes mails</button>
     <button class="lnk" type="button" id="openPrivacy" style="align-self:flex-start">Confidentialité de tes données</button>
   </form>
