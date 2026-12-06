@@ -718,7 +718,7 @@ const ICONS={
   gift:sv('<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3.5 9h17M12 9v11M12 9c-1.5-3.5-5.5-4-5.5-1.5S10 9 12 9zm0 0c1.5-3.5 5.5-4 5.5-1.5S14 9 12 9z"/>')
 };
 const TABS=[['accueil','Accueil','home'],['demarches','Démarches','steps'],['garde','Garde','garde'],['argent','Argent','money'],['manger','Je peux ?','plate']];
-let tab=(location.hash||'').slice(1); if(tab==='soutien')tab='aide'; if(!TABS.some(t=>t[0]===tab)&&tab!=='aide'&&tab!=='suivi'&&tab!=='bonsplans'&&tab!=='reglages')tab='accueil';
+let tab=(location.hash||'').slice(1); if(tab==='soutien')tab='aide'; if(!TABS.some(t=>t[0]===tab)&&tab!=='aide'&&tab!=='suivi'&&tab!=='rembourse'&&tab!=='bonsplans'&&tab!=='reglages')tab='accueil';
 let stepFilter='todo', stepMore=false;
 
 function renderTabs(){
@@ -730,9 +730,9 @@ function renderTabs(){
   document.getElementById('tabs').innerHTML=TABS.map(([id,lab,ic])=>
     `<button type="button" id="tab-${id}" data-tab="${id}" ${tab===id?'aria-current="page"':''}><span class="ic">${ICONS[ic]}${badges[id]?`<span class="pip${soft[id]?' soft':''}"></span>`:''}</span>${lab}${badges[id]?`<span class="sr"> (${badges[id]} à voir)</span>`:''}</button>`).join('');
 }
-function go(t){scanStop();{const te=document.getElementById('toast');if(te&&!te.hidden){te.hidden=true;clearTimeout(toastT);toastUndo=null}}tab=t;try{history.replaceState(null,'','#'+tab)}catch(_){location.hash=tab}render();window.scrollTo(0,0);/* Le focus va au titre de l'écran : la lecture vocale commence par le contenu (tour du 4/12) */const hd=document.querySelector('#view h1,#view h2');if(hd){hd.tabIndex=-1;hd.focus({preventScroll:true})}else{const tb=document.getElementById('tab-'+t);if(tb)tb.focus({preventScroll:true})}say(t==='aide'?'Aide':t==='reglages'?'Mes réglages':t==='suivi'?'Mon suivi':t==='bonsplans'?'Bons plans':(TABS.find(x=>x[0]===t)||[])[1]||'')}
+function go(t){scanStop();{const te=document.getElementById('toast');if(te&&!te.hidden){te.hidden=true;clearTimeout(toastT);toastUndo=null}}tab=t;try{history.replaceState(null,'','#'+tab)}catch(_){location.hash=tab}render();window.scrollTo(0,0);/* Le focus va au titre de l'écran : la lecture vocale commence par le contenu (tour du 4/12) */const hd=document.querySelector('#view h1,#view h2');if(hd){hd.tabIndex=-1;hd.focus({preventScroll:true})}else{const tb=document.getElementById('tab-'+t);if(tb)tb.focus({preventScroll:true})}say(t==='aide'?'Aide':t==='reglages'?'Mes réglages':t==='suivi'?'Mon suivi':t==='rembourse'?'Ce qui est remboursé':t==='bonsplans'?'Bons plans':(TABS.find(x=>x[0]===t)||[])[1]||'')}
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)go(b.dataset.tab)});
-window.addEventListener('hashchange',()=>{let h=location.hash.slice(1);if(h==='soutien')h='aide';if((TABS.some(t=>t[0]===h)||h==='aide'||h==='suivi'||h==='bonsplans'||h==='reglages')&&h!==tab){tab=h;render()}});
+window.addEventListener('hashchange',()=>{let h=location.hash.slice(1);if(h==='soutien')h='aide';if((TABS.some(t=>t[0]===h)||h==='aide'||h==='suivi'||h==='rembourse'||h==='bonsplans'||h==='reglages')&&h!==tab){tab=h;render()}});
 
 /* ---------- Écran de démarrage ---------- */
 let onb={nb:1,dpa:'',birth:'',rank:0,born:false};
@@ -859,7 +859,7 @@ function vAccueil(){
       <div class="heroH">${ring(pct,rN,rL)}<div class="txt"><span class="label">${pill}</span><h1>${big}</h1>${born?`<span class="muted small">${sub}</span>`:`<span class="sr">${sub}</span>`}${!born?'<button type="button" class="lnk" id="suivi-open" data-go="suivi" style="align-self:flex-start;padding:0">Voir mon suivi ›</button>':''}</div></div>
     </section>
     ${askBlock}${bornAsk}${first?focus:''}${jobCard}
-    ${tiles}${csnCard}</div>`;
+    ${tiles}${csnCard}<button type="button" class="newrow" id="remb-see" data-go="rembourse"><span class="wt"><b>Ce qui est remboursé</b><span>Sage-femme, échographies, préparation, après la naissance</span></span><span class="chev muted" aria-hidden="true">›</span></button></div>`;
 }
 
 /* ---------- Démarches ---------- */
@@ -1349,7 +1349,7 @@ function vArgent(){
   const all0=payments(); const pend0=all0.filter(p=>!S.received[p.id]&&p.d<=today).length;
   const v=argView||(pend0?'versements':'aides');
   const seg=`<div class="choices seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Afficher"><button type="button" id="av-aides" data-av="aides" aria-pressed="${v==='aides'}" style="min-height:48px">Mes aides</button><button type="button" id="av-vers" data-av="versements" aria-pressed="${v==='versements'}" style="min-height:48px">Mes versements</button></div>`;
-  if(v==='aides')return `<div class="panel">${phero('--c-sage','money','Argent','Ton argent','Ce que tu peux toucher, et comment le demander.',null)}${seg}${vAides()}</div>`;
+  if(v==='aides')return `<div class="panel">${phero('--c-sage','money','Argent','Ton argent','Ce que tu peux toucher, et comment le demander.',null)}${seg}${vAides()}<button type="button" class="newrow" data-go="rembourse"><span class="wt"><b>Ce qui est remboursé</b><span>Tes soins pendant la grossesse et après la naissance</span></span><span class="chev muted" aria-hidden="true">›</span></button></div>`;
   return vVersements(seg);
 }
 let showAllPend=false, bulk=false;
@@ -1702,9 +1702,42 @@ function vSuivi(){
   return `<div class="panel">
     <button type="button" class="lnk" data-go="accueil" style="align-self:flex-start">‹ Accueil</button>
     ${phero('--c-sand','steps','Mon suivi',mois+'e mois de grossesse','Les rendez-vous officiels, mois par mois. Coche-les quand c\'est fait.',null)}
+    <button type="button" class="lnk" data-go="rembourse" style="align-self:flex-start;margin-top:-16px">Ce qui est remboursé ›</button>
     ${past.length?`<details class="more"><summary>Les mois passés${open?' · '+open+' à cocher si c\'est fait':''}</summary><div class="sect" style="gap:16px">${past.map(m=>block(m,false)).join('')}</div></details>`:''}
     ${next.map(m=>block(m,m===mois)).join('')}
     <p class="small muted" style="margin:0">Calendrier officiel du suivi de grossesse (service-public.fr). Ta sage-femme ou ton médecin peut l'adapter, par exemple pour des jumeaux : suis toujours ses rendez-vous.</p>
+  </div>`;
+}
+
+/* ---------- Ce qui est remboursé (ameli.fr : « Maternité : déclaration, prise en charge » et « Grossesse : démarches et accompagnement », vérifiées le 6/12/2026) ---------- */
+const REMB=[
+ ['debut',"Dès le début de la grossesse",[
+  ["Les 7 consultations de suivi","100 %","Une avant la fin du 3e mois, puis une par mois, avec ta sage-femme ou ton médecin."],
+  ["Le rendez-vous pour parler de toi (entretien prénatal)","100 %","Avec une sage-femme ou un médecin, de préférence tôt dans la grossesse."],
+  ["Les prises de sang obligatoires","100 %","Celles demandées pour le suivi de ta grossesse."],
+  ["Les 7 séances de préparation à la naissance","100 %","Avec une sage-femme ou un médecin. Tu peux commencer quand tu veux."],
+  ["L'examen chez le dentiste","100 %","Sans avancer d'argent, du 4e mois de grossesse jusqu'à 6 mois après la naissance."],
+  ["La 1re et la 2e échographie","70 %","Ta mutuelle paie souvent le reste."]]],
+ ['six',"À partir du 6e mois",[
+  ["Tous tes soins remboursables","100 %","Même sans lien avec la grossesse, sans avancer d'argent, jusqu'à 12 jours après la naissance."],
+  ["La 3e échographie","100 %",""],
+  ["L'accouchement et le séjour à la maternité","100 %","Jusqu'au 12e jour après la naissance."]]],
+ ['apres',"Après la naissance",[
+  ["Le rendez-vous pour faire le point sur toi (entretien postnatal)","Pris en charge","Entre la 4e et la 8e semaine après la naissance, avec une sage-femme ou un médecin."],
+  ["2 séances de suivi avec une sage-femme","Pris en charge","Du 8e jour à la 14e semaine après la naissance, au cabinet ou à la maison."],
+  ["La consultation après l'accouchement","100 %","Dans les 8 semaines après la naissance."],
+  ["La rééducation du périnée","100 %","Si ta sage-femme ou ton médecin te la prescrit."]]]
+];
+function vRembourse(){
+  const {start,B,born}=refs(); const days=diff(today,start);
+  const mois=Math.ceil(Math.max(1,days-14)/30.44); const now=born?(diff(today,B)<=12?'six':'apres'):(mois>=6?'six':'debut');
+  return `<div class="panel">
+    <button type="button" class="lnk" data-go="accueil" style="align-self:flex-start">‹ Accueil</button>
+    ${phero('--c-sage','care','Remboursements','Ce qui est remboursé','Tes soins pendant la grossesse et après la naissance, par l\'Assurance maladie.',null)}
+    ${REMB.map(([k,t,L])=>`<section class="sect"><h3 class="mo">${k===now?'En ce moment · ':''}${t}</h3><div class="list">${L.map(([n,r,x])=>`<div class="item"><div class="body"><div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline"><span class="title">${n}</span><span class="fv ${r==='70 %'?'prec':'ok'}">${r}</span></div>${x?`<span class="small muted">${x}</span>`:''}</div></div>`).join('')}</div></section>`).join('')}
+    <div class="note"><b>Bon à savoir</b><span>Les dépassements d'honoraires ne sont pas remboursés par l'Assurance maladie : ta mutuelle peut les prendre en charge. Demande avant le rendez-vous.</span><span>Pense à déclarer ta grossesse avant la fin du 3e mois : c'est ce qui ouvre ces remboursements.</span></div>
+    <a class="small" href="https://www.ameli.fr/assure/droits-demarches/famille/maternite-paternite-adoption/grossesse" target="_blank" rel="noopener">Tout le détail sur ameli.fr ↗</a>
+    <p class="small muted" style="margin:0">Sereine ne remplace pas un avis médical. En cas de grossesse avec complications, d'autres soins peuvent être pris en charge : demande à ta sage-femme ou à ton médecin.</p>
   </div>`;
 }
 
@@ -1790,7 +1823,7 @@ function vReglages(){
     ${vConfid()}
   </div>`;
 }
-const VIEWS={reglages:vReglages,bonsplans:vBonsPlans,suivi:vSuivi,accueil:vAccueil,demarches:vDemarches,garde:vGarde,argent:vArgent,aide:vAide,manger:vManger};
+const VIEWS={rembourse:vRembourse,reglages:vReglages,bonsplans:vBonsPlans,suivi:vSuivi,accueil:vAccueil,demarches:vDemarches,garde:vGarde,argent:vArgent,aide:vAide,manger:vManger};
 function render(){
   const a=document.activeElement; const inView=!!(a&&a!==document.body&&document.getElementById('view').contains(a)); const fid=inView&&a.id?a.id:null;
   const on=ready(); const rv=on&&needsReview(); const full=on&&!rv;
@@ -1799,8 +1832,8 @@ function render(){
   document.getElementById('openSettings').hidden=!full;
   if(full)helpPre=false;
   document.getElementById('openHelp').setAttribute('aria-current',(tab==='aide'&&full)||(helpPre&&!full)?'page':'false');
-  const srT={reglages:'Mes réglages',aide:'Aide et numéros d\'urgence',suivi:'Mon suivi',bonsplans:'Bons plans'};
-  document.getElementById('view').innerHTML=helpPre&&!full?'<h1 class="sr">'+srT.aide+'</h1>'+vAide():!on?vOnboarding():rv?vReview():(tab!=='accueil'&&tab!=='aide'&&tab!=='suivi'&&tab!=='bonsplans'&&tab!=='reglages'?`<h1 class="sr">${(TABS.find(x=>x[0]===tab)||[])[1]||''}</h1>`:srT[tab]?`<h1 class="sr">${srT[tab]}</h1>`:'')+VIEWS[tab]();
+  const srT={reglages:'Mes réglages',aide:'Aide et numéros d\'urgence',suivi:'Mon suivi',rembourse:'Ce qui est remboursé',bonsplans:'Bons plans'};
+  document.getElementById('view').innerHTML=helpPre&&!full?'<h1 class="sr">'+srT.aide+'</h1>'+vAide():!on?vOnboarding():rv?vReview():(tab!=='accueil'&&tab!=='aide'&&tab!=='suivi'&&tab!=='rembourse'&&tab!=='bonsplans'&&tab!=='reglages'?`<h1 class="sr">${(TABS.find(x=>x[0]===tab)||[])[1]||''}</h1>`:srT[tab]?`<h1 class="sr">${srT[tab]}</h1>`:'')+VIEWS[tab]();
   if(full)renderTabs();
   if(full&&tab==='garde'&&gView==='find')fillNear();
   if(fid||inView){const el=fid&&document.getElementById(fid);if(el)el.focus({preventScroll:true});else{const h=document.querySelector('#view h1,#view h2,#view h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}

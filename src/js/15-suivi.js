@@ -30,6 +30,7 @@ function vSuivi(){
   return `<div class="panel">
     <button type="button" class="lnk" data-go="accueil" style="align-self:flex-start">‹ Accueil</button>
     ${phero('--c-sand','steps','Mon suivi',mois+'e mois de grossesse','Les rendez-vous officiels, mois par mois. Coche-les quand c\'est fait.',null)}
+    <button type="button" class="lnk" data-go="rembourse" style="align-self:flex-start;margin-top:-16px">Ce qui est remboursé ›</button>
     ${past.length?`<details class="more"><summary>Les mois passés${open?' · '+open+' à cocher si c\'est fait':''}</summary><div class="sect" style="gap:16px">${past.map(m=>block(m,false)).join('')}</div></details>`:''}
     ${next.map(m=>block(m,m===mois)).join('')}
     <p class="small muted" style="margin:0">Calendrier officiel du suivi de grossesse (service-public.fr). Ta sage-femme ou ton médecin peut l'adapter, par exemple pour des jumeaux : suis toujours ses rendez-vous.</p>

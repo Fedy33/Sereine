@@ -80,7 +80,7 @@ function vReglages(){
     ${vConfid()}
   </div>`;
 }
-const VIEWS={reglages:vReglages,bonsplans:vBonsPlans,suivi:vSuivi,accueil:vAccueil,demarches:vDemarches,garde:vGarde,argent:vArgent,aide:vAide,manger:vManger};
+const VIEWS={rembourse:vRembourse,reglages:vReglages,bonsplans:vBonsPlans,suivi:vSuivi,accueil:vAccueil,demarches:vDemarches,garde:vGarde,argent:vArgent,aide:vAide,manger:vManger};
 function render(){
   const a=document.activeElement; const inView=!!(a&&a!==document.body&&document.getElementById('view').contains(a)); const fid=inView&&a.id?a.id:null;
   const on=ready(); const rv=on&&needsReview(); const full=on&&!rv;
@@ -89,8 +89,8 @@ function render(){
   document.getElementById('openSettings').hidden=!full;
   if(full)helpPre=false;
   document.getElementById('openHelp').setAttribute('aria-current',(tab==='aide'&&full)||(helpPre&&!full)?'page':'false');
-  const srT={reglages:'Mes réglages',aide:'Aide et numéros d\'urgence',suivi:'Mon suivi',bonsplans:'Bons plans'};
-  document.getElementById('view').innerHTML=helpPre&&!full?'<h1 class="sr">'+srT.aide+'</h1>'+vAide():!on?vOnboarding():rv?vReview():(tab!=='accueil'&&tab!=='aide'&&tab!=='suivi'&&tab!=='bonsplans'&&tab!=='reglages'?`<h1 class="sr">${(TABS.find(x=>x[0]===tab)||[])[1]||''}</h1>`:srT[tab]?`<h1 class="sr">${srT[tab]}</h1>`:'')+VIEWS[tab]();
+  const srT={reglages:'Mes réglages',aide:'Aide et numéros d\'urgence',suivi:'Mon suivi',rembourse:'Ce qui est remboursé',bonsplans:'Bons plans'};
+  document.getElementById('view').innerHTML=helpPre&&!full?'<h1 class="sr">'+srT.aide+'</h1>'+vAide():!on?vOnboarding():rv?vReview():(tab!=='accueil'&&tab!=='aide'&&tab!=='suivi'&&tab!=='rembourse'&&tab!=='bonsplans'&&tab!=='reglages'?`<h1 class="sr">${(TABS.find(x=>x[0]===tab)||[])[1]||''}</h1>`:srT[tab]?`<h1 class="sr">${srT[tab]}</h1>`:'')+VIEWS[tab]();
   if(full)renderTabs();
   if(full&&tab==='garde'&&gView==='find')fillNear();
   if(fid||inView){const el=fid&&document.getElementById(fid);if(el)el.focus({preventScroll:true});else{const h=document.querySelector('#view h1,#view h2,#view h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}

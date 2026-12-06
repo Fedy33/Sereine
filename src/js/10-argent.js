@@ -188,7 +188,7 @@ function vArgent(){
   const all0=payments(); const pend0=all0.filter(p=>!S.received[p.id]&&p.d<=today).length;
   const v=argView||(pend0?'versements':'aides');
   const seg=`<div class="choices seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Afficher"><button type="button" id="av-aides" data-av="aides" aria-pressed="${v==='aides'}" style="min-height:48px">Mes aides</button><button type="button" id="av-vers" data-av="versements" aria-pressed="${v==='versements'}" style="min-height:48px">Mes versements</button></div>`;
-  if(v==='aides')return `<div class="panel">${phero('--c-sage','money','Argent','Ton argent','Ce que tu peux toucher, et comment le demander.',null)}${seg}${vAides()}</div>`;
+  if(v==='aides')return `<div class="panel">${phero('--c-sage','money','Argent','Ton argent','Ce que tu peux toucher, et comment le demander.',null)}${seg}${vAides()}<button type="button" class="newrow" data-go="rembourse"><span class="wt"><b>Ce qui est remboursé</b><span>Tes soins pendant la grossesse et après la naissance</span></span><span class="chev muted" aria-hidden="true">›</span></button></div>`;
   return vVersements(seg);
 }
 let showAllPend=false, bulk=false;

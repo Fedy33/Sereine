@@ -20,7 +20,8 @@ js/12-mails-aides.js
 js/13-peux-manger.js
 js/14-bons-plans.js
 js/15-suivi.js
-js/16-aide.js
-js/17-evenements.js
-js/18-dates.js
+js/16-ce-qui-est.js
+js/17-aide.js
+js/18-evenements.js
+js/19-dates.js
 fin.html
