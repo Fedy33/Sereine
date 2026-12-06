@@ -5,20 +5,23 @@ function ring(pct,big,lab){
 }
 function vAccueil(){
   const {dpa,start,born,B}=refs();
-  let pill, sub, big, pct, rN, rL;
+  let pill, sub, big, pct, rN, rL, cgl='';
   if(!born){
     const days=Math.max(0,diff(today,start)); const sa=Math.floor(days/7);
     const mois=Math.min(9,Math.max(1,Math.ceil(Math.max(1,days-14)/30.44)));
     const left=Math.max(0,diff(dpa,today));
     pill=(S.nb===2?'Jumeaux · ':S.nb>=3?'Triplés · ':'')+mois+'e mois · '+sa+' semaine'+(sa>1?'s':'');
     sub='Naissance prévue le '+fmtL(dpa);
+    if(job()!=='sans'){const cd=add(dpa,-conge().pre*7), cf=add(dpa,conge().post*7-1), nd=diff(cd,today);
+      const dm=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+      cgl=nd>14?'Congé maternité du '+dm(cd)+' au '+dm(cf):nd>0?'Ton congé maternité commence le '+fmtL(cd):nd===0?"Ton congé maternité commence aujourd'hui":'En congé maternité jusqu\'au '+fmtL(cf)+' (à adapter selon la naissance)';}
     big=left>0?'Encore '+left+' jour'+(left>1?'s':''):'C\'est le moment';
     pct=Math.min(100,days/Math.max(1,diff(dpa,start))*100); rN=sa; rL='SEMAINES';
     pill=(S.nb===2?'Jumeaux · ':S.nb>=3?'Triplés · ':'')+mois+'e mois';
   } else {
     const d=Math.max(0,diff(today,B)); const w=Math.floor(d/7);
     pill=(S.nb>=2?'Tes bébés ont ':'Bébé a ')+(w?w+' semaine'+(w>1?'s':''):d+' jour'+(d>1?'s':''));
-    const e=add(B,conge().post*7);
+    const e=add(B,conge().post*7-1);
     sub=(S.nb>=2?'Nés':'Né·e')+' le '+fmtL(B)+' · '+(e<today?'congé maternité terminé le '+fmtL(e):'fin du congé le '+fmtL(e));
     big=pill; pill=S.nb>=2?'Tes bébés':'Ton bébé';
     pct=Math.min(100,d/365*100); rN=w||d; rL=w?'SEMAINES':'JOURS';
@@ -80,7 +83,7 @@ function vAccueil(){
   const csnCard=(!S.csnHide&&!S.done.csn&&today>=add(endMat,-60)&&diff(today,B)<270)?`<button type="button" class="newrow" id="csn-see" data-go="demarches"><span class="tagn">Nouveau</span><span class="wt"><b>Congé de naissance : 1 ou 2 mois en plus</b><span>À demander à ton employeur 1 mois avant</span></span><span class="chev muted" aria-hidden="true">›</span></button>`:'';
   return `<div class="panel">
     <section class="sect" style="gap:8px" aria-label="${born?'Ton bébé':'Ta grossesse'}">
-      <div class="heroH">${ring(pct,rN,rL)}<div class="txt"><span class="label">${pill}</span><h1>${big}</h1>${born?`<span class="muted small">${sub}</span>`:`<span class="sr">${sub}</span>`}${!born?'<button type="button" class="lnk" id="suivi-open" data-go="suivi" style="align-self:flex-start;padding:0">Voir mon suivi ›</button>':''}</div></div>
+      <div class="heroH">${ring(pct,rN,rL)}<div class="txt"><span class="label">${pill}</span><h1>${big}</h1>${born?`<span class="muted small">${sub}</span>`:`<span class="sr">${sub}</span>${cgl?`<span class="muted small">${cgl}</span>`:''}`}${!born?'<button type="button" class="lnk" id="suivi-open" data-go="suivi" style="align-self:flex-start;padding:0">Voir mon suivi ›</button>':''}</div></div>
     </section>
     ${askBlock}${bornAsk}${first?focus:''}${jobCard}
     ${tiles}${csnCard}<button type="button" class="newrow" id="remb-see" data-go="rembourse"><span class="wt"><b>Ce qui est remboursé</b><span>Sage-femme, échographies, préparation, après la naissance</span></span><span class="chev muted" aria-hidden="true">›</span></button></div>`;

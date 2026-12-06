@@ -98,7 +98,12 @@ view.addEventListener('click',e=>{
   else if(b.dataset.unpay){delete S.received[b.dataset.unpay];save();render()}
   else if(b.dataset.ansYes){S.received[b.dataset.ansYes]=true;save();render()}
   else if(b.dataset.ansAll){const L=toAsk();L.forEach(p=>{S.received[p.id]=true});save();render();say(L.length+' versements notés comme reçus')}
-  else if(b.dataset.ansNo){S.asked[b.dataset.ansNo]=iso(today);save();render()}
+  else if(b.dataset.ansNo){const id=b.dataset.ansNo;S.asked[id]=iso(today);if(S.rvLater)delete S.rvLater[id];save();render();
+    /* Tour du 6/12 : « Pas encore » répond toujours. En retard : on ouvre « Que faire ? » ; sinon un petit mot. */
+    const pp=payments().find(x=>x.id===id), late=pp&&payState(pp)[0]==='late';
+    const btn=document.getElementById('pr-'+id), it=btn&&btn.closest('.item'), det=it&&it.querySelector('details.more');
+    if(late&&det){det.open=true;det.scrollIntoView({block:'start'});det.querySelector('summary').focus({preventScroll:true});say('Noté. Voici comment le réclamer.')}
+    else toast(late?"Noté. Pour le réclamer : onglet Argent, puis Mes versements.":"D'accord, il reste dans ta liste. On t'en reparle dans quelques jours.")}
   else if(b.dataset.mood){S.mood[iso(today)]=b.dataset.mood;save();render()}
   else if(b.dataset.nftoggle){
     if(S.notif.on){S.notif.on=false;notifMsg='Rappels coupés.';save();render();return}

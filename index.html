@@ -552,7 +552,7 @@ function steps(){
     {id:'vitale',ph:'n',t:"Ajouter "+bebes()+" sur ta carte Vitale et ta mutuelle",d:add(B,30),org:"Assurance maladie et mutuelle",x:"Pour que les consultations soient remboursées."},
     {id:'epn',ph:'n',t:"Rendez-vous pour faire le point sur toi après la naissance (entretien postnatal)",d:add(B,56),org:"Sage-femme ou médecin",x:"Entre la 4e et la 8e semaine après la naissance. Il sert à faire le point sur toi : sommeil, moral, douleurs, retour à la maison."},
     {id:'cmg',ph:'n',t:"Demander l'aide pour la garde",d:add(B,c.post*7),org:"Caf",x:"Le « complément mode de garde » réduit le coût de la nounou ou de la micro-crèche. Pour une assistante maternelle, il ouvre aussi ton compte Pajemploi, le site où tu déclares son salaire.",l:["caf.fr","https://www.caf.fr"]},
-    {id:'fin',ph:'n',t:"Fin du congé maternité",d:add(B,c.post*7),org:{sal:"Employeur",fp:"Ton administration",cho:"France Travail",agri:"MSA"}[job()]||"Pour toi",x:(job()==='cho'?"Réinscris-toi à France Travail dans les 5 jours après la fin du congé : tes allocations chômage reprennent là où elles s'étaient arrêtées. ":"")+"Prévois l'adaptation chez la nounou ou en crèche dans les 2 semaines d'avant."}
+    {id:'fin',ph:'n',t:"Fin du congé maternité (dernier jour)",d:add(B,c.post*7-1),org:{sal:"Employeur",fp:"Ton administration",cho:"France Travail",agri:"MSA"}[job()]||"Pour toi",x:(job()==='cho'?"Réinscris-toi à France Travail dans les 5 jours après la fin du congé : tes allocations chômage reprennent là où elles s'étaient arrêtées. ":"")+"Prévois l'adaptation chez la nounou ou en crèche dans les 2 semaines d'avant."}
   ]);
 }
 const URG=['decl','decln'];
@@ -563,6 +563,7 @@ function stepState(s){
   if(n<0&&URG.includes(s.id)&&n<-30&&!S.pasEncore[s.id])return ['ask','Date conseillée passée ('+fmt(s.d)+')'];
   if(n<0)return URG.includes(s.id)?['late','En retard']:['soon','À faire maintenant'];
   if(n<=14)return ['soon',n===0?"Aujourd'hui":'Dans '+n+' jour'+(n>1?'s':'')];
+  if(s.id==='conge'||s.id==='fin')return ['idle','Le '+fmt(s.d)];
   return ['idle','Avant le '+fmt(s.d)];
 }
 
@@ -584,6 +585,7 @@ function payState(p){
   if(S.received[p.id])return ['ok','Reçu'];
   const n=diff(today,p.d);
   /* « Je vérifierai plus tard » : 7 jours de répit, ensuite on peut dire « Pas encore » et réclamer (tour du 5/12) */
+  if(S.asked[p.id]&&n>p.grace)return ['late','En retard'];
   if(S.rvLater&&S.rvLater[p.id]&&diff(today,parse(S.rvLater[p.id]))<7)return ['soon','À vérifier'];
   if(n>p.grace)return S.asked[p.id]?['late','En retard']:['soon','À vérifier'];
   if(S.asked[p.id])return ['soon','Pas encore reçu'];
@@ -787,20 +789,23 @@ function ring(pct,big,lab){
 }
 function vAccueil(){
   const {dpa,start,born,B}=refs();
-  let pill, sub, big, pct, rN, rL;
+  let pill, sub, big, pct, rN, rL, cgl='';
   if(!born){
     const days=Math.max(0,diff(today,start)); const sa=Math.floor(days/7);
     const mois=Math.min(9,Math.max(1,Math.ceil(Math.max(1,days-14)/30.44)));
     const left=Math.max(0,diff(dpa,today));
     pill=(S.nb===2?'Jumeaux · ':S.nb>=3?'Triplés · ':'')+mois+'e mois · '+sa+' semaine'+(sa>1?'s':'');
     sub='Naissance prévue le '+fmtL(dpa);
+    if(job()!=='sans'){const cd=add(dpa,-conge().pre*7), cf=add(dpa,conge().post*7-1), nd=diff(cd,today);
+      const dm=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+      cgl=nd>14?'Congé maternité du '+dm(cd)+' au '+dm(cf):nd>0?'Ton congé maternité commence le '+fmtL(cd):nd===0?"Ton congé maternité commence aujourd'hui":'En congé maternité jusqu\'au '+fmtL(cf)+' (à adapter selon la naissance)';}
     big=left>0?'Encore '+left+' jour'+(left>1?'s':''):'C\'est le moment';
     pct=Math.min(100,days/Math.max(1,diff(dpa,start))*100); rN=sa; rL='SEMAINES';
     pill=(S.nb===2?'Jumeaux · ':S.nb>=3?'Triplés · ':'')+mois+'e mois';
   } else {
     const d=Math.max(0,diff(today,B)); const w=Math.floor(d/7);
     pill=(S.nb>=2?'Tes bébés ont ':'Bébé a ')+(w?w+' semaine'+(w>1?'s':''):d+' jour'+(d>1?'s':''));
-    const e=add(B,conge().post*7);
+    const e=add(B,conge().post*7-1);
     sub=(S.nb>=2?'Nés':'Né·e')+' le '+fmtL(B)+' · '+(e<today?'congé maternité terminé le '+fmtL(e):'fin du congé le '+fmtL(e));
     big=pill; pill=S.nb>=2?'Tes bébés':'Ton bébé';
     pct=Math.min(100,d/365*100); rN=w||d; rL=w?'SEMAINES':'JOURS';
@@ -862,7 +867,7 @@ function vAccueil(){
   const csnCard=(!S.csnHide&&!S.done.csn&&today>=add(endMat,-60)&&diff(today,B)<270)?`<button type="button" class="newrow" id="csn-see" data-go="demarches"><span class="tagn">Nouveau</span><span class="wt"><b>Congé de naissance : 1 ou 2 mois en plus</b><span>À demander à ton employeur 1 mois avant</span></span><span class="chev muted" aria-hidden="true">›</span></button>`:'';
   return `<div class="panel">
     <section class="sect" style="gap:8px" aria-label="${born?'Ton bébé':'Ta grossesse'}">
-      <div class="heroH">${ring(pct,rN,rL)}<div class="txt"><span class="label">${pill}</span><h1>${big}</h1>${born?`<span class="muted small">${sub}</span>`:`<span class="sr">${sub}</span>`}${!born?'<button type="button" class="lnk" id="suivi-open" data-go="suivi" style="align-self:flex-start;padding:0">Voir mon suivi ›</button>':''}</div></div>
+      <div class="heroH">${ring(pct,rN,rL)}<div class="txt"><span class="label">${pill}</span><h1>${big}</h1>${born?`<span class="muted small">${sub}</span>`:`<span class="sr">${sub}</span>${cgl?`<span class="muted small">${cgl}</span>`:''}`}${!born?'<button type="button" class="lnk" id="suivi-open" data-go="suivi" style="align-self:flex-start;padding:0">Voir mon suivi ›</button>':''}</div></div>
     </section>
     ${askBlock}${bornAsk}${first?focus:''}${jobCard}
     ${tiles}${csnCard}<button type="button" class="newrow" id="remb-see" data-go="rembourse"><span class="wt"><b>Ce qui est remboursé</b><span>Sage-femme, échographies, préparation, après la naissance</span></span><span class="chev muted" aria-hidden="true">›</span></button></div>`;
@@ -1170,8 +1175,8 @@ const TPL={
   cpam:`Bonjour,\n\nJe suis en congé maternité depuis le {debut}. Je n'ai pas reçu le versement de mes indemnités journalières attendu vers le {prevu}.\n\nMon employeur a transmis l'attestation de salaire le [date]. Pouvez-vous m'indiquer ce qui bloque et la date prévue du paiement ?\n\nCette attente me met en difficulté financière avec l'arrivée de mon bébé. Si besoin, je souhaite être mise en relation avec le service social de l'Assurance maladie.\n\nMerci,\n{nom} — n° de sécurité sociale : {secu}`,
   csn:`Bonjour,\n\nJe suis en congé supplémentaire de naissance depuis le [date]. Je n'ai pas reçu les indemnités attendues vers le {prevu}.\n\nMon employeur a transmis ma demande le [date]. Pouvez-vous m'indiquer ce qui bloque et la date prévue du paiement ?\n\nMerci,\n{nom} — n° de sécurité sociale : {secu}`,
   pat:`Bonjour,\n\nJe suis en congé de paternité et d'accueil de l'enfant depuis le [date]. Je n'ai pas reçu les indemnités journalières attendues vers le {prevu}.\n\nPouvez-vous m'indiquer s'il manque une pièce et quand le versement est prévu ?\n\nMerci,\n{nom2} — n° de sécurité sociale : [son numéro]`,
-  ind:`Bonjour,\n\nJe suis travailleuse indépendante, en congé maternité depuis le {debut}. J'ai arrêté mon activité le [date].\n\nJe n'ai pas reçu [la 1re / la 2e] moitié de l'allocation forfaitaire de repos maternel, attendue vers le {prevu}. Pouvez-vous m'indiquer s'il manque une pièce et quand le versement est prévu ?\n\nMerci,\n{nom} — n° de sécurité sociale : {secu}`,
-  caf:`Bonjour,\n\nJe n'ai pas reçu [la prime de naissance / l'allocation de base] attendue vers le {prevu}.\n\nMa grossesse a été déclarée le [date] et mon dossier est à jour. Pouvez-vous me dire s'il manque une pièce et quand le versement est prévu ?\n\nMerci,\n{nom} — n° allocataire : {caf}`
+  ind:`Bonjour,\n\nJe suis travailleuse indépendante, en congé maternité depuis le {debut}. J'ai arrêté mon activité le [date].\n\nJe n'ai pas reçu {moitie} moitié de l'allocation forfaitaire de repos maternel, attendue vers le {prevu}. Pouvez-vous m'indiquer s'il manque une pièce et quand le versement est prévu ?\n\nMerci,\n{nom} — n° de sécurité sociale : {secu}`,
+  caf:`Bonjour,\n\nJe n'ai pas reçu {quoi} attendue vers le {prevu}.\n\nMa grossesse a été déclarée le {decl} et mon dossier est à jour. Pouvez-vous me dire s'il manque une pièce et quand le versement est prévu ?\n\nMerci,\n{nom} — n° allocataire : {caf}`
 };
 function payRow(p){
   const [c,l]=payState(p); const got=!!S.received[p.id]; const due=p.d<=today&&!got;
@@ -1184,7 +1189,7 @@ function payRow(p){
     ${c==='late'?`<details class="more"><summary>Que faire ?</summary><div class="detail">
       <span><b>1.</b> Regarde les messages de ton espace ${p.kind!=='caf'?'ameli':'Caf'} : il manque souvent un papier${p.kind==='pat'?" (l'attestation de salaire ou l'acte de naissance)":p.kind==='ind'?" (l'attestation d'arrêt de ton activité)":p.kind==='cpam'?" (l'attestation de salaire de ton employeur)":p.kind==='csn'?" (la demande transmise par ton employeur)":''}.</span>
       <span><b>2.</b> Envoie ce message depuis ton espace en ligne :</span>
-      ${tplInner(p.id,TPL[p.kind],{debut:fmtY(add(parse(S.dpa),-conge().pre*7)),prevu:fmtY(p.d)})}
+      ${tplInner(p.id,TPL[p.kind],{debut:fmtY(add(parse(S.dpa),-conge().pre*7)),prevu:fmtY(p.d),quoi:/^p-prime/.test(p.id)?'la prime de naissance':/^p-ab/.test(p.id)?"l'allocation de base de "+p.d.toLocaleDateString('fr-FR',{month:'long'}):'',moitie:p.id==='p-afrm1'?'la 1re':p.id==='p-afrm2'?'la 2e':''})}
       <span><b>3.</b> Du mal à payer tes factures ? Demande le service social de ${p.kind!=='caf'?"l'Assurance maladie":'la Caf'}.</span>
       <span><b>4.</b> Toujours rien après ta réclamation ? Contacte le médiateur de ta caisse.</span>
     </div></details>`:''}
@@ -1200,9 +1205,9 @@ const afPl=(tr,n)=>n<=4?AFP[tr][n-2]:AFP[tr][2]+(n-4)*6664;
 const afAmt=(n,i)=>n<=4?AFM[n][i]:AFM[4][i]+(n-4)*AFX[i];
 const eur0=v=>Math.round(v).toLocaleString('fr-FR')+' €';
 /* Messages tout prêts : ses infos (nom, numéros) s'ajoutent toutes seules. Gardées sur le téléphone, dans sereine-v1. */
-const ME_F={nom:['Ton prénom et ton nom','Ex. Julie Martin','text'],secu:['Ton numéro de sécurité sociale','Sur ta carte Vitale','text'],caf:['Ton numéro allocataire Caf','En haut de ton espace caf.fr','text'],nom2:['Prénom et nom du second parent','Ex. Thomas Martin','text'],emp:['Nom de ton employeur','Ex. Boulangerie Durand','text']};
-const HOLD={nom:'Prénom Nom',secu:'numéro',caf:'numéro',nom2:'Prénom Nom',emp:'employeur',debut:'date',prevu:'date'};
-const fillT=(t,c)=>String(t).replace(/\{(\w+)\}/g,(m,k)=>{if(!(k in HOLD))return m;const v=((c&&c[k])||(S.me[k]||'')).toString().trim();return v||'['+HOLD[k]+']'});
+const ME_F={nom:['Ton prénom et ton nom','Ex. Julie Martin','text'],secu:['Ton numéro de sécurité sociale','Sur ta carte Vitale','text'],caf:['Ton numéro allocataire Caf','En haut de ton espace caf.fr','text'],nom2:['Prénom et nom du second parent','Ex. Thomas Martin','text'],emp:['Nom de ton employeur','Ex. Boulangerie Durand','text'],decl:['Date de ta déclaration de grossesse','','date']};
+const HOLD={nom:'Prénom Nom',secu:'numéro',caf:'numéro',nom2:'Prénom Nom',emp:'employeur',debut:'date',prevu:'date',decl:'date',quoi:'la prime de naissance / l\'allocation de base',moitie:'la 1re / la 2e'};
+const fillT=(t,c)=>String(t).replace(/\{(\w+)\}/g,(m,k)=>{if(!(k in HOLD))return m;let v=((c&&c[k])||(S.me[k]||'')).toString().trim();if(ME_F[k]&&ME_F[k][2]==='date'&&/^\d{4}-\d{2}-\d{2}$/.test(v))v=fmtY(parse(v));return v||'['+HOLD[k]+']'});
 const leftT=t=>/\[[^\]]+\]/.test(t)?'Il reste à compléter ce qui est entre crochets [ ].':'Tout est rempli. Tu n\'as plus qu\'à copier.';
 function tplInner(id,txt,ctx){
   const keys=[...new Set((String(txt).match(/\{(\w+)\}/g)||[]).map(x=>x.slice(1,-1)).filter(k=>ME_F[k]))];
@@ -1216,7 +1221,7 @@ const canShare=()=>{try{return !!navigator.share}catch(_){return false}};
 function tplBox(id,txt,ctx,sum){return `<details class="more"><summary>${sum||'Préparer le message tout prêt'}</summary><div class="detail">${tplInner(id,txt,ctx)}</div></details>`}
 function refreshTpl(){document.querySelectorAll('textarea[data-raw]').forEach(t=>{if(t.dataset.edited)return;let c={};try{c=JSON.parse(t.dataset.ctx||'{}')}catch(_){}t.value=fillT(t.dataset.raw,c);const l=document.querySelector('[data-left="'+t.id+'"]');if(l)l.textContent=leftT(t.value)})}
 const LT={
-  prime:()=>{const {dpa}=refs();const bb=S.nb===2?'des jumeaux':S.nb>=3?'des triplés':'un bébé';return `Bonjour,\n\nJ'attends ${bb} pour le ${fmtY(dpa)}. Ma grossesse a été déclarée le [date].\n\nPouvez-vous me confirmer que ma demande de prestation d'accueil du jeune enfant (prime à la naissance et allocation de base) est bien enregistrée, et me dire s'il manque une pièce ?\n\nMerci,\n{nom} — n° allocataire : {caf}`},
+  prime:()=>{const {dpa}=refs();const bb=S.nb===2?'des jumeaux':S.nb>=3?'des triplés':'un bébé';return `Bonjour,\n\nJ'attends ${bb} pour le ${fmtY(dpa)}. Ma grossesse a été déclarée le {decl}.\n\nPouvez-vous me confirmer que ma demande de prestation d'accueil du jeune enfant (prime à la naissance et allocation de base) est bien enregistrée, et me dire s'il manque une pièce ?\n\nMerci,\n{nom} — n° allocataire : {caf}`},
   csn:()=>{const {dpa,B,born}=refs();return `Objet : demande de congé supplémentaire de naissance\n\nMadame, Monsieur,\n\nJe vous informe que je souhaite prendre un congé supplémentaire de naissance [d'un mois / de deux mois], à partir du [date], à la suite de mon congé de maternité.\n\n[Je le prendrai en une seule fois. / Je le prendrai en deux périodes d'un mois : du … au …, puis du … au ….]\n\nMon enfant ${born?'est né le '+fmtY(B):'doit naître le '+fmtY(dpa)}.\n\nJe vous prie d'agréer, Madame, Monsieur, mes salutations distinguées.\n\n{nom}\n\n(À envoyer en recommandé avec accusé de réception, ou à remettre en main propre contre récépissé.)`},
   pat:()=>{const {dpa}=refs();const n=pat();return `Objet : congé de naissance et congé de paternité et d'accueil de l'enfant\n\nMadame, Monsieur,\n\nLa naissance de ${multi()?'nos enfants':'notre enfant'} est prévue le ${fmtY(dpa)}.\n\nJe prendrai les 3 jours de congé de naissance, puis mon congé de paternité et d'accueil de l'enfant de ${n} jours : 4 jours tout de suite après, puis [nombre] jours du [date] au [date].\n\nJe vous confirmerai les dates exactes après la naissance.\n\nJe vous prie d'agréer, Madame, Monsieur, mes salutations distinguées.\n\n{nom2}`},
   emp:fp=>{const {dpa}=refs();const c=conge();const deb=add(dpa,-c.pre*7), fin=add(dpa,c.post*7-1);
@@ -1953,7 +1958,12 @@ view.addEventListener('click',e=>{
   else if(b.dataset.unpay){delete S.received[b.dataset.unpay];save();render()}
   else if(b.dataset.ansYes){S.received[b.dataset.ansYes]=true;save();render()}
   else if(b.dataset.ansAll){const L=toAsk();L.forEach(p=>{S.received[p.id]=true});save();render();say(L.length+' versements notés comme reçus')}
-  else if(b.dataset.ansNo){S.asked[b.dataset.ansNo]=iso(today);save();render()}
+  else if(b.dataset.ansNo){const id=b.dataset.ansNo;S.asked[id]=iso(today);if(S.rvLater)delete S.rvLater[id];save();render();
+    /* Tour du 6/12 : « Pas encore » répond toujours. En retard : on ouvre « Que faire ? » ; sinon un petit mot. */
+    const pp=payments().find(x=>x.id===id), late=pp&&payState(pp)[0]==='late';
+    const btn=document.getElementById('pr-'+id), it=btn&&btn.closest('.item'), det=it&&it.querySelector('details.more');
+    if(late&&det){det.open=true;det.scrollIntoView({block:'start'});det.querySelector('summary').focus({preventScroll:true});say('Noté. Voici comment le réclamer.')}
+    else toast(late?"Noté. Pour le réclamer : onglet Argent, puis Mes versements.":"D'accord, il reste dans ta liste. On t'en reparle dans quelques jours.")}
   else if(b.dataset.mood){S.mood[iso(today)]=b.dataset.mood;save();render()}
   else if(b.dataset.nftoggle){
     if(S.notif.on){S.notif.on=false;notifMsg='Rappels coupés.';save();render();return}
@@ -2046,6 +2056,7 @@ notifyDue();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifyDue()});
 })();
 </script>
+
 
 
 

@@ -74,7 +74,7 @@ const ETAT = (o) => Object.assign({dpa: '', birth: '', nb: 1, rank: 0, job: 'sal
     egal(await T(p, () => window.__T.saNow()), Math.max(0, Math.floor(Math.round((d(AUJ) - debut) / J) / 7)), 'semaines de grossesse aujourd\'hui');
 
     egal((await etape(p, 'conge')).d, iso(plus(k.e.dpa, -pre * 7)), 'début du congé maternité');
-    egal((await etape(p, 'fin')).d, iso(plus(B, post * 7)), 'fin du congé maternité');
+    egal((await etape(p, 'fin')).d, iso(plus(B, post * 7 - 1)), 'fin du congé maternité (dernier jour, comme le courrier : 16 sem. = 112 jours du début inclus)');
     egal((await etape(p, 'decl')).d, iso(plus(debut, 98)), 'déclarer la grossesse (fin du 3e mois)');
     egal((await etape(p, 'decln')).d, iso(plus(B, 5)), 'déclarer la naissance (5 jours)');
     const csn = await etape(p, 'csn');

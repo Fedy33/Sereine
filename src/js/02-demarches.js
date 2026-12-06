@@ -58,7 +58,7 @@ function steps(){
     {id:'vitale',ph:'n',t:"Ajouter "+bebes()+" sur ta carte Vitale et ta mutuelle",d:add(B,30),org:"Assurance maladie et mutuelle",x:"Pour que les consultations soient remboursées."},
     {id:'epn',ph:'n',t:"Rendez-vous pour faire le point sur toi après la naissance (entretien postnatal)",d:add(B,56),org:"Sage-femme ou médecin",x:"Entre la 4e et la 8e semaine après la naissance. Il sert à faire le point sur toi : sommeil, moral, douleurs, retour à la maison."},
     {id:'cmg',ph:'n',t:"Demander l'aide pour la garde",d:add(B,c.post*7),org:"Caf",x:"Le « complément mode de garde » réduit le coût de la nounou ou de la micro-crèche. Pour une assistante maternelle, il ouvre aussi ton compte Pajemploi, le site où tu déclares son salaire.",l:["caf.fr","https://www.caf.fr"]},
-    {id:'fin',ph:'n',t:"Fin du congé maternité",d:add(B,c.post*7),org:{sal:"Employeur",fp:"Ton administration",cho:"France Travail",agri:"MSA"}[job()]||"Pour toi",x:(job()==='cho'?"Réinscris-toi à France Travail dans les 5 jours après la fin du congé : tes allocations chômage reprennent là où elles s'étaient arrêtées. ":"")+"Prévois l'adaptation chez la nounou ou en crèche dans les 2 semaines d'avant."}
+    {id:'fin',ph:'n',t:"Fin du congé maternité (dernier jour)",d:add(B,c.post*7-1),org:{sal:"Employeur",fp:"Ton administration",cho:"France Travail",agri:"MSA"}[job()]||"Pour toi",x:(job()==='cho'?"Réinscris-toi à France Travail dans les 5 jours après la fin du congé : tes allocations chômage reprennent là où elles s'étaient arrêtées. ":"")+"Prévois l'adaptation chez la nounou ou en crèche dans les 2 semaines d'avant."}
   ]);
 }
 const URG=['decl','decln'];
@@ -69,6 +69,7 @@ function stepState(s){
   if(n<0&&URG.includes(s.id)&&n<-30&&!S.pasEncore[s.id])return ['ask','Date conseillée passée ('+fmt(s.d)+')'];
   if(n<0)return URG.includes(s.id)?['late','En retard']:['soon','À faire maintenant'];
   if(n<=14)return ['soon',n===0?"Aujourd'hui":'Dans '+n+' jour'+(n>1?'s':'')];
+  if(s.id==='conge'||s.id==='fin')return ['idle','Le '+fmt(s.d)];
   return ['idle','Avant le '+fmt(s.d)];
 }
 
