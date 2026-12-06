@@ -1072,6 +1072,45 @@ function nearLinks(){
     <a class="btn ghost sm" href="${m('relais petite enfance')}" target="_blank" rel="noopener">Relais Petite Enfance ↗</a>
   </div><p class="small muted" style="margin:8px 0 0">Sur monenfant.fr, tape ${esc(cp)} dans la recherche.</p>`;
 }
+/* Prix d'une crèche : barème national de la Caf 2026 (crèches publiques et associatives). Taux d'effort par heure selon les enfants à charge, ressources entre 814,62 € et 8 500 € par mois. Source : Caf, barème PSU 2026 (11/12/2025). */
+const PSU=n=>n>=8?0.000206:n>=4?0.00031:n===3?0.000413:n===2?0.000516:0.000619;
+function crCalc(){
+  const A=S.aides, rev=(A.rev===''||A.rev==='ns')?null:+A.rev; if(rev===null)return null;
+  const C=Object.assign({h:40,w:45},S.creche||{}), h=+C.h||0, w=Math.min(52,+C.w||0), k=S.nb;
+  const kids=(A.kids===''?S.rank:+A.kids||0)+S.nb;
+  const revM=Math.min(8500,Math.max(814.62,rev/12));
+  const th=Math.round(revM*PSU(kids)*100)/100;
+  const mois=th*h*w/12*k;
+  const credit=Math.min(0.5*mois*12,1750*k)/12;
+  return {th,mois,credit,k};
+}
+function crResHTML(){
+  const c=crCalc();
+  if(!c)return `<p class="small muted" style="margin:0">Indique les revenus de ton foyer pour voir le prix.</p>`;
+  return `<div class="heroA" style="padding:20px"><span class="label">Prix estimé</span>
+      <span class="bigA">≈ ${eur(c.th)}<span style="font-size:18px"> de l'heure</span></span>
+      <span class="small">Soit ≈ ${eur0(c.mois)} par mois${c.k>1?' pour tes '+c.k+' bébés':''}. Et ≈ ${eur0(c.mois-c.credit)} après le crédit d'impôt, remboursé l'année suivante.</span></div>`;
+}
+function crecheHTML(){
+  const C=S.creche||{}, A=S.aides, revOk=!(A.rev===''||A.rev==='ns');
+  return `<section class="card" aria-labelledby="cr-t">
+      <h3 id="cr-t">Combien coûte une crèche ?</h3>
+      <p class="small muted" style="margin:0">Le prix dépend des revenus de ton foyer. Il est le même dans toutes les crèches publiques et associatives de France.</p>
+      <label class="field">Revenus de ton foyer en 2024 (en € sur l'année)<input type="number" inputmode="numeric" id="cr-rev" min="0" step="100" placeholder="Ex. 42000" value="${revOk?esc(A.rev):''}">
+        <span class="hint">Sur ton avis d'impôt 2025 : la ligne « revenu net imposable ». En couple, additionne les deux.</span></label>
+      <div class="grid2">
+        <label class="field">Heures par semaine<input type="number" inputmode="numeric" id="cr-h" min="1" max="60" step="1" value="${esc(C.h||40)}"></label>
+        <label class="field">Semaines par an<input type="number" inputmode="numeric" id="cr-w" min="1" max="52" step="1" value="${esc(C.w||45)}"></label>
+      </div>
+      <div id="cr-res" aria-live="polite">${crResHTML()}</div>
+      <details class="more"><summary>Bon à savoir</summary><div class="detail">
+        <span>Le prix est le même quel que soit l'âge de bébé. Plus tu as d'enfants à charge, plus le prix de l'heure baisse.${multi()?' Pour des jumeaux, chaque bébé paie le même prix de l\'heure.':''}</span>
+        <span>Les micro-crèches et les crèches privées fixent leurs propres prix. Pour elles, la Caf aide avec « l'aide pour la garde » : regarde l'onglet Argent.</span>
+        <span>Les repas et les couches sont en général compris. La crèche te donnera le prix exact.</span>
+        <a href="https://monenfant.fr" target="_blank" rel="noopener">Simuler sur monenfant.fr ↗</a>
+      </div></details>
+    </section>`;
+}
 const CAP_AM=8;
 const eur=v=>v.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
 const capMsg=t=>t>CAP_AM?`La Caf ne prend en compte le coût de l'heure (salaire, repas et entretien compris) que jusqu'à environ 8 €. Au-dessus, la différence reste pour toi.`:`La Caf prend en compte le coût de l'heure (salaire, repas et entretien compris) jusqu'à environ 8 €. Ajoute les repas et l'entretien pour savoir si tu restes en dessous.`;
@@ -1107,6 +1146,7 @@ function vGarde(){
     ${form}
     ${multi()?`<div class="note"><b>${S.nb} places en même temps</b><span>Dis-le dans chaque demande. Une nounou agréée doit avoir le droit d'accueillir ${S.nb} bébés ensemble : demande-le-lui.</span></div>`:''}
     ${rows?`<section class="sect"><span class="label">Tes gardes</span><div class="list">${rows}</div></section>`:''}
+    ${crecheHTML()}
     <section class="card" aria-labelledby="near-t">
       <h3 id="near-t">Près de chez toi</h3>
       <label class="field">Ton code postal<input type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" id="cp" placeholder="Ex. 33000" value="${esc(S.cp||'')}"></label>
@@ -1802,6 +1842,10 @@ view.addEventListener('input',e=>{
     const cap=document.getElementById('n-cap'); if(cap)cap.textContent=capMsg(t);
   }
   if(e.target.id==='nr-rev'&&e.target.value!==''){S.aides.rev=e.target.value;save();clearTimeout(aT);aT=setTimeout(()=>{const r=document.getElementById('nr-res');if(r){r.innerHTML=nnResteHTML()}},900)}
+  if(e.target.id==='cr-rev'||e.target.id==='cr-h'||e.target.id==='cr-w'){
+    if(e.target.id==='cr-rev')S.aides.rev=e.target.value;
+    else{S.creche=Object.assign({h:40,w:45},S.creche||{});S.creche[e.target.id.slice(3)]=e.target.value}
+    save();const r=document.getElementById('cr-res');if(r)r.innerHTML=crResHTML();clearTimeout(aT);aT=setTimeout(()=>{const c=crCalc();if(c)say('Environ '+eur0(c.mois)+' par mois')},900);return}
   if(e.target.id==='nh-plus'||e.target.id==='nh-abs'){const mk=iso(today).slice(0,7);S.nnH[mk]=S.nnH[mk]||{plus:'',abs:''};S.nnH[mk][e.target.id.slice(3)]=e.target.value;save();
     const f=document.getElementById('nhForm');const r=document.getElementById('nh-res');const tmp=document.createElement('div');tmp.innerHTML=nnMoisHTML();r.textContent=tmp.querySelector('#nh-res').textContent;f.lastElementChild.textContent=tmp.lastElementChild.textContent}
   if(e.target.id==='st-q'){stepQ=e.target.value;const r=document.getElementById('st-list');if(r)r.innerHTML=stepListHTML();clearTimeout(aT);aT=setTimeout(()=>{const c=document.querySelector('#st-list > p, #st-list h3');if(c&&nrm(stepQ).length>=2)say(c.textContent)},700);return}

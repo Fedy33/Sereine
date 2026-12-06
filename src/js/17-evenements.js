@@ -26,6 +26,10 @@ view.addEventListener('input',e=>{
     const cap=document.getElementById('n-cap'); if(cap)cap.textContent=capMsg(t);
   }
   if(e.target.id==='nr-rev'&&e.target.value!==''){S.aides.rev=e.target.value;save();clearTimeout(aT);aT=setTimeout(()=>{const r=document.getElementById('nr-res');if(r){r.innerHTML=nnResteHTML()}},900)}
+  if(e.target.id==='cr-rev'||e.target.id==='cr-h'||e.target.id==='cr-w'){
+    if(e.target.id==='cr-rev')S.aides.rev=e.target.value;
+    else{S.creche=Object.assign({h:40,w:45},S.creche||{});S.creche[e.target.id.slice(3)]=e.target.value}
+    save();const r=document.getElementById('cr-res');if(r)r.innerHTML=crResHTML();clearTimeout(aT);aT=setTimeout(()=>{const c=crCalc();if(c)say('Environ '+eur0(c.mois)+' par mois')},900);return}
   if(e.target.id==='nh-plus'||e.target.id==='nh-abs'){const mk=iso(today).slice(0,7);S.nnH[mk]=S.nnH[mk]||{plus:'',abs:''};S.nnH[mk][e.target.id.slice(3)]=e.target.value;save();
     const f=document.getElementById('nhForm');const r=document.getElementById('nh-res');const tmp=document.createElement('div');tmp.innerHTML=nnMoisHTML();r.textContent=tmp.querySelector('#nh-res').textContent;f.lastElementChild.textContent=tmp.lastElementChild.textContent}
   if(e.target.id==='st-q'){stepQ=e.target.value;const r=document.getElementById('st-list');if(r)r.innerHTML=stepListHTML();clearTimeout(aT);aT=setTimeout(()=>{const c=document.querySelector('#st-list > p, #st-list h3');if(c&&nrm(stepQ).length>=2)say(c.textContent)},700);return}
