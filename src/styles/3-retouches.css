@@ -110,3 +110,6 @@ h3.mo{font-family:var(--body);font-size:14px;font-weight:700;letter-spacing:.04e
 .btns.two>*{flex:1}
 #settingsForm .lnk{padding:0}
 #resetAll{color:var(--late)}
+/* Tour du 6/12 (3) : « Mes dates » collée en bas, liens assez grands pour le doigt */
+.sheet .inner{margin:0}
+.panel>a.small{display:inline-flex;align-items:center;min-height:44px}

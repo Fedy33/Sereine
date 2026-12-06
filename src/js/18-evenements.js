@@ -95,6 +95,7 @@ view.addEventListener('click',e=>{
   else if(b.dataset.grel){const g=S.garde.find(x=>x.id===b.dataset.grel);g.relance=iso(add(today,14));save();render()}
   else if(b.dataset.gdel){S.garde=S.garde.filter(x=>x.id!==b.dataset.gdel);save();render()}
   else if(b.dataset.pay){const id=b.dataset.pay,pp=payments().find(x=>x.id===id);S.received[id]=true;save();render();toast('Noté, c\'est arrivé : '+(pp?pp.t:'ton versement')+'.',()=>{delete S.received[id];save();render()})}
+  else if(b.dataset.paygrp){const G=payLines(payments().filter(p=>!S.received[p.id]&&p.d<=today)).find(x=>x.grp===b.dataset.paygrp);if(G){G.L.forEach(p=>{S.received[p.id]=true});argView='versements';save();render();toast('Noté : '+G.L.length+' versements arrivés.',()=>{G.L.forEach(p=>{delete S.received[p.id]});save();render()})}}
   else if(b.dataset.unpay){delete S.received[b.dataset.unpay];save();render()}
   else if(b.dataset.ansYes){S.received[b.dataset.ansYes]=true;save();render()}
   else if(b.dataset.ansAll){const L=toAsk();L.forEach(p=>{S.received[p.id]=true});save();render();say(L.length+' versements notés comme reçus')}
@@ -104,6 +105,8 @@ view.addEventListener('click',e=>{
     const btn=document.getElementById('pr-'+id), it=btn&&btn.closest('.item'), det=it&&it.querySelector('details.more');
     if(late&&det){det.open=true;det.scrollIntoView({block:'start'});det.querySelector('summary').focus({preventScroll:true});say('Noté. Voici comment le réclamer.')}
     else toast(late?"Noté. Pour le réclamer : onglet Argent, puis Mes versements.":"D'accord, il reste dans ta liste. On t'en reparle dans quelques jours.")}
+  else if(b.dataset.matedit){matEdit=true;render();const i=document.getElementById('mat-tel');if(i)i.focus()}
+  else if(b.dataset.matcancel){matEdit=false;render()}
   else if(b.dataset.mood){S.mood[iso(today)]=b.dataset.mood;save();render()}
   else if(b.dataset.nftoggle){
     if(S.notif.on){S.notif.on=false;notifMsg='Rappels coupés.';save();render();return}
@@ -127,9 +130,9 @@ view.addEventListener('submit',e=>{
     gAdding=false;save();render();
   } else if(e.target.id==='onbForm'){
     keepOnb(); let d=onb.dpa;
-    if(!d&&!onb.born&&onb.ddr)d=iso(add(parse(onb.ddr),280));
+    if(!d&&!onb.born&&onb.ddr)d=iso(add(parse(onb.ddr),287));
     const saV=onb.born?NaN:parseInt(onb.sa,10); const saOk=saV>=3&&saV<=42;
-    if(!d&&saOk)d=iso(add(today,(40-saV)*7));
+    if(!d&&saOk)d=iso(add(today,(41-saV)*7));
     if(!d&&!onb.born&&onb.m)d=iso(add(today,Math.round((9-onb.m)*30.44+15)));
     if(!d){onb.err=true;render();const od=document.getElementById('o-dpa');if(od)od.focus();return}
     /* Date de terme passée de plus de 2 semaines : on demande si bébé est déjà né */
@@ -140,6 +143,10 @@ view.addEventListener('submit',e=>{
     autoG=[]; if(onb.born){steps().filter(s=>s.ph==='g'&&s.d<parse(d)&&!stillOpen(s)&&!S.done[s.id]).forEach(s=>{S.done[s.id]=true;autoG.push(s.id)})}
     /* Inscription tardive : s'il y a plus de 2 dates déjà passées, « Qu'as-tu déjà fait ? » s'affiche tout de suite (tour du 3/12) */
     S.rvSeen={}; rvOpen=false; S.reviewed=(newSteps().length+newPays().length)<=2; save(); tab='accueil'; render(); window.scrollTo(0,0);
+  } else if(e.target.id==='matForm'){
+    const tel=document.getElementById('mat-tel').value.trim(), name=document.getElementById('mat-name').value.trim();
+    if(!telOk(tel)){document.getElementById('mat-msg').textContent='Indique un numéro à 10 chiffres.';document.getElementById('mat-tel').focus();return}
+    S.mat={tel,name};matEdit=false;save();render();say('Numéro de ta maternité enregistré');const c=document.querySelector('#view a.call[href^="tel:0"],#view a.call[href^="tel:+"]');if(c)c.focus({preventScroll:true});
   } else if(e.target.id==='bornForm'){
     const v=document.getElementById('bf-date').value; if(!v)return;
     S.birth=v; save(); render(); window.scrollTo(0,0); say('Date de naissance enregistrée');

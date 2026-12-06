@@ -69,7 +69,7 @@ const ETAT = (o) => Object.assign({dpa: '', birth: '', nb: 1, rank: 0, job: 'sal
     egal(await T(p, () => window.__T.pat()), k.pat, 'jours du congé du second parent');
 
     const B = k.e.birth || k.e.dpa;
-    const debut = k.e.saRef ? plus(k.e.saRef.on, -k.e.saRef.w * 7) : plus(k.e.dpa, -280);
+    const debut = k.e.saRef ? plus(k.e.saRef.on, -k.e.saRef.w * 7) : plus(k.e.dpa, -287); /* terme à 41 semaines d'aménorrhée (sante.fr, convention française) */
     egal((await T(p, () => window.__T.iso(window.__T.refs().start))), iso(debut), 'début de grossesse');
     egal(await T(p, () => window.__T.saNow()), Math.max(0, Math.floor(Math.round((d(AUJ) - debut) / J) / 7)), 'semaines de grossesse aujourd\'hui');
 

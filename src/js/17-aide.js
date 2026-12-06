@@ -2,6 +2,21 @@
 const MOODS=[['bien','Ça va','var(--m-ok)'],['fatigue','Fatiguée','var(--m-tired)'],['deborde','Débordée','var(--m-over)'],['triste','Triste','var(--m-sad)'],['bout','À bout','var(--m-out)']];
 const PH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
 const callRow=(t,num,tel,s)=>`<a class="call" href="tel:${tel}" aria-label="Appeler le ${num}, ${t}"><span class="body"><span class="title" style="font-weight:700">${t}</span><span class="num">${num}</span><span class="small muted">${s}</span></span><span class="callbtn" aria-hidden="true">${PH}</span></a>`;
+/* Tour du 6/12 (3) : le numéro de sa maternité, noté une seule fois, gardé sur le téléphone */
+let matEdit=false;
+const telOk=v=>String(v||'').replace(/[^\d+]/g,'').replace(/^\+33/,'0').length>=10;
+const telFmt=v=>{const d=String(v).replace(/[^\d+]/g,'').replace(/^\+33/,'0');return /^\d{10}$/.test(d)?d.replace(/(\d{2})(?=\d)/g,'$1\u00a0'):String(v).trim()};
+function matHTML(){
+  const M=S.mat||{};
+  if(M.tel&&!matEdit)return `<section class="sect"><span class="label">Ma maternité</span><div class="list">${callRow(M.name?esc(M.name):'Ma maternité',esc(telFmt(M.tel)),esc(String(M.tel).replace(/[^\d+]/g,'')),'Pour une question pendant la grossesse ou le jour J')}</div>
+      <button type="button" class="lnk" id="mat-edit" data-matedit="1" style="align-self:flex-start">Changer le numéro</button></section>`;
+  return `<section class="sect"><span class="label">Ma maternité</span><form class="card" id="matForm" style="gap:12px">
+      <p class="small muted" style="margin:0">Note son numéro une seule fois : il sera ici, prêt à appeler. Il est sur ton dossier de maternité ou sur son site.</p>
+      <label class="field">Nom de ta maternité (facultatif)<input id="mat-name" autocomplete="off" placeholder="Ex. Maternité du CHU" value="${esc(M.name||'')}"></label>
+      <label class="field">Son numéro de téléphone<input id="mat-tel" type="tel" autocomplete="off" placeholder="Ex. 05 56 79 56 79" value="${esc(M.tel||'')}"></label>
+      <p class="small" id="mat-msg" role="alert" style="margin:0;color:var(--late);font-weight:700"></p>
+      <div class="btns two"><button class="btn" type="submit">Enregistrer</button>${M.tel?'<button class="btn ghost" type="button" data-matcancel="1">Annuler</button>':''}</div></form></section>`;
+}
 function vAide(){
   const k=iso(today); const m=S.mood[k];
   const last=Object.keys(S.mood).sort().slice(-7).map(d=>S.mood[d]);
@@ -13,11 +28,13 @@ function vAide(){
     <section class="sect"><span class="label">Urgence</span><div class="list">
       ${callRow('Urgence médicale','15','15','ou 112 depuis un portable')}
       ${callRow('Prévention du suicide','3114','3114','24 h/24, 7 j/7, gratuit')}
+      ${callRow('Violences conjugales','3919','3919','24 h/24, 7 j/7, gratuit et anonyme')}
     </div></section>
+    ${matHTML()}
     <section class="sect"><span class="label">Une question sur tes droits</span><div class="list">
       ${callRow('Caf','3230','3230','Aides, prime, allocation de base')}
       ${callRow('Assurance maladie','36 46','3646','Congé maternité, indemnités, carte Vitale')}
-      ${callRow('Allô Parents Bébé','0 800 00 34 56','0800003456','Gratuit · lun.–ven., 10 h–13 h et 14 h–18 h')}
+      ${callRow('Allô Parents Bébé','0 800 00 34 56','0800003456','Gratuit · lun.–ven., 10\u00a0h–13\u00a0h et 14\u00a0h–18\u00a0h')}
     </div></section>
     <section class="sect"><span class="label">Et toi, comment ça va aujourd'hui ?</span>
       <div class="moods" role="group" aria-label="Mon humeur du jour">${MOODS.map(([id,l,c])=>`<button type="button" id="mood-${id}" data-mood="${id}" aria-pressed="${m===id}"><span class="dot" style="background:${c}"></span>${l}</button>`).join('')}</div>
@@ -59,7 +76,7 @@ function vReview(){
     <div class="sect"><span class="label">Avant de commencer</span><h1>Qu'as-tu déjà fait ?</h1>
       <p class="muted" style="margin:0">Certaines démarches avaient une date déjà passée. Réponds si tu veux, ou passe pour l'instant.</p></div>
     ${pp.length?`<div class="field" role="group" aria-labelledby="rvp-l"><span id="rvp-l">${pp.length>1?'Les '+pp.length+' versements prévus avant aujourd\'hui, tu les as reçus ?':'Ce versement prévu avant aujourd\'hui, tu l\'as reçu ?'}</span>
-      ${rvList(pp.map(p=>`${esc(p.t)} <span class="muted">· ${p.org}, prévu le ${fmt(p.d)}</span>`))}
+      ${rvList(payLines(pp).map(p=>p.grp?`${esc(p.t)} · ${p.L.length} versements <span class="muted">· ${p.org}, du ${fmt(p.L[0].d)} au ${fmt(p.L[p.L.length-1].d)}</span>`:`${esc(p.t)} <span class="muted">· ${p.org}, prévu le ${fmt(p.d)}</span>`))}
       <div class="choices" style="grid-template-columns:1fr 1fr"><button type="button" id="rvp-all" data-rvpay="all" aria-pressed="${rvPay==='all'}">Tout est arrivé</button><button type="button" id="rvp-one" data-rvpay="one" aria-pressed="${rvPay==='one'}">Je vérifierai plus tard</button></div></div>`:''}
     ${ps.length?`<div class="field" role="group" aria-labelledby="rvs-l"><span id="rvs-l">${ps.length>1?'Ces '+ps.length+' démarches, tu les as déjà faites ?':'Cette démarche, tu l\'as déjà faite ?'}</span>
       <div class="choices" style="grid-template-columns:1fr 1fr"><button type="button" id="rvs-all" data-rvsteps="all" aria-pressed="${rvSteps==='all'}">Oui, j'ai fait tout ça</button><button type="button" id="rvs-one" data-rvsteps="one" aria-pressed="${rvSteps==='one'}">Je coche une par une</button></div>

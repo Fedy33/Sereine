@@ -358,6 +358,9 @@ h3.mo{font-family:var(--body);font-size:14px;font-weight:700;letter-spacing:.04e
 .btns.two>*{flex:1}
 #settingsForm .lnk{padding:0}
 #resetAll{color:var(--late)}
+/* Tour du 6/12 (3) : « Mes dates » collée en bas, liens assez grands pour le doigt */
+.sheet .inner{margin:0}
+.panel>a.small{display:inline-flex;align-items:center;min-height:44px}
 </style>
 
 <div class="app" id="app">
@@ -383,7 +386,8 @@ h3.mo{font-family:var(--body);font-size:14px;font-weight:700;letter-spacing:.04e
       <input type="date" id="f-dpa" required></label>
     <label class="field" id="f-sa-l">Tu en es à combien de semaines ?
       <input type="number" inputmode="numeric" id="f-sa" min="3" max="42" step="1">
-      <span class="hint">Le chiffre donné par ta sage-femme ou ton médecin. Il corrige le calcul, surtout pour des jumeaux.</span></label>
+      <span class="hint">Le chiffre noté sur ton échographie, ou donné par ta sage-femme. La date prévue se met à jour toute seule.</span>
+      <span class="small" id="f-sa-h" aria-live="polite" style="font-weight:700;color:var(--accent-ink)"></span></label>
     <label class="field">Bébés attendus
       <select id="f-nb"><option value="1">1 bébé</option><option value="2">Jumeaux</option><option value="3">Triplés ou plus</option></select></label>
     <div class="btns two">
@@ -504,7 +508,7 @@ function elig(){
   return {prime:st,ab:st};
 }
 function refs(){
-  const dpa=parse(S.dpa); const R=S.saRef; const start=(R&&R.on&&+R.w>0)?add(parse(R.on),-Math.round(+R.w*7)):add(dpa,-280); const B=parse(S.birth)||dpa;
+  const dpa=parse(S.dpa); const R=S.saRef; const start=(R&&R.on&&+R.w>0)?add(parse(R.on),-Math.round(+R.w*7)):add(dpa,-287); const B=parse(S.birth)||dpa;
   return {dpa,start,B,born:!!S.birth};
 }
 const JOBC={sal:'',fp:" Ton administration continue de te payer pendant tout le congé.",ind:" Tu dois arrêter ton activité au moins 8 semaines, dont 6 après la naissance, pour toucher les indemnités.",micro:" Tu dois arrêter ton activité au moins 8 semaines, dont 6 après la naissance, pour toucher les indemnités.",agri:" Tu dois arrêter au moins 8 semaines, dont 6 après la naissance. La MSA paie ton remplacement sur l'exploitation.",cho:" Pendant le congé, tes allocations chômage sont mises en pause, sans être perdues.",sans:" Sans emploi, tu n'as pas d'indemnités, mais tu as droit au même repos et aux aides de la Caf."};
@@ -537,7 +541,7 @@ function steps(){
     {id:'tisf',ph:'g',t:"Demander une aide à domicile à la Caf",d:add(dpa,-c.pre*7-14),org:"Caf",x:(multi()?"Avec "+(S.nb===2?"des jumeaux":"plusieurs bébés")+", c'est vraiment utile. ":"")+"Pendant la grossesse ou après la naissance, la Caf peut payer une partie d'une aide à la maison : une professionnelle t'aide pour le quotidien et l'organisation. Tu paies selon tes revenus. Regarde d'abord si ta mutuelle la prend en charge. Fais la demande tôt, les délais sont longs.",l:["caf.fr","https://caf.fr/allocataires/aides-et-demarches/ma-situation/vie-personnelle/je-souhaite-beneficier-d-une-aide-et-d-un-accompagnement-domicile"]},
     ...(job2()==='sans'?[]:[{id:'secondprev',ph:'g',t:{sal:"Le second parent prévient son employeur",fp:"Le second parent prévient son administration",agri:"Le second parent demande son remplacement à la MSA",cho:"Le second parent prépare son congé",ind:"Le second parent prépare son arrêt",micro:"Le second parent prépare son arrêt"}[job2()],d:add(dpa,job2()==='agri'?-20:-31),org:SEC[job2()].org,x:SEC[job2()].prev+" Son congé : "+pat()+" jours"+(job2()==='sal'||job2()==='fp'?" après 3 jours de congé de naissance":"")+".",l:["service-public.fr",SEC[job2()].l]}]),
     {id:'decl',ph:'g',t:"Déclarer ta grossesse",d:add(start,98),org:"Ton médecin ou ta sage-femme",x:"Ton médecin ou ta sage-femme la fait en ligne pendant une consultation, avant la fin du 3e mois de grossesse (14e semaine). C'est important : c'est une condition pour toucher la prime de naissance.",l:["ameli.fr","https://www.ameli.fr"]},
-    {id:'mat',ph:'g',t:"T'inscrire à la maternité",d:add(start,84),org:"Maternité",x:"Dans certaines villes les places partent vite. Appelle dès que la grossesse est confirmée."},
+    {id:'mat',ph:'g',t:"T'inscrire à la maternité",d:add(start,84),org:"Maternité",x:"Dans certaines villes les places partent vite. Appelle dès que la grossesse est confirmée. Note ensuite son numéro dans Urgences : il sera prêt à appeler."},
     {id:'caf',ph:'g',t:"Mettre à jour ton compte Caf",d:add(start,105),org:"Caf",x:"Vérifie ton RIB, ta situation et tes revenus. Un dossier incomplet retarde tous les versements.",l:["caf.fr","https://www.caf.fr"]},
     {id:'epp',ph:'g',t:"Rendez-vous pour parler de toi avec la sage-femme (entretien prénatal)",d:add(start,140),org:"Sage-femme ou médecin",x:"Remboursé à 100 %. C'est le moment de parler de toi : fatigue, organisation, inquiétudes."},
     {id:'creche',ph:'g',t:"Déposer les demandes de crèche",d:add(start,182),org:"Mairie",x:"Chaque mairie a ses propres dates. Appelle pour connaître la prochaine, puis ajoute chaque demande dans l'onglet Garde.",l:["monenfant.fr","https://monenfant.fr"]},
@@ -817,12 +821,12 @@ function vAccueil(){
     if(first.d<today&&!S.pasEncore[first.id])return `<section class="sect">
     <div class="focus"><span class="label">Ta prochaine démarche</span><h3>${esc(first.t)}</h3>
       <div class="meta"><span class="st soon">Date conseillée passée (${fmt(first.d)})</span><span>· ${esc(first.org)}</span></div>
-      <details class="more"><summary>Comment faire</summary><div class="detail"><span>${esc(first.x)}</span>${first.l?`<a href="${first.l[1]}" target="_blank" rel="noopener">Aller sur ${first.l[0]} ↗</a>`:''}</div></details>
-      <div class="btns"><button class="btn" type="button" id="done-${first.id}" data-done="${first.id}" style="flex:1">C'est fait</button><button class="btn ghost" type="button" data-pasencore="${first.id}" style="flex:1">Pas encore</button></div></div></section>`;
+      <details class="more"><summary>Comment faire<span class="sr"> : ${esc(first.t)}</span></summary><div class="detail"><span>${esc(first.x)}</span>${first.l?`<a href="${first.l[1]}" target="_blank" rel="noopener">Aller sur ${first.l[0]} ↗</a>`:''}</div></details>
+      <div class="btns"><button class="btn" type="button" id="done-${first.id}" data-done="${first.id}" style="flex:1" aria-label="C'est fait : ${esc(first.t)}">C'est fait</button><button class="btn ghost" type="button" data-pasencore="${first.id}" style="flex:1" aria-label="Pas encore : ${esc(first.t)}">Pas encore</button></div></div></section>`;
     return `<section class="sect">
     <div class="focus"><span class="label">Ta prochaine démarche</span><h3>${esc(first.t)}</h3>
       <div class="meta"><span class="st ${c}">${l}</span>${c!=='idle'&&first.d>today?`<span>· ${fmt(first.d)}</span>`:''}<span>· ${esc(first.org)}</span></div>
-      <details class="more"><summary>Comment faire</summary><div class="detail"><span>${esc(first.x)}</span>${first.l?`<a href="${first.l[1]}" target="_blank" rel="noopener">Aller sur ${first.l[0]} ↗</a>`:''}</div></details>
+      <details class="more"><summary>Comment faire<span class="sr"> : ${esc(first.t)}</span></summary><div class="detail"><span>${esc(first.x)}</span>${first.l?`<a href="${first.l[1]}" target="_blank" rel="noopener">Aller sur ${first.l[0]} ↗</a>`:''}</div></details>
       ${(L=>L?tplBox('f-'+first.id,L[0],null,L[1]):'')(stepLetter(first))}
       <button class="btn wide" type="button" id="done-${first.id}" data-done="${first.id}">C'est fait</button></div></section>`})()
     :`<section class="sect"><div class="focus"><h3>Tout est fait. Bravo.</h3><p class="muted" style="margin:0">Repose-toi, l'app te préviendra s'il y a du nouveau.</p></div></section>`;
@@ -882,8 +886,8 @@ function stepRow(s){
     <input type="checkbox" class="check" id="st-${s.id}" data-step="${s.id}" ${S.done[s.id]?'checked':''} aria-label="C'est fait : ${esc(s.t)}">
     <div class="body"><span class="title">${esc(s.t)}</span>
       <div class="meta"><span class="st ${c}">${l}</span><span>· ${esc(s.org)}</span>${s.ph==='n'&&!S.birth&&!S.done[s.id]?'<span>· date estimée</span>':''}</div>
-      <details class="more"><summary>Comment faire</summary><div class="detail"><span>${esc(s.x)}</span>${s.l?`<a href="${s.l[1]}" target="_blank" rel="noopener">Aller sur ${s.l[0]} ↗</a>`:''}</div></details>
-      ${c==='ask'?`<div class="btns" style="margin-top:4px"><button class="btn sm" type="button" id="sd-${s.id}" data-done="${s.id}">C'est fait</button><button class="btn ghost sm" type="button" id="sp-${s.id}" data-pasencore="${s.id}">Pas encore</button></div>`:''}
+      <details class="more"><summary>Comment faire<span class="sr"> : ${esc(s.t)}</span></summary><div class="detail"><span>${esc(s.x)}</span>${s.l?`<a href="${s.l[1]}" target="_blank" rel="noopener">Aller sur ${s.l[0]} ↗</a>`:''}</div></details>
+      ${c==='ask'?`<div class="btns" style="margin-top:4px"><button class="btn sm" type="button" id="sd-${s.id}" data-done="${s.id}" aria-label="C'est fait : ${esc(s.t)}">C'est fait</button><button class="btn ghost sm" type="button" id="sp-${s.id}" data-pasencore="${s.id}" aria-label="Pas encore : ${esc(s.t)}">Pas encore</button></div>`:''}
       ${(L=>L?tplBox('s-'+s.id,L[0],null,L[1]):'')(stepLetter(s))}
     </div></div>`;
 }
@@ -1203,7 +1207,7 @@ const AFP={max:[79980,86644,93308],med:[106604,113268,119932]};
 const AFM={2:[152.25,76.13,38.06],3:[347.32,173.66,86.83],4:[542.38,271.19,135.60]}, AFX=[195.07,97.53,48.77];
 const afPl=(tr,n)=>n<=4?AFP[tr][n-2]:AFP[tr][2]+(n-4)*6664;
 const afAmt=(n,i)=>n<=4?AFM[n][i]:AFM[4][i]+(n-4)*AFX[i];
-const eur0=v=>Math.round(v).toLocaleString('fr-FR')+' €';
+const eur0=v=>Math.round(v).toLocaleString('fr-FR')+'\u00a0€';
 /* Messages tout prêts : ses infos (nom, numéros) s'ajoutent toutes seules. Gardées sur le téléphone, dans sereine-v1. */
 const ME_F={nom:['Ton prénom et ton nom','Ex. Julie Martin','text'],secu:['Ton numéro de sécurité sociale','Sur ta carte Vitale','text'],caf:['Ton numéro allocataire Caf','En haut de ton espace caf.fr','text'],nom2:['Prénom et nom du second parent','Ex. Thomas Martin','text'],emp:['Nom de ton employeur','Ex. Boulangerie Durand','text'],decl:['Date de ta déclaration de grossesse','','date']};
 const HOLD={nom:'Prénom Nom',secu:'numéro',caf:'numéro',nom2:'Prénom Nom',emp:'employeur',debut:'date',prevu:'date',decl:'date',quoi:'la prime de naissance / l\'allocation de base',moitie:'la 1re / la 2e'};
@@ -1266,7 +1270,7 @@ function aidesResults(){
   /* Indemnités maternité */
   R.push(matCard(brut,c));
   /* Congé de naissance */
-  const CSA={sal:['<span class="amt">70 % du salaire net, puis 60 %</span><span class="small muted">Pour chaque parent, dans la limite de 4 005 € par mois</span>',"Écris à ton employeur 1 mois avant le début. Il transmet lui-même la demande à l'Assurance maladie."],
+  const CSA={sal:['<span class="amt">70 % du salaire net, puis 60 %</span><span class="small muted">Pour chaque parent, dans la limite de 4&nbsp;005&nbsp;€ par mois</span>',"Écris à ton employeur 1 mois avant le début. Il transmet lui-même la demande à l'Assurance maladie."],
     fp:['<span class="amt">70 % de ton traitement, puis 60 %</span><span class="small muted">Ton indemnité de résidence et ton supplément familial restent payés en entier</span>',"Fais ta demande écrite à ton administration 1 mois avant le début."],
     ind:['<span class="amt">46,09 € par jour, puis 39,50 €</span><span class="small muted">Montants bruts. 6,58 € par jour si tes revenus sont très faibles (moins de 4 582 € par an en moyenne)</span>',"Arrête complètement ton activité. Fais la demande en ligne à ta caisse d'assurance maladie, au plus tard la veille du début, avec une attestation d'arrêt d'activité."],
     micro:['<span class="amt no">À vérifier avec ta caisse</span><span class="small muted">Les sites officiels ne précisent pas encore les règles des micro-entrepreneuses</span>',"Demande à ta caisse d'assurance maladie si tu y as droit et combien tu toucherais."],
@@ -1321,7 +1325,7 @@ function aidesResults(){
   return sum+`<details class="more"${listOpen?' open':''}><summary>${listOpen?'Les aides, une par une':'Toutes les aides et comment les demander'} (${R.length})</summary><div class="list">${R.map(([t,amt,when,how,l,tp])=>`<div class="item"><div class="body">
     <span class="title">${t}</span>${amt}
     <span class="small muted">${esc(when)}</span>
-    <details class="more"><summary>Comment la demander</summary><div class="detail">
+    <details class="more"><summary>Comment la demander<span class="sr"> : ${esc(t)}</span></summary><div class="detail">
     <p class="how">${esc(how)}</p>
     ${l?`<a class="small" href="${l[1]}" target="_blank" rel="noopener">Aller sur ${l[0]} ↗</a>`:''}
     ${tp?tplBox('a-'+tp[0],tp[1]):''}
@@ -1364,6 +1368,22 @@ function vArgent(){
   return vVersements(seg);
 }
 let showAllPend=false, bulk=false;
+/* Tour du 6/12 (3) : les versements d'une même aide tiennent sur une ligne (indemnités tous les 14 jours, allocation de base chaque mois) */
+const PGRP=[['ij',/^p-ij/,'Indemnités maternité'],['ab',/^p-ab/,'Allocation de base']];
+function payLines(L){
+  const out=[], used=new Set();
+  PGRP.forEach(([g,re,t])=>{const M=L.filter(p=>re.test(p.id)&&payState(p)[0]!=='late');if(M.length>1){M.forEach(p=>used.add(p.id));out.push({grp:g,t:t+(g==='ab'?xN():''),org:M[0].org,L:M,d:M[0].d})}});
+  L.forEach(p=>{if(!used.has(p.id))out.push(p)});
+  return out.sort((a,b)=>a.d-b.d);
+}
+function grpRow(G){
+  return `<div class="item"><div class="body">
+    <span class="title">${esc(G.t)} · ${G.L.length} versements</span>
+    <div class="meta"><span class="st soon">À vérifier</span><span>· ${G.org} · du ${fmt(G.L[0].d)} au ${fmt(G.L[G.L.length-1].d)}</span></div>
+    <div class="btns" style="margin-top:6px"><button class="btn ghost sm" type="button" id="pg-${G.grp}" data-paygrp="${G.grp}" aria-label="Tout est arrivé : ${esc(G.t)}, ${G.L.length} versements">Tout est arrivé</button></div>
+    <details class="more"><summary>Voir le détail<span class="sr"> : ${esc(G.t)}</span></summary><div class="list">${G.L.map(payRow).join('')}</div></details>
+  </div></div>`;
+}
 function vVersements(seg){
   const all=payments();
   const pending=all.filter(p=>!S.received[p.id]&&p.d<=today);
@@ -1375,9 +1395,9 @@ function vVersements(seg){
     ${pending.length?(bulk?`<section class="sect"><span class="label">Coche ce que tu as reçu</span>
       <div class="list">${pending.map(p=>`<div class="item"><input type="checkbox" class="check" id="bk-${p.id}" data-bk="${p.id}" checked><div class="body"><label class="title" for="bk-${p.id}">${esc(p.t)}</label><span class="small muted">${p.org} · ${fmt(p.d)}</span></div></div>`).join('')}</div>
       <div class="btns"><button class="btn" type="button" id="bk-ok" data-bkok="1">Valider</button><button class="btn ghost" type="button" id="bk-cancel" data-bkcancel="1">Annuler</button></div></section>`
-    :`<section class="sect"><div class="sect-head"><span class="label">C'est arrivé ? (${pending.length})</span></div>
-      <div class="list">${(showAllPend?pending:pending.slice(0,3)).map(payRow).join('')}</div>
-      ${pending.length>3&&!showAllPend?`<button class="iconbtn" style="align-self:flex-start" type="button" id="pend-more" data-pendmore="1">Voir les ${pending.length-3} autres</button>`:''}
+    :`<section class="sect"><div class="sect-head"><span class="label">C'est arrivé ? (${payLines(pending).length})</span></div>
+      <div class="list">${(showAllPend?payLines(pending):payLines(pending).slice(0,3)).map(x=>x.grp?grpRow(x):payRow(x)).join('')}</div>
+      ${payLines(pending).length>3&&!showAllPend?`<button class="iconbtn" style="align-self:flex-start" type="button" id="pend-more" data-pendmore="1">Voir les ${payLines(pending).length-3} autres</button>`:''}
       ${pending.length>1?`<button class="lnk" style="align-self:flex-start" type="button" id="pend-all" data-pendall="1">Tout est arrivé d'un coup (${pending.length})</button>`:''}</section>`):''}
     <section class="sect"><span class="label">Prochains versements</span><div class="list">${next.map(payRow).join('')||'<div class="item muted">Plus aucun versement prévu.</div>'}</div></section>
     <details class="more"><summary>Tu prends le congé de naissance ?</summary><div class="detail">    <div class="field" role="group" aria-labelledby="csn-l"><span id="csn-l">Tu prends le congé de naissance ?</span>
@@ -1672,7 +1692,7 @@ const BPL=[
 const BPG=[['naiss','Coffrets et échantillons gratuits'],['club','Clubs de marques gratuits'],['jum','Pour les jumeaux et plus']];
 function vBonsPlans(){
   const order=multi()?['jum','naiss','club']:['naiss','club','jum'];
-  const card=([g,t,what,how,tag,l])=>`<div class="fcard"><div class="fh"><b>${esc(t)}</b><span class="fv ${/^(Gratuit|Inscription gratuite)/.test(tag)?'ok':'info'}">${esc(tag)}</span></div><span>${esc(what)}</span><details class="more"><summary>Comment l'avoir</summary><div class="detail"><span>${esc(how)}</span><a href="${l}" target="_blank" rel="noopener">Voir l'offre sur le site officiel ↗</a></div></details></div>`;
+  const card=([g,t,what,how,tag,l])=>`<div class="fcard"><div class="fh"><b>${esc(t)}</b><span class="fv ${/^(Gratuit|Inscription gratuite)/.test(tag)?'ok':'info'}">${esc(tag)}</span></div><span>${esc(what)}</span><details class="more"><summary>Comment l'avoir<span class="sr"> : ${esc(t)}</span></summary><div class="detail"><span>${esc(how)}</span><a href="${l}" target="_blank" rel="noopener">Voir l'offre sur le site officiel<span class="sr"> de ${esc(t)}, nouvel onglet</span> <span aria-hidden="true">↗</span></a></div></details></div>`;
   return `<div class="panel">
     <button type="button" class="lnk" data-go="accueil" style="align-self:flex-start">‹ Accueil</button>
     ${phero('--c-sand','gift','Bons plans','Des cadeaux pour toi et bébé','Échantillons, coffrets et réductions gratuits, vérifiés sur le site de chaque marque.',null)}
@@ -1756,6 +1776,21 @@ function vRembourse(){
 const MOODS=[['bien','Ça va','var(--m-ok)'],['fatigue','Fatiguée','var(--m-tired)'],['deborde','Débordée','var(--m-over)'],['triste','Triste','var(--m-sad)'],['bout','À bout','var(--m-out)']];
 const PH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
 const callRow=(t,num,tel,s)=>`<a class="call" href="tel:${tel}" aria-label="Appeler le ${num}, ${t}"><span class="body"><span class="title" style="font-weight:700">${t}</span><span class="num">${num}</span><span class="small muted">${s}</span></span><span class="callbtn" aria-hidden="true">${PH}</span></a>`;
+/* Tour du 6/12 (3) : le numéro de sa maternité, noté une seule fois, gardé sur le téléphone */
+let matEdit=false;
+const telOk=v=>String(v||'').replace(/[^\d+]/g,'').replace(/^\+33/,'0').length>=10;
+const telFmt=v=>{const d=String(v).replace(/[^\d+]/g,'').replace(/^\+33/,'0');return /^\d{10}$/.test(d)?d.replace(/(\d{2})(?=\d)/g,'$1\u00a0'):String(v).trim()};
+function matHTML(){
+  const M=S.mat||{};
+  if(M.tel&&!matEdit)return `<section class="sect"><span class="label">Ma maternité</span><div class="list">${callRow(M.name?esc(M.name):'Ma maternité',esc(telFmt(M.tel)),esc(String(M.tel).replace(/[^\d+]/g,'')),'Pour une question pendant la grossesse ou le jour J')}</div>
+      <button type="button" class="lnk" id="mat-edit" data-matedit="1" style="align-self:flex-start">Changer le numéro</button></section>`;
+  return `<section class="sect"><span class="label">Ma maternité</span><form class="card" id="matForm" style="gap:12px">
+      <p class="small muted" style="margin:0">Note son numéro une seule fois : il sera ici, prêt à appeler. Il est sur ton dossier de maternité ou sur son site.</p>
+      <label class="field">Nom de ta maternité (facultatif)<input id="mat-name" autocomplete="off" placeholder="Ex. Maternité du CHU" value="${esc(M.name||'')}"></label>
+      <label class="field">Son numéro de téléphone<input id="mat-tel" type="tel" autocomplete="off" placeholder="Ex. 05 56 79 56 79" value="${esc(M.tel||'')}"></label>
+      <p class="small" id="mat-msg" role="alert" style="margin:0;color:var(--late);font-weight:700"></p>
+      <div class="btns two"><button class="btn" type="submit">Enregistrer</button>${M.tel?'<button class="btn ghost" type="button" data-matcancel="1">Annuler</button>':''}</div></form></section>`;
+}
 function vAide(){
   const k=iso(today); const m=S.mood[k];
   const last=Object.keys(S.mood).sort().slice(-7).map(d=>S.mood[d]);
@@ -1767,11 +1802,13 @@ function vAide(){
     <section class="sect"><span class="label">Urgence</span><div class="list">
       ${callRow('Urgence médicale','15','15','ou 112 depuis un portable')}
       ${callRow('Prévention du suicide','3114','3114','24 h/24, 7 j/7, gratuit')}
+      ${callRow('Violences conjugales','3919','3919','24 h/24, 7 j/7, gratuit et anonyme')}
     </div></section>
+    ${matHTML()}
     <section class="sect"><span class="label">Une question sur tes droits</span><div class="list">
       ${callRow('Caf','3230','3230','Aides, prime, allocation de base')}
       ${callRow('Assurance maladie','36 46','3646','Congé maternité, indemnités, carte Vitale')}
-      ${callRow('Allô Parents Bébé','0 800 00 34 56','0800003456','Gratuit · lun.–ven., 10 h–13 h et 14 h–18 h')}
+      ${callRow('Allô Parents Bébé','0 800 00 34 56','0800003456','Gratuit · lun.–ven., 10\u00a0h–13\u00a0h et 14\u00a0h–18\u00a0h')}
     </div></section>
     <section class="sect"><span class="label">Et toi, comment ça va aujourd'hui ?</span>
       <div class="moods" role="group" aria-label="Mon humeur du jour">${MOODS.map(([id,l,c])=>`<button type="button" id="mood-${id}" data-mood="${id}" aria-pressed="${m===id}"><span class="dot" style="background:${c}"></span>${l}</button>`).join('')}</div>
@@ -1813,7 +1850,7 @@ function vReview(){
     <div class="sect"><span class="label">Avant de commencer</span><h1>Qu'as-tu déjà fait ?</h1>
       <p class="muted" style="margin:0">Certaines démarches avaient une date déjà passée. Réponds si tu veux, ou passe pour l'instant.</p></div>
     ${pp.length?`<div class="field" role="group" aria-labelledby="rvp-l"><span id="rvp-l">${pp.length>1?'Les '+pp.length+' versements prévus avant aujourd\'hui, tu les as reçus ?':'Ce versement prévu avant aujourd\'hui, tu l\'as reçu ?'}</span>
-      ${rvList(pp.map(p=>`${esc(p.t)} <span class="muted">· ${p.org}, prévu le ${fmt(p.d)}</span>`))}
+      ${rvList(payLines(pp).map(p=>p.grp?`${esc(p.t)} · ${p.L.length} versements <span class="muted">· ${p.org}, du ${fmt(p.L[0].d)} au ${fmt(p.L[p.L.length-1].d)}</span>`:`${esc(p.t)} <span class="muted">· ${p.org}, prévu le ${fmt(p.d)}</span>`))}
       <div class="choices" style="grid-template-columns:1fr 1fr"><button type="button" id="rvp-all" data-rvpay="all" aria-pressed="${rvPay==='all'}">Tout est arrivé</button><button type="button" id="rvp-one" data-rvpay="one" aria-pressed="${rvPay==='one'}">Je vérifierai plus tard</button></div></div>`:''}
     ${ps.length?`<div class="field" role="group" aria-labelledby="rvs-l"><span id="rvs-l">${ps.length>1?'Ces '+ps.length+' démarches, tu les as déjà faites ?':'Cette démarche, tu l\'as déjà faite ?'}</span>
       <div class="choices" style="grid-template-columns:1fr 1fr"><button type="button" id="rvs-all" data-rvsteps="all" aria-pressed="${rvSteps==='all'}">Oui, j'ai fait tout ça</button><button type="button" id="rvs-one" data-rvsteps="one" aria-pressed="${rvSteps==='one'}">Je coche une par une</button></div>
@@ -1955,6 +1992,7 @@ view.addEventListener('click',e=>{
   else if(b.dataset.grel){const g=S.garde.find(x=>x.id===b.dataset.grel);g.relance=iso(add(today,14));save();render()}
   else if(b.dataset.gdel){S.garde=S.garde.filter(x=>x.id!==b.dataset.gdel);save();render()}
   else if(b.dataset.pay){const id=b.dataset.pay,pp=payments().find(x=>x.id===id);S.received[id]=true;save();render();toast('Noté, c\'est arrivé : '+(pp?pp.t:'ton versement')+'.',()=>{delete S.received[id];save();render()})}
+  else if(b.dataset.paygrp){const G=payLines(payments().filter(p=>!S.received[p.id]&&p.d<=today)).find(x=>x.grp===b.dataset.paygrp);if(G){G.L.forEach(p=>{S.received[p.id]=true});argView='versements';save();render();toast('Noté : '+G.L.length+' versements arrivés.',()=>{G.L.forEach(p=>{delete S.received[p.id]});save();render()})}}
   else if(b.dataset.unpay){delete S.received[b.dataset.unpay];save();render()}
   else if(b.dataset.ansYes){S.received[b.dataset.ansYes]=true;save();render()}
   else if(b.dataset.ansAll){const L=toAsk();L.forEach(p=>{S.received[p.id]=true});save();render();say(L.length+' versements notés comme reçus')}
@@ -1964,6 +2002,8 @@ view.addEventListener('click',e=>{
     const btn=document.getElementById('pr-'+id), it=btn&&btn.closest('.item'), det=it&&it.querySelector('details.more');
     if(late&&det){det.open=true;det.scrollIntoView({block:'start'});det.querySelector('summary').focus({preventScroll:true});say('Noté. Voici comment le réclamer.')}
     else toast(late?"Noté. Pour le réclamer : onglet Argent, puis Mes versements.":"D'accord, il reste dans ta liste. On t'en reparle dans quelques jours.")}
+  else if(b.dataset.matedit){matEdit=true;render();const i=document.getElementById('mat-tel');if(i)i.focus()}
+  else if(b.dataset.matcancel){matEdit=false;render()}
   else if(b.dataset.mood){S.mood[iso(today)]=b.dataset.mood;save();render()}
   else if(b.dataset.nftoggle){
     if(S.notif.on){S.notif.on=false;notifMsg='Rappels coupés.';save();render();return}
@@ -1987,9 +2027,9 @@ view.addEventListener('submit',e=>{
     gAdding=false;save();render();
   } else if(e.target.id==='onbForm'){
     keepOnb(); let d=onb.dpa;
-    if(!d&&!onb.born&&onb.ddr)d=iso(add(parse(onb.ddr),280));
+    if(!d&&!onb.born&&onb.ddr)d=iso(add(parse(onb.ddr),287));
     const saV=onb.born?NaN:parseInt(onb.sa,10); const saOk=saV>=3&&saV<=42;
-    if(!d&&saOk)d=iso(add(today,(40-saV)*7));
+    if(!d&&saOk)d=iso(add(today,(41-saV)*7));
     if(!d&&!onb.born&&onb.m)d=iso(add(today,Math.round((9-onb.m)*30.44+15)));
     if(!d){onb.err=true;render();const od=document.getElementById('o-dpa');if(od)od.focus();return}
     /* Date de terme passée de plus de 2 semaines : on demande si bébé est déjà né */
@@ -2000,6 +2040,10 @@ view.addEventListener('submit',e=>{
     autoG=[]; if(onb.born){steps().filter(s=>s.ph==='g'&&s.d<parse(d)&&!stillOpen(s)&&!S.done[s.id]).forEach(s=>{S.done[s.id]=true;autoG.push(s.id)})}
     /* Inscription tardive : s'il y a plus de 2 dates déjà passées, « Qu'as-tu déjà fait ? » s'affiche tout de suite (tour du 3/12) */
     S.rvSeen={}; rvOpen=false; S.reviewed=(newSteps().length+newPays().length)<=2; save(); tab='accueil'; render(); window.scrollTo(0,0);
+  } else if(e.target.id==='matForm'){
+    const tel=document.getElementById('mat-tel').value.trim(), name=document.getElementById('mat-name').value.trim();
+    if(!telOk(tel)){document.getElementById('mat-msg').textContent='Indique un numéro à 10 chiffres.';document.getElementById('mat-tel').focus();return}
+    S.mat={tel,name};matEdit=false;save();render();say('Numéro de ta maternité enregistré');const c=document.querySelector('#view a.call[href^="tel:0"],#view a.call[href^="tel:+"]');if(c)c.focus({preventScroll:true});
   } else if(e.target.id==='bornForm'){
     const v=document.getElementById('bf-date').value; if(!v)return;
     S.birth=v; save(); render(); window.scrollTo(0,0); say('Date de naissance enregistrée');
@@ -2018,14 +2062,16 @@ view.addEventListener('submit',e=>{
 /* ---------- Mes dates ---------- */
 const sheet=document.getElementById('settings');
 const opener=document.getElementById('openSettings');
-function openSettings(){document.getElementById('f-nb').value=String(S.nb);document.getElementById('f-rank').value=String(S.rank);document.getElementById('f-dpa').value=S.dpa;document.getElementById('f-birth').value=S.birth||'';document.getElementById('f-job').innerHTML=jobOpts(jobK());document.getElementById('f-job2').innerHTML=jobOpts2(job2K());document.getElementById('f-sa-l').hidden=!!S.birth;document.getElementById('f-sa').value=S.birth?'':String(saNow());document.getElementById('f-sa').dataset.was=document.getElementById('f-sa').value;delete document.getElementById('f-sa').dataset.auto;document.getElementById('resetMsg').textContent='';document.getElementById('f-more').open=false;setBornLayout(!!S.birth);sheet.hidden=false;document.getElementById('app').inert=true;document.getElementById('tabbar').inert=true;document.getElementById('settingsTitle').focus()}
+function openSettings(){document.getElementById('f-nb').value=String(S.nb);document.getElementById('f-rank').value=String(S.rank);document.getElementById('f-dpa').value=S.dpa;document.getElementById('f-birth').value=S.birth||'';document.getElementById('f-job').innerHTML=jobOpts(jobK());document.getElementById('f-job2').innerHTML=jobOpts2(job2K());document.getElementById('f-sa-l').hidden=!!S.birth;document.getElementById('f-sa').value=S.birth?'':String(saNow());document.getElementById('f-sa').dataset.was=document.getElementById('f-sa').value;delete document.getElementById('f-sa').dataset.auto;document.getElementById('f-sa-h').textContent='';document.getElementById('resetMsg').textContent='';document.getElementById('f-more').open=false;setBornLayout(!!S.birth);sheet.hidden=false;document.getElementById('app').inert=true;document.getElementById('tabbar').inert=true;document.getElementById('settingsTitle').focus()}
 /* Bébé né : sa date de naissance passe en premier, la date prévue va dans « Plus de précisions » (tour du 3/12) */
 function setBornLayout(born){const a=document.getElementById('f-dpa-l'),b=document.getElementById('f-birth-l');if((sheet.dataset.born==='1')!==born){const pa=a.parentNode,na=a.nextSibling;b.parentNode.insertBefore(a,b);pa.insertBefore(b,na);sheet.dataset.born=born?'1':''}
   document.getElementById('f-birth-t').textContent=born?'Date de naissance de ton bébé':'Ton bébé est déjà né ? Sa date de naissance';document.getElementById('f-dpa-t').textContent=born?'Date prévue d\'accouchement (au départ)':'Date prévue d\'accouchement'}
 function closeSettings(){if(sheet.hidden)return;sheet.hidden=true;document.getElementById('app').inert=false;document.getElementById('tabbar').inert=false;resetArmed=false;document.getElementById('resetAll').textContent='Tout effacer';if(!opener.hidden)opener.focus()}
 opener.addEventListener('click',openSettings);
 /* Nouvelle date prévue : les semaines se recalculent toutes seules */
-document.getElementById('f-dpa').addEventListener('input',e=>{const v=e.target.value,f=document.getElementById('f-sa');if(!v||document.getElementById('f-birth').value)return;const w=String(Math.max(0,Math.floor(diff(today,add(parse(v),-280))/7)));f.value=w;f.dataset.auto=w});
+document.getElementById('f-dpa').addEventListener('input',e=>{const v=e.target.value,f=document.getElementById('f-sa');if(!v||document.getElementById('f-birth').value)return;const w=String(Math.max(0,Math.floor(diff(today,add(parse(v),-287))/7)));f.value=w;f.dataset.auto=w;const h=document.getElementById('f-sa-h');if(h)h.textContent=''});
+/* Tour du 6/12 (3) : taper les semaines met la date prévue à jour (terme à 41 semaines, santé.fr) */
+document.getElementById('f-sa').addEventListener('input',e=>{const w=parseInt(e.target.value,10),fd=document.getElementById('f-dpa'),h=document.getElementById('f-sa-h');if(document.getElementById('f-birth').value)return;if(w>=3&&w<=42){const d=add(today,(41-w)*7);fd.value=iso(d);if(h)h.textContent='Ta date prévue devient le '+fmtY(d)+'.'}else if(h)h.textContent=''});
 document.getElementById('openHelp').addEventListener('click',()=>{if(isFull()){go('aide');return}
   /* Pendant le démarrage : l'Aide s'ouvre par-dessus, « ‹ Retour » ramène au même écran */
   if(!ready())keepOnb(); helpPre=true; render(); window.scrollTo(0,0); const h=document.querySelector('#view h2'); if(h){h.tabIndex=-1;h.focus({preventScroll:true})} say('Aide')});
@@ -2056,6 +2102,7 @@ notifyDue();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifyDue()});
 })();
 </script>
+
 
 
 

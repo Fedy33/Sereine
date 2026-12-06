@@ -31,7 +31,7 @@ const AFP={max:[79980,86644,93308],med:[106604,113268,119932]};
 const AFM={2:[152.25,76.13,38.06],3:[347.32,173.66,86.83],4:[542.38,271.19,135.60]}, AFX=[195.07,97.53,48.77];
 const afPl=(tr,n)=>n<=4?AFP[tr][n-2]:AFP[tr][2]+(n-4)*6664;
 const afAmt=(n,i)=>n<=4?AFM[n][i]:AFM[4][i]+(n-4)*AFX[i];
-const eur0=v=>Math.round(v).toLocaleString('fr-FR')+' €';
+const eur0=v=>Math.round(v).toLocaleString('fr-FR')+'\u00a0€';
 /* Messages tout prêts : ses infos (nom, numéros) s'ajoutent toutes seules. Gardées sur le téléphone, dans sereine-v1. */
 const ME_F={nom:['Ton prénom et ton nom','Ex. Julie Martin','text'],secu:['Ton numéro de sécurité sociale','Sur ta carte Vitale','text'],caf:['Ton numéro allocataire Caf','En haut de ton espace caf.fr','text'],nom2:['Prénom et nom du second parent','Ex. Thomas Martin','text'],emp:['Nom de ton employeur','Ex. Boulangerie Durand','text'],decl:['Date de ta déclaration de grossesse','','date']};
 const HOLD={nom:'Prénom Nom',secu:'numéro',caf:'numéro',nom2:'Prénom Nom',emp:'employeur',debut:'date',prevu:'date',decl:'date',quoi:'la prime de naissance / l\'allocation de base',moitie:'la 1re / la 2e'};
@@ -94,7 +94,7 @@ function aidesResults(){
   /* Indemnités maternité */
   R.push(matCard(brut,c));
   /* Congé de naissance */
-  const CSA={sal:['<span class="amt">70 % du salaire net, puis 60 %</span><span class="small muted">Pour chaque parent, dans la limite de 4 005 € par mois</span>',"Écris à ton employeur 1 mois avant le début. Il transmet lui-même la demande à l'Assurance maladie."],
+  const CSA={sal:['<span class="amt">70 % du salaire net, puis 60 %</span><span class="small muted">Pour chaque parent, dans la limite de 4&nbsp;005&nbsp;€ par mois</span>',"Écris à ton employeur 1 mois avant le début. Il transmet lui-même la demande à l'Assurance maladie."],
     fp:['<span class="amt">70 % de ton traitement, puis 60 %</span><span class="small muted">Ton indemnité de résidence et ton supplément familial restent payés en entier</span>',"Fais ta demande écrite à ton administration 1 mois avant le début."],
     ind:['<span class="amt">46,09 € par jour, puis 39,50 €</span><span class="small muted">Montants bruts. 6,58 € par jour si tes revenus sont très faibles (moins de 4 582 € par an en moyenne)</span>',"Arrête complètement ton activité. Fais la demande en ligne à ta caisse d'assurance maladie, au plus tard la veille du début, avec une attestation d'arrêt d'activité."],
     micro:['<span class="amt no">À vérifier avec ta caisse</span><span class="small muted">Les sites officiels ne précisent pas encore les règles des micro-entrepreneuses</span>',"Demande à ta caisse d'assurance maladie si tu y as droit et combien tu toucherais."],
@@ -149,7 +149,7 @@ function aidesResults(){
   return sum+`<details class="more"${listOpen?' open':''}><summary>${listOpen?'Les aides, une par une':'Toutes les aides et comment les demander'} (${R.length})</summary><div class="list">${R.map(([t,amt,when,how,l,tp])=>`<div class="item"><div class="body">
     <span class="title">${t}</span>${amt}
     <span class="small muted">${esc(when)}</span>
-    <details class="more"><summary>Comment la demander</summary><div class="detail">
+    <details class="more"><summary>Comment la demander<span class="sr"> : ${esc(t)}</span></summary><div class="detail">
     <p class="how">${esc(how)}</p>
     ${l?`<a class="small" href="${l[1]}" target="_blank" rel="noopener">Aller sur ${l[0]} ↗</a>`:''}
     ${tp?tplBox('a-'+tp[0],tp[1]):''}
@@ -192,6 +192,22 @@ function vArgent(){
   return vVersements(seg);
 }
 let showAllPend=false, bulk=false;
+/* Tour du 6/12 (3) : les versements d'une même aide tiennent sur une ligne (indemnités tous les 14 jours, allocation de base chaque mois) */
+const PGRP=[['ij',/^p-ij/,'Indemnités maternité'],['ab',/^p-ab/,'Allocation de base']];
+function payLines(L){
+  const out=[], used=new Set();
+  PGRP.forEach(([g,re,t])=>{const M=L.filter(p=>re.test(p.id)&&payState(p)[0]!=='late');if(M.length>1){M.forEach(p=>used.add(p.id));out.push({grp:g,t:t+(g==='ab'?xN():''),org:M[0].org,L:M,d:M[0].d})}});
+  L.forEach(p=>{if(!used.has(p.id))out.push(p)});
+  return out.sort((a,b)=>a.d-b.d);
+}
+function grpRow(G){
+  return `<div class="item"><div class="body">
+    <span class="title">${esc(G.t)} · ${G.L.length} versements</span>
+    <div class="meta"><span class="st soon">À vérifier</span><span>· ${G.org} · du ${fmt(G.L[0].d)} au ${fmt(G.L[G.L.length-1].d)}</span></div>
+    <div class="btns" style="margin-top:6px"><button class="btn ghost sm" type="button" id="pg-${G.grp}" data-paygrp="${G.grp}" aria-label="Tout est arrivé : ${esc(G.t)}, ${G.L.length} versements">Tout est arrivé</button></div>
+    <details class="more"><summary>Voir le détail<span class="sr"> : ${esc(G.t)}</span></summary><div class="list">${G.L.map(payRow).join('')}</div></details>
+  </div></div>`;
+}
 function vVersements(seg){
   const all=payments();
   const pending=all.filter(p=>!S.received[p.id]&&p.d<=today);
@@ -203,9 +219,9 @@ function vVersements(seg){
     ${pending.length?(bulk?`<section class="sect"><span class="label">Coche ce que tu as reçu</span>
       <div class="list">${pending.map(p=>`<div class="item"><input type="checkbox" class="check" id="bk-${p.id}" data-bk="${p.id}" checked><div class="body"><label class="title" for="bk-${p.id}">${esc(p.t)}</label><span class="small muted">${p.org} · ${fmt(p.d)}</span></div></div>`).join('')}</div>
       <div class="btns"><button class="btn" type="button" id="bk-ok" data-bkok="1">Valider</button><button class="btn ghost" type="button" id="bk-cancel" data-bkcancel="1">Annuler</button></div></section>`
-    :`<section class="sect"><div class="sect-head"><span class="label">C'est arrivé ? (${pending.length})</span></div>
-      <div class="list">${(showAllPend?pending:pending.slice(0,3)).map(payRow).join('')}</div>
-      ${pending.length>3&&!showAllPend?`<button class="iconbtn" style="align-self:flex-start" type="button" id="pend-more" data-pendmore="1">Voir les ${pending.length-3} autres</button>`:''}
+    :`<section class="sect"><div class="sect-head"><span class="label">C'est arrivé ? (${payLines(pending).length})</span></div>
+      <div class="list">${(showAllPend?payLines(pending):payLines(pending).slice(0,3)).map(x=>x.grp?grpRow(x):payRow(x)).join('')}</div>
+      ${payLines(pending).length>3&&!showAllPend?`<button class="iconbtn" style="align-self:flex-start" type="button" id="pend-more" data-pendmore="1">Voir les ${payLines(pending).length-3} autres</button>`:''}
       ${pending.length>1?`<button class="lnk" style="align-self:flex-start" type="button" id="pend-all" data-pendall="1">Tout est arrivé d'un coup (${pending.length})</button>`:''}</section>`):''}
     <section class="sect"><span class="label">Prochains versements</span><div class="list">${next.map(payRow).join('')||'<div class="item muted">Plus aucun versement prévu.</div>'}</div></section>
     <details class="more"><summary>Tu prends le congé de naissance ?</summary><div class="detail">    <div class="field" role="group" aria-labelledby="csn-l"><span id="csn-l">Tu prends le congé de naissance ?</span>

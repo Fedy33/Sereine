@@ -14,7 +14,7 @@ const BPL=[
 const BPG=[['naiss','Coffrets et échantillons gratuits'],['club','Clubs de marques gratuits'],['jum','Pour les jumeaux et plus']];
 function vBonsPlans(){
   const order=multi()?['jum','naiss','club']:['naiss','club','jum'];
-  const card=([g,t,what,how,tag,l])=>`<div class="fcard"><div class="fh"><b>${esc(t)}</b><span class="fv ${/^(Gratuit|Inscription gratuite)/.test(tag)?'ok':'info'}">${esc(tag)}</span></div><span>${esc(what)}</span><details class="more"><summary>Comment l'avoir</summary><div class="detail"><span>${esc(how)}</span><a href="${l}" target="_blank" rel="noopener">Voir l'offre sur le site officiel ↗</a></div></details></div>`;
+  const card=([g,t,what,how,tag,l])=>`<div class="fcard"><div class="fh"><b>${esc(t)}</b><span class="fv ${/^(Gratuit|Inscription gratuite)/.test(tag)?'ok':'info'}">${esc(tag)}</span></div><span>${esc(what)}</span><details class="more"><summary>Comment l'avoir<span class="sr"> : ${esc(t)}</span></summary><div class="detail"><span>${esc(how)}</span><a href="${l}" target="_blank" rel="noopener">Voir l'offre sur le site officiel<span class="sr"> de ${esc(t)}, nouvel onglet</span> <span aria-hidden="true">↗</span></a></div></details></div>`;
   return `<div class="panel">
     <button type="button" class="lnk" data-go="accueil" style="align-self:flex-start">‹ Accueil</button>
     ${phero('--c-sand','gift','Bons plans','Des cadeaux pour toi et bébé','Échantillons, coffrets et réductions gratuits, vérifiés sur le site de chaque marque.',null)}
