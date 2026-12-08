@@ -74,7 +74,7 @@ function vAccueil(){
     ['argent','money','Argent',latePay?pl(latePay,'versement')+' en retard':pend?pend+' à vérifier':nextP?'Prochain : vers le '+fmt(nextP.d):'Aucun versement prévu',latePay?'late':pend?'soon':''],
     ['garde','garde','Garde',nc?'Nounou en congé le '+fmt(parse(nc.from)):rel?pl(rel,'relance')+' à faire':acc?'Une place est obtenue':act===0?'Aucune garde suivie':act+' garde'+(act>1?'s':'')+' suivie'+(act>1?'s':''),nc||rel?'soon':''],
     ['manger','plate','Je peux ?','Manger, beauté : oui ou non ?',''],
-    ['bonsplans','gift','Bons plans','Échantillons et coffrets gratuits','']
+    ['bonsplans','gift','Bons plans','Échantillons, coffrets et bons de réduction gratuits','']
   ];
   const TBG={demarches:'--c-sand',argent:'--c-sand',garde:'--c-sand',manger:'--c-sand',bonsplans:'--c-sand'};
   const TX={demarches:!todo.length?'Tout est fait':od?'À faire maintenant':'Prochaine : '+first.t,argent:latePay?(latePay>1?'Versements en retard':'Versement en retard'):pend?'À vérifier':nextP?'Prochain versement':'Aucun versement prévu',garde:nc?'Nounou en congé le '+fmt(parse(nc.from)):rel?pl(rel,'relance')+' à faire':acc?'Une place est obtenue':act>1?'Gardes suivies':act?'Garde suivie':'Ajoute une crèche',manger:'Je peux manger ça ?',bonsplans:'Échantillons gratuits'};
