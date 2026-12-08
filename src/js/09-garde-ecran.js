@@ -75,8 +75,8 @@ function nearItem(x,d,key){const fol=S.garde.some(g=>g.name===x[0]);return `<div
       <div class="meta"><span>${NT[x[6]]}</span>${d<999?`<span>· ${d<1?'moins de 1 km':d.toFixed(1).replace('.',',')+' km'}</span>`:''}</div>
       <span class="small muted">${esc(x[1])}</span>${x[8]?`<span class="small">${esc(x[8])}</span>`:''}
       <div class="btns" style="margin-top:4px">
-        <a class="btn ghost sm" href="${mapQ(x)}" target="_blank" rel="noopener">Téléphone ↗</a>
-        <a class="btn ghost sm" href="${mapD(x)}" target="_blank" rel="noopener">Itinéraire ↗</a>
+        <a class="btn ghost sm" href="${mapQ(x)}" target="_blank" rel="noopener">Téléphone <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
+        <a class="btn ghost sm" href="${mapD(x)}" target="_blank" rel="noopener">Itinéraire <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
         ${x[6]==='rpe'?'':fol?'<span class="st ok" style="align-self:center">Suivie</span>':`<button class="lnk" type="button" id="nf-${key}" data-follow="${key}">+ Suivre</button>`}
       </div></div></div>`}
 function followNear(f){const x=f[0]==='a'?(nearAll[+f.slice(1)]||[])[0]:nearShown[+f];if(x){S.garde.push({id:'g'+Date.now(),name:x[0],type:NT2G[x[6]],status:'À contacter',relance:iso(add(today,14))});save();render();say('Ajoutée à tes gardes')}}
@@ -104,7 +104,7 @@ function initLeaf(){
     /* Zone de toucher plus grande, invisible : c'est elle qui ouvre la fiche */
     L.circleMarker([x[4],x[5]],{radius:22,opacity:0,fillOpacity:0})
      .bindPopup(`<div class="pop"><b>${esc(x[0])}</b><br><span>${NT[x[6]]} · ${d<1?'moins de 1 km':d.toFixed(1).replace('.',',')+' km'}</span><br><span>${esc(x[1])}</span>${x[8]?`<br><span>${esc(x[8])}</span>`:''}
-       <div class="btns" style="margin-top:8px"><a class="btn ghost sm" href="${mapQ(x)}" target="_blank" rel="noopener">Téléphone ↗</a><a class="btn ghost sm" href="${mapD(x)}" target="_blank" rel="noopener">Itinéraire ↗</a>${x[6]==='rpe'||S.garde.some(g=>g.name===x[0])?'':`<button class="lnk" type="button" data-follow="a${j}">+ Suivre</button>`}</div></div>`,{maxWidth:260}).addTo(LM);
+       <div class="btns" style="margin-top:8px"><a class="btn ghost sm" href="${mapQ(x)}" target="_blank" rel="noopener">Téléphone <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a><a class="btn ghost sm" href="${mapD(x)}" target="_blank" rel="noopener">Itinéraire <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>${x[6]==='rpe'||S.garde.some(g=>g.name===x[0])?'':`<button class="lnk" type="button" data-follow="a${j}">+ Suivre</button>`}</div></div>`,{maxWidth:260}).addTo(LM);
   });
   LM.on('popupopen',e=>{const el=e.popup.getElement();if(el)el.querySelectorAll('[data-follow]').forEach(b=>b.addEventListener('click',()=>followNear(b.dataset.follow)))});
   setTimeout(()=>LM&&LM.invalidateSize(),50);
@@ -144,10 +144,10 @@ function nearLinks(){
   if(!ok)return '<p class="small muted" style="margin:0">Tape tes 5 chiffres pour voir les gardes autour de toi.</p>';
   const m=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q+' '+cp);
   return `<div class="btns">
-    <a class="btn ghost sm" href="https://monenfant.fr" target="_blank" rel="noopener">Chercher sur monenfant.fr ↗</a>
-    <a class="btn ghost sm" href="${m('crèche')}" target="_blank" rel="noopener">Crèches sur la carte ↗</a>
-    <a class="btn ghost sm" href="${m('micro-crèche')}" target="_blank" rel="noopener">Micro-crèches ↗</a>
-    <a class="btn ghost sm" href="${m('relais petite enfance')}" target="_blank" rel="noopener">Relais Petite Enfance ↗</a>
+    <a class="btn ghost sm" href="https://monenfant.fr" target="_blank" rel="noopener">Chercher sur monenfant.fr <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
+    <a class="btn ghost sm" href="${m('crèche')}" target="_blank" rel="noopener">Crèches sur la carte <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
+    <a class="btn ghost sm" href="${m('micro-crèche')}" target="_blank" rel="noopener">Micro-crèches <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
+    <a class="btn ghost sm" href="${m('relais petite enfance')}" target="_blank" rel="noopener">Relais Petite Enfance <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
   </div><p class="small muted" style="margin:8px 0 0">Sur monenfant.fr, tape ${esc(cp)} dans la recherche.</p>`;
 }
 /* Prix d'une crèche : barème national de la Caf 2026 (crèches publiques et associatives). Taux d'effort par heure selon les enfants à charge, ressources entre 814,62 € et 8 500 € par mois. Source : Caf, barème PSU 2026 (11/12/2025). */
@@ -185,7 +185,7 @@ function crecheHTML(){
         <span>Le prix est le même quel que soit l'âge de bébé. Plus tu as d'enfants à charge, plus le prix de l'heure baisse.${multi()?' Pour des jumeaux, chaque bébé paie le même prix de l\'heure.':''}</span>
         <span>Les micro-crèches et les crèches privées fixent leurs propres prix. Pour elles, la Caf aide avec « l'aide pour la garde » : regarde l'onglet Argent.</span>
         <span>Les repas et les couches sont en général compris. La crèche te donnera le prix exact.</span>
-        <a href="https://monenfant.fr" target="_blank" rel="noopener">Simuler sur monenfant.fr ↗</a>
+        <a href="https://monenfant.fr" target="_blank" rel="noopener">Simuler sur monenfant.fr <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
       </div></details>
     </section>`;
 }
@@ -228,7 +228,7 @@ function vGarde(){
     <section class="card" aria-labelledby="near-t">
       <h3 id="near-t">Près de chez toi</h3>
       <label class="field">Ton code postal<input type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" id="cp" placeholder="Ex. 33000" value="${esc(S.cp||'')}"></label>
-      <a class="btn wide" id="mef-go" href="https://monenfant.fr/que-recherchez-vous" target="_blank" rel="noopener">Voir les places libres sur monenfant.fr ↗</a>
+      <a class="btn wide" id="mef-go" href="https://monenfant.fr/que-recherchez-vous" target="_blank" rel="noopener">Voir les places libres sur monenfant.fr <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
       <p class="small muted" style="margin:-6px 0 0" id="mef-hint">Le site officiel de la Caf. Les nounous agréées y indiquent elles-mêmes leurs places libres. ${/^\d{5}$/.test(S.cp||'')?'Tape '+esc(S.cp)+' dans la recherche.':'Tape ton code postal dans la recherche.'}</p>
       <div id="near-list" aria-live="polite"></div>
       <details class="more"><summary>Chercher aussi ailleurs</summary><div id="near-links">${nearLinks()}</div></details>

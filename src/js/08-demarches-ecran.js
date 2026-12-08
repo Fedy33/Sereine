@@ -7,7 +7,7 @@ function stepRow(s){
     <input type="checkbox" class="check" id="st-${s.id}" data-step="${s.id}" ${S.done[s.id]?'checked':''} aria-label="C'est fait : ${esc(s.t)}">
     <div class="body"><span class="title">${esc(s.t)}</span>
       <div class="meta"><span class="st ${c}">${l}</span><span>· ${esc(s.org)}</span>${s.ph==='n'&&!S.birth&&!S.done[s.id]?'<span>· date estimée</span>':''}</div>
-      <details class="more"><summary>Comment faire<span class="sr"> : ${esc(s.t)}</span></summary><div class="detail"><span>${esc(s.x)}</span>${s.l?`<a href="${s.l[1]}" target="_blank" rel="noopener">Aller sur ${s.l[0]} ↗</a>`:''}</div></details>
+      <details class="more"><summary>Comment faire<span class="sr"> : ${esc(s.t)}</span></summary><div class="detail"><span>${esc(s.x)}</span>${s.l?`<a href="${s.l[1]}" target="_blank" rel="noopener">Aller sur ${s.l[0]} <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>`:''}</div></details>
       ${c==='ask'?`<div class="btns" style="margin-top:4px"><button class="btn sm" type="button" id="sd-${s.id}" data-done="${s.id}" aria-label="C'est fait : ${esc(s.t)}">C'est fait</button><button class="btn ghost sm" type="button" id="sp-${s.id}" data-pasencore="${s.id}" aria-label="Pas encore : ${esc(s.t)}">Pas encore</button></div>`:''}
       ${(L=>L?tplBox('s-'+s.id,L[0],null,L[1]):'')(stepLetter(s))}
     </div></div>`;
@@ -35,7 +35,7 @@ function stepGroupsHTML(all){
   const G=[];list.forEach(s=>{const [k,l]=grp(s);let g=G.find(x=>x.k===k);if(!g){g={k,l,a:[]};G.push(g)}g.a.push(s)});
   G.sort((a,b)=>a.k<b.k?-1:1);
   return `${G.length?G.map(g=>`<section class="sect" style="gap:10px"><h3 class="mo">${g.l}</h3><div class="tcards">${g.a.map(stepRow).join('')}</div></section>`).join(''):'<div class="focus"><h3>Tout est fait. Bravo.</h3></div>'}
-    ${short?`<button class="btn ghost wide" type="button" id="st-more" data-stmore="1">Voir les ${todoAll.length-showN} autres</button>`:''}`;
+    ${short?`<button class="btn ghost wide" type="button" id="st-more" data-stmore="1">${(todoAll.length-showN)===1?"Voir l'autre":"Voir les "+(todoAll.length-showN)+" autres"}</button>`:''}`;
 }
 function vDemarches(){
   const all=steps();

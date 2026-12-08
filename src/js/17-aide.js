@@ -42,10 +42,10 @@ function vAide(){
     </section>
     <section class="sect"><span class="label">Près de chez toi</span><div class="list">
       <div class="item"><div class="body"><span class="title">PMI de ton département</span><span class="small muted">Puéricultrices et sages-femmes gratuites, visites à la maison possibles. Le numéro est dans ton carnet de santé ou sur le site de ton département.</span></div></div>
-      ${multi()?`<div class="item"><div class="body"><span class="title">Jumeaux et Plus</span><span class="small muted">Associations de parents de jumeaux et plus : entraide, prêt de matériel, conseils.</span><a class="small" href="https://www.jumeaux-et-plus.fr" target="_blank" rel="noopener">jumeaux-et-plus.fr ↗</a></div></div>`:''}
-      <div class="item"><div class="body"><span class="title">Maman Blues</span><span class="small muted">Association de soutien aux mères en difficulté après la naissance.</span><a class="small" href="https://www.maman-blues.fr" target="_blank" rel="noopener">maman-blues.fr ↗</a></div></div>
+      ${multi()?`<div class="item"><div class="body"><span class="title">Jumeaux et Plus</span><span class="small muted">Associations de parents de jumeaux et plus : entraide, prêt de matériel, conseils.</span><a class="small" href="https://www.jumeaux-et-plus.fr" target="_blank" rel="noopener">jumeaux-et-plus.fr <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a></div></div>`:''}
+      <div class="item"><div class="body"><span class="title">Maman Blues</span><span class="small muted">Association de soutien aux mères en difficulté après la naissance.</span><a class="small" href="https://www.maman-blues.fr" target="_blank" rel="noopener">maman-blues.fr <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a></div></div>
     </div></section>
-    ${isFull()?'<button type="button" class="lnk" id="aide-regl" data-go="reglages" style="align-self:flex-start">Mes rappels, mes mails et mes données ›</button>':vConfid()}
+    ${isFull()?'<button type="button" class="lnk" id="aide-regl" data-go="reglages" style="align-self:flex-start">Mes rappels, mes mails et mes données <span aria-hidden="true">›</span></button>':vConfid()}
     <p class="small muted" style="margin:0">Sereine ne remplace pas un avis médical. Tes réponses restent sur ton téléphone.</p>
   </div>`;
 }
@@ -69,7 +69,7 @@ const isFull=()=>ready()&&!needsReview();
 const rvSingle=()=>(newSteps().length>0)!==(newPays().length>0)&&!autoG.length;
 /* Liste courte sous chaque question : 3 lignes, le reste se déplie */
 const rvUl=L=>`<ul class="small" style="font-weight:400;margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`;
-const rvList=L=>L.length>4?rvUl(L.slice(0,3))+`<details class="more"><summary>Voir les ${L.length-3} autres</summary>${rvUl(L.slice(3))}</details>`:rvUl(L);
+const rvList=L=>L.length>4?rvUl(L.slice(0,3))+`<details class="more"><summary>${(L.length-3)===1?"Voir l'autre":"Voir les "+(L.length-3)+" autres"}</summary>${rvUl(L.slice(3))}</details>`:rvUl(L);
 function vReview(){
   const ps=newSteps(), pp=newPays();
   return `<form class="panel" id="rvForm" style="padding-top:20px;padding-bottom:90px">

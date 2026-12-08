@@ -72,7 +72,7 @@ function foodExact(q){q=nrm(q);if(FALIAS.some(([p])=>(' '+q+' ').includes(' '+p+
   const ex=(t,x)=>t.includes(' '+x+' ')||t.includes(' '+x+'s ')||(x.endsWith('s')&&t.includes(' '+x.slice(0,-1)+' '));
   return FIDX.some(([t])=>t.includes(' '+q+' ')||(w.length>0&&w.every(x=>ex(t,x))))}
 const FV={ok:'Oui',prec:'Avec précaution',non:'À éviter',info:'À vérifier'};
-const fCard=f=>`<div class="fcard"><div class="fh"><b>${esc(f[0])}</b><span class="fv ${f[2]}">${FV[f[2]]}</span></div><span>${esc(f[3])}</span>${f[4]?`<a class="small" href="${FSRC[f[4]][1]}" target="_blank" rel="noopener">Source : ${FSRC[f[4]][0]} ↗</a>`:''}</div>`;
+const fCard=f=>`<div class="fcard"><div class="fh"><b>${esc(f[0])}</b><span class="fv ${f[2]}">${FV[f[2]]}</span></div><span>${esc(f[3])}</span>${f[4]?`<a class="small" href="${FSRC[f[4]][1]}" target="_blank" rel="noopener">Source : ${FSRC[f[4]][0]} <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>`:''}</div>`;
 let foodQ='', bcHTML='';
 function foodResHTML(){
   if(nrm(foodQ).length<2)return `<span class="label">Souvent demandés</span><div class="chips">${['Café','Camembert','Sushi','Saumon fumé','Jambon blanc','Thon','Coloration','Huiles essentielles','Vernis à ongles','Crème vergetures'].map(x=>`<button type="button" data-fq="${x}">${x}</button>`).join('')}</div>`;
@@ -99,7 +99,7 @@ function bcAnalyse(P){
   return `<div class="fcard"><div class="fh"><b>${esc(name)}</b><span class="fv ${worst}">${FV[worst]}</span></div>
     ${out.length?out.map(o=>`<span><b style="font-size:15px">${esc(o[0])}</b> · ${esc(o[2])}</span>`).join(''):`<span>Je n'ai rien trouvé dans ses ingrédients qui soit sur la liste des aliments à éviter.</span><span class="small muted">Vérifie quand même l'étiquette : lait cru, cuisson, date limite. Pour un fromage ou une charcuterie, cherche aussi son nom plus haut.</span>`}
     ${ing?'':'<span class="small muted">Ses ingrédients ne sont pas connus : cherche son nom plus haut.</span>'}
-    <span class="small muted">Produit : Open Food Facts. Repères : <a href="${FSRC.a[1]}" target="_blank" rel="noopener">sante.fr ↗</a></span></div>`;
+    <span class="small muted">Produit : Open Food Facts. Repères : <a href="${FSRC.a[1]}" target="_blank" rel="noopener">sante.fr <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a></span></div>`;
 }
 function bcShow(h){bcHTML=h;const b=document.getElementById('bc-res');if(b)b.innerHTML=h}
 async function bcLookup(code){
@@ -111,7 +111,7 @@ async function bcLookup(code){
     if(!j||j.status!==1||!j.product){bcShow(`<div class="fcard"><b>Produit inconnu (${code})</b><span>Je ne le trouve pas. Tape plutôt son nom dans la recherche.</span></div>`);return}
     bcShow(bcAnalyse(j.product));say('Résultat affiché')
   }catch(e){bcShow(window.SEREINE_SITE?'<div class="fcard"><b>Recherche impossible</b><span>Je n\'arrive pas à chercher ce produit. Vérifie ta connexion, ou tape son nom dans la recherche.</span></div>'
-    :`<div class="fcard"><b>Code ${code} bien lu</b><span>Ici, la recherche du produit est bloquée. Elle marche sur le site de Sereine, ou tape le nom du produit dans la recherche.</span><a class="small" href="https://fedy33.github.io/sereine/#manger" target="_blank" rel="noopener">Ouvrir le site de Sereine ↗</a></div>`)}
+    :`<div class="fcard"><b>Code ${code} bien lu</b><span>Ici, la recherche du produit est bloquée. Elle marche sur le site de Sereine, ou tape le nom du produit dans la recherche.</span><a class="small" href="https://fedy33.github.io/sereine/#manger" target="_blank" rel="noopener">Ouvrir le site de Sereine <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a></div>`)}
 }
 let ZX=null;
 function loadZX(){if(ZX)return ZX;ZX=new Promise((ok,ko)=>{if(window.ZXing)return ok(window.ZXing);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';s.onload=()=>ok(window.ZXing);s.onerror=()=>{ZX=null;ko()};document.head.appendChild(s)});return ZX}

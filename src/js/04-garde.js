@@ -85,7 +85,7 @@ function vNounou(){
     ${started?`<section class="sect"><span class="label">Chaque mois</span><div class="list">
       ${ckRow('pjm',pk,"Salaire de "+mName(prev)+" déclaré sur Pajemploi","À faire au début du mois suivant. Une déclaration en retard retarde l'aide de la Caf.")}
       ${ckRow('pjm',mk,"Salaire de "+mName(today)+" déclaré sur Pajemploi","Au début du mois prochain.")}
-    </div><a class="small" href="https://www.pajemploi.urssaf.fr" target="_blank" rel="noopener">Aller sur pajemploi.urssaf.fr ↗</a></section>`:''}
+    </div><a class="small" href="https://www.pajemploi.urssaf.fr" target="_blank" rel="noopener">Aller sur pajemploi.urssaf.fr <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a></section>`:''}
     <section class="sect"><span class="label">Estimer son salaire</span>
       <form class="card" id="nForm" onsubmit="return false">
         <div class="grid2">

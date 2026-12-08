@@ -700,7 +700,7 @@ function vNounou(){
     ${started?`<section class="sect"><span class="label">Chaque mois</span><div class="list">
       ${ckRow('pjm',pk,"Salaire de "+mName(prev)+" déclaré sur Pajemploi","À faire au début du mois suivant. Une déclaration en retard retarde l'aide de la Caf.")}
       ${ckRow('pjm',mk,"Salaire de "+mName(today)+" déclaré sur Pajemploi","Au début du mois prochain.")}
-    </div><a class="small" href="https://www.pajemploi.urssaf.fr" target="_blank" rel="noopener">Aller sur pajemploi.urssaf.fr ↗</a></section>`:''}
+    </div><a class="small" href="https://www.pajemploi.urssaf.fr" target="_blank" rel="noopener">Aller sur pajemploi.urssaf.fr <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a></section>`:''}
     <section class="sect"><span class="label">Estimer son salaire</span>
       <form class="card" id="nForm" onsubmit="return false">
         <div class="grid2">
@@ -828,12 +828,12 @@ function vAccueil(){
     if(first.d<today&&!S.pasEncore[first.id])return `<section class="sect">
     <div class="focus"><span class="label">Ta prochaine démarche</span><h3>${esc(first.t)}</h3>
       <div class="meta"><span class="st ask">À faire dès que tu peux</span><span>· ${esc(first.org)}</span></div>
-      <details class="more"><summary>Comment faire<span class="sr"> : ${esc(first.t)}</span></summary><div class="detail"><span>${esc(first.x)}</span>${first.l?`<a href="${first.l[1]}" target="_blank" rel="noopener">Aller sur ${first.l[0]} ↗</a>`:''}</div></details>
+      <details class="more"><summary>Comment faire<span class="sr"> : ${esc(first.t)}</span></summary><div class="detail"><span>${esc(first.x)}</span>${first.l?`<a href="${first.l[1]}" target="_blank" rel="noopener">Aller sur ${first.l[0]} <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>`:''}</div></details>
       <div class="btns"><button class="btn" type="button" id="done-${first.id}" data-done="${first.id}" style="flex:1" aria-label="C'est fait : ${esc(first.t)}">C'est fait</button><button class="btn ghost" type="button" data-pasencore="${first.id}" style="flex:1" aria-label="Pas encore : ${esc(first.t)}">Pas encore</button></div></div></section>`;
     return `<section class="sect">
     <div class="focus"><span class="label">Ta prochaine démarche</span><h3>${esc(first.t)}</h3>
       <div class="meta"><span class="st ${c}">${l}</span>${c!=='idle'&&first.d>today?`<span>· ${fmt(first.d)}</span>`:''}<span>· ${esc(first.org)}</span></div>
-      <details class="more"><summary>Comment faire<span class="sr"> : ${esc(first.t)}</span></summary><div class="detail"><span>${esc(first.x)}</span>${first.l?`<a href="${first.l[1]}" target="_blank" rel="noopener">Aller sur ${first.l[0]} ↗</a>`:''}</div></details>
+      <details class="more"><summary>Comment faire<span class="sr"> : ${esc(first.t)}</span></summary><div class="detail"><span>${esc(first.x)}</span>${first.l?`<a href="${first.l[1]}" target="_blank" rel="noopener">Aller sur ${first.l[0]} <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>`:''}</div></details>
       ${(L=>L?tplBox('f-'+first.id,L[0],null,L[1]):'')(stepLetter(first))}
       <button class="btn wide" type="button" id="done-${first.id}" data-done="${first.id}">C'est fait</button></div></section>`})()
     :`<section class="sect"><div class="focus"><h3>Tout est fait. Bravo.</h3><p class="muted" style="margin:0">Repose-toi, l'app te préviendra s'il y a du nouveau.</p></div></section>`;
@@ -893,7 +893,7 @@ function stepRow(s){
     <input type="checkbox" class="check" id="st-${s.id}" data-step="${s.id}" ${S.done[s.id]?'checked':''} aria-label="C'est fait : ${esc(s.t)}">
     <div class="body"><span class="title">${esc(s.t)}</span>
       <div class="meta"><span class="st ${c}">${l}</span><span>· ${esc(s.org)}</span>${s.ph==='n'&&!S.birth&&!S.done[s.id]?'<span>· date estimée</span>':''}</div>
-      <details class="more"><summary>Comment faire<span class="sr"> : ${esc(s.t)}</span></summary><div class="detail"><span>${esc(s.x)}</span>${s.l?`<a href="${s.l[1]}" target="_blank" rel="noopener">Aller sur ${s.l[0]} ↗</a>`:''}</div></details>
+      <details class="more"><summary>Comment faire<span class="sr"> : ${esc(s.t)}</span></summary><div class="detail"><span>${esc(s.x)}</span>${s.l?`<a href="${s.l[1]}" target="_blank" rel="noopener">Aller sur ${s.l[0]} <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>`:''}</div></details>
       ${c==='ask'?`<div class="btns" style="margin-top:4px"><button class="btn sm" type="button" id="sd-${s.id}" data-done="${s.id}" aria-label="C'est fait : ${esc(s.t)}">C'est fait</button><button class="btn ghost sm" type="button" id="sp-${s.id}" data-pasencore="${s.id}" aria-label="Pas encore : ${esc(s.t)}">Pas encore</button></div>`:''}
       ${(L=>L?tplBox('s-'+s.id,L[0],null,L[1]):'')(stepLetter(s))}
     </div></div>`;
@@ -921,7 +921,7 @@ function stepGroupsHTML(all){
   const G=[];list.forEach(s=>{const [k,l]=grp(s);let g=G.find(x=>x.k===k);if(!g){g={k,l,a:[]};G.push(g)}g.a.push(s)});
   G.sort((a,b)=>a.k<b.k?-1:1);
   return `${G.length?G.map(g=>`<section class="sect" style="gap:10px"><h3 class="mo">${g.l}</h3><div class="tcards">${g.a.map(stepRow).join('')}</div></section>`).join(''):'<div class="focus"><h3>Tout est fait. Bravo.</h3></div>'}
-    ${short?`<button class="btn ghost wide" type="button" id="st-more" data-stmore="1">Voir les ${todoAll.length-showN} autres</button>`:''}`;
+    ${short?`<button class="btn ghost wide" type="button" id="st-more" data-stmore="1">${(todoAll.length-showN)===1?"Voir l'autre":"Voir les "+(todoAll.length-showN)+" autres"}</button>`:''}`;
 }
 function vDemarches(){
   const all=steps();
@@ -1019,8 +1019,8 @@ function nearItem(x,d,key){const fol=S.garde.some(g=>g.name===x[0]);return `<div
       <div class="meta"><span>${NT[x[6]]}</span>${d<999?`<span>· ${d<1?'moins de 1 km':d.toFixed(1).replace('.',',')+' km'}</span>`:''}</div>
       <span class="small muted">${esc(x[1])}</span>${x[8]?`<span class="small">${esc(x[8])}</span>`:''}
       <div class="btns" style="margin-top:4px">
-        <a class="btn ghost sm" href="${mapQ(x)}" target="_blank" rel="noopener">Téléphone ↗</a>
-        <a class="btn ghost sm" href="${mapD(x)}" target="_blank" rel="noopener">Itinéraire ↗</a>
+        <a class="btn ghost sm" href="${mapQ(x)}" target="_blank" rel="noopener">Téléphone <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
+        <a class="btn ghost sm" href="${mapD(x)}" target="_blank" rel="noopener">Itinéraire <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
         ${x[6]==='rpe'?'':fol?'<span class="st ok" style="align-self:center">Suivie</span>':`<button class="lnk" type="button" id="nf-${key}" data-follow="${key}">+ Suivre</button>`}
       </div></div></div>`}
 function followNear(f){const x=f[0]==='a'?(nearAll[+f.slice(1)]||[])[0]:nearShown[+f];if(x){S.garde.push({id:'g'+Date.now(),name:x[0],type:NT2G[x[6]],status:'À contacter',relance:iso(add(today,14))});save();render();say('Ajoutée à tes gardes')}}
@@ -1048,7 +1048,7 @@ function initLeaf(){
     /* Zone de toucher plus grande, invisible : c'est elle qui ouvre la fiche */
     L.circleMarker([x[4],x[5]],{radius:22,opacity:0,fillOpacity:0})
      .bindPopup(`<div class="pop"><b>${esc(x[0])}</b><br><span>${NT[x[6]]} · ${d<1?'moins de 1 km':d.toFixed(1).replace('.',',')+' km'}</span><br><span>${esc(x[1])}</span>${x[8]?`<br><span>${esc(x[8])}</span>`:''}
-       <div class="btns" style="margin-top:8px"><a class="btn ghost sm" href="${mapQ(x)}" target="_blank" rel="noopener">Téléphone ↗</a><a class="btn ghost sm" href="${mapD(x)}" target="_blank" rel="noopener">Itinéraire ↗</a>${x[6]==='rpe'||S.garde.some(g=>g.name===x[0])?'':`<button class="lnk" type="button" data-follow="a${j}">+ Suivre</button>`}</div></div>`,{maxWidth:260}).addTo(LM);
+       <div class="btns" style="margin-top:8px"><a class="btn ghost sm" href="${mapQ(x)}" target="_blank" rel="noopener">Téléphone <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a><a class="btn ghost sm" href="${mapD(x)}" target="_blank" rel="noopener">Itinéraire <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>${x[6]==='rpe'||S.garde.some(g=>g.name===x[0])?'':`<button class="lnk" type="button" data-follow="a${j}">+ Suivre</button>`}</div></div>`,{maxWidth:260}).addTo(LM);
   });
   LM.on('popupopen',e=>{const el=e.popup.getElement();if(el)el.querySelectorAll('[data-follow]').forEach(b=>b.addEventListener('click',()=>followNear(b.dataset.follow)))});
   setTimeout(()=>LM&&LM.invalidateSize(),50);
@@ -1088,10 +1088,10 @@ function nearLinks(){
   if(!ok)return '<p class="small muted" style="margin:0">Tape tes 5 chiffres pour voir les gardes autour de toi.</p>';
   const m=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q+' '+cp);
   return `<div class="btns">
-    <a class="btn ghost sm" href="https://monenfant.fr" target="_blank" rel="noopener">Chercher sur monenfant.fr ↗</a>
-    <a class="btn ghost sm" href="${m('crèche')}" target="_blank" rel="noopener">Crèches sur la carte ↗</a>
-    <a class="btn ghost sm" href="${m('micro-crèche')}" target="_blank" rel="noopener">Micro-crèches ↗</a>
-    <a class="btn ghost sm" href="${m('relais petite enfance')}" target="_blank" rel="noopener">Relais Petite Enfance ↗</a>
+    <a class="btn ghost sm" href="https://monenfant.fr" target="_blank" rel="noopener">Chercher sur monenfant.fr <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
+    <a class="btn ghost sm" href="${m('crèche')}" target="_blank" rel="noopener">Crèches sur la carte <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
+    <a class="btn ghost sm" href="${m('micro-crèche')}" target="_blank" rel="noopener">Micro-crèches <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
+    <a class="btn ghost sm" href="${m('relais petite enfance')}" target="_blank" rel="noopener">Relais Petite Enfance <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
   </div><p class="small muted" style="margin:8px 0 0">Sur monenfant.fr, tape ${esc(cp)} dans la recherche.</p>`;
 }
 /* Prix d'une crèche : barème national de la Caf 2026 (crèches publiques et associatives). Taux d'effort par heure selon les enfants à charge, ressources entre 814,62 € et 8 500 € par mois. Source : Caf, barème PSU 2026 (11/12/2025). */
@@ -1129,7 +1129,7 @@ function crecheHTML(){
         <span>Le prix est le même quel que soit l'âge de bébé. Plus tu as d'enfants à charge, plus le prix de l'heure baisse.${multi()?' Pour des jumeaux, chaque bébé paie le même prix de l\'heure.':''}</span>
         <span>Les micro-crèches et les crèches privées fixent leurs propres prix. Pour elles, la Caf aide avec « l'aide pour la garde » : regarde l'onglet Argent.</span>
         <span>Les repas et les couches sont en général compris. La crèche te donnera le prix exact.</span>
-        <a href="https://monenfant.fr" target="_blank" rel="noopener">Simuler sur monenfant.fr ↗</a>
+        <a href="https://monenfant.fr" target="_blank" rel="noopener">Simuler sur monenfant.fr <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
       </div></details>
     </section>`;
 }
@@ -1172,7 +1172,7 @@ function vGarde(){
     <section class="card" aria-labelledby="near-t">
       <h3 id="near-t">Près de chez toi</h3>
       <label class="field">Ton code postal<input type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" id="cp" placeholder="Ex. 33000" value="${esc(S.cp||'')}"></label>
-      <a class="btn wide" id="mef-go" href="https://monenfant.fr/que-recherchez-vous" target="_blank" rel="noopener">Voir les places libres sur monenfant.fr ↗</a>
+      <a class="btn wide" id="mef-go" href="https://monenfant.fr/que-recherchez-vous" target="_blank" rel="noopener">Voir les places libres sur monenfant.fr <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
       <p class="small muted" style="margin:-6px 0 0" id="mef-hint">Le site officiel de la Caf. Les nounous agréées y indiquent elles-mêmes leurs places libres. ${/^\d{5}$/.test(S.cp||'')?'Tape '+esc(S.cp)+' dans la recherche.':'Tape ton code postal dans la recherche.'}</p>
       <div id="near-list" aria-live="polite"></div>
       <details class="more"><summary>Chercher aussi ailleurs</summary><div id="near-links">${nearLinks()}</div></details>
@@ -1334,7 +1334,7 @@ function aidesResults(){
     <span class="small muted">${esc(when)}</span>
     <details class="more"><summary>Comment la demander<span class="sr"> : ${esc(t)}</span></summary><div class="detail">
     <p class="how">${esc(how)}</p>
-    ${l?`<a class="small" href="${l[1]}" target="_blank" rel="noopener">Aller sur ${l[0]} ↗</a>`:''}
+    ${l?`<a class="small" href="${l[1]}" target="_blank" rel="noopener">Aller sur ${l[0]} <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>`:''}
     ${tp?tplBox('a-'+tp[0],tp[1]):''}
     </div></details>
   </div></div>`).join('')}</div></details>`;
@@ -1404,7 +1404,7 @@ function vVersements(seg){
       <div class="btns"><button class="btn" type="button" id="bk-ok" data-bkok="1">Valider</button><button class="btn ghost" type="button" id="bk-cancel" data-bkcancel="1">Annuler</button></div></section>`
     :`<section class="sect"><div class="sect-head"><span class="label">C'est arrivé ? (${payLines(pending).length})</span></div>
       <div class="list">${(showAllPend?payLines(pending):payLines(pending).slice(0,3)).map(x=>x.grp?grpRow(x):payRow(x)).join('')}</div>
-      ${payLines(pending).length>3&&!showAllPend?`<button class="iconbtn" style="align-self:flex-start" type="button" id="pend-more" data-pendmore="1">Voir les ${payLines(pending).length-3} autres</button>`:''}
+      ${payLines(pending).length>3&&!showAllPend?`<button class="iconbtn" style="align-self:flex-start" type="button" id="pend-more" data-pendmore="1">${(payLines(pending).length-3)===1?"Voir l'autre":"Voir les "+(payLines(pending).length-3)+" autres"}</button>`:''}
       ${pending.length>1?`<button class="lnk" style="align-self:flex-start" type="button" id="pend-all" data-pendall="1">Tout est arrivé d'un coup (${pending.length})</button>`:''}</section>`):''}
     <section class="sect"><span class="label">Prochains versements</span><div class="list">${next.map(payRow).join('')||'<div class="item muted">Plus aucun versement prévu.</div>'}</div></section>
     <details class="more"><summary>Tu prends le congé de naissance ?</summary><div class="detail">    <div class="field" role="group" aria-labelledby="csn-l"><span id="csn-l">Tu prends le congé de naissance ?</span>
@@ -1575,7 +1575,7 @@ function foodExact(q){q=nrm(q);if(FALIAS.some(([p])=>(' '+q+' ').includes(' '+p+
   const ex=(t,x)=>t.includes(' '+x+' ')||t.includes(' '+x+'s ')||(x.endsWith('s')&&t.includes(' '+x.slice(0,-1)+' '));
   return FIDX.some(([t])=>t.includes(' '+q+' ')||(w.length>0&&w.every(x=>ex(t,x))))}
 const FV={ok:'Oui',prec:'Avec précaution',non:'À éviter',info:'À vérifier'};
-const fCard=f=>`<div class="fcard"><div class="fh"><b>${esc(f[0])}</b><span class="fv ${f[2]}">${FV[f[2]]}</span></div><span>${esc(f[3])}</span>${f[4]?`<a class="small" href="${FSRC[f[4]][1]}" target="_blank" rel="noopener">Source : ${FSRC[f[4]][0]} ↗</a>`:''}</div>`;
+const fCard=f=>`<div class="fcard"><div class="fh"><b>${esc(f[0])}</b><span class="fv ${f[2]}">${FV[f[2]]}</span></div><span>${esc(f[3])}</span>${f[4]?`<a class="small" href="${FSRC[f[4]][1]}" target="_blank" rel="noopener">Source : ${FSRC[f[4]][0]} <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>`:''}</div>`;
 let foodQ='', bcHTML='';
 function foodResHTML(){
   if(nrm(foodQ).length<2)return `<span class="label">Souvent demandés</span><div class="chips">${['Café','Camembert','Sushi','Saumon fumé','Jambon blanc','Thon','Coloration','Huiles essentielles','Vernis à ongles','Crème vergetures'].map(x=>`<button type="button" data-fq="${x}">${x}</button>`).join('')}</div>`;
@@ -1602,7 +1602,7 @@ function bcAnalyse(P){
   return `<div class="fcard"><div class="fh"><b>${esc(name)}</b><span class="fv ${worst}">${FV[worst]}</span></div>
     ${out.length?out.map(o=>`<span><b style="font-size:15px">${esc(o[0])}</b> · ${esc(o[2])}</span>`).join(''):`<span>Je n'ai rien trouvé dans ses ingrédients qui soit sur la liste des aliments à éviter.</span><span class="small muted">Vérifie quand même l'étiquette : lait cru, cuisson, date limite. Pour un fromage ou une charcuterie, cherche aussi son nom plus haut.</span>`}
     ${ing?'':'<span class="small muted">Ses ingrédients ne sont pas connus : cherche son nom plus haut.</span>'}
-    <span class="small muted">Produit : Open Food Facts. Repères : <a href="${FSRC.a[1]}" target="_blank" rel="noopener">sante.fr ↗</a></span></div>`;
+    <span class="small muted">Produit : Open Food Facts. Repères : <a href="${FSRC.a[1]}" target="_blank" rel="noopener">sante.fr <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a></span></div>`;
 }
 function bcShow(h){bcHTML=h;const b=document.getElementById('bc-res');if(b)b.innerHTML=h}
 async function bcLookup(code){
@@ -1614,7 +1614,7 @@ async function bcLookup(code){
     if(!j||j.status!==1||!j.product){bcShow(`<div class="fcard"><b>Produit inconnu (${code})</b><span>Je ne le trouve pas. Tape plutôt son nom dans la recherche.</span></div>`);return}
     bcShow(bcAnalyse(j.product));say('Résultat affiché')
   }catch(e){bcShow(window.SEREINE_SITE?'<div class="fcard"><b>Recherche impossible</b><span>Je n\'arrive pas à chercher ce produit. Vérifie ta connexion, ou tape son nom dans la recherche.</span></div>'
-    :`<div class="fcard"><b>Code ${code} bien lu</b><span>Ici, la recherche du produit est bloquée. Elle marche sur le site de Sereine, ou tape le nom du produit dans la recherche.</span><a class="small" href="https://fedy33.github.io/sereine/#manger" target="_blank" rel="noopener">Ouvrir le site de Sereine ↗</a></div>`)}
+    :`<div class="fcard"><b>Code ${code} bien lu</b><span>Ici, la recherche du produit est bloquée. Elle marche sur le site de Sereine, ou tape le nom du produit dans la recherche.</span><a class="small" href="https://fedy33.github.io/sereine/#manger" target="_blank" rel="noopener">Ouvrir le site de Sereine <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a></div>`)}
 }
 let ZX=null;
 function loadZX(){if(ZX)return ZX;ZX=new Promise((ok,ko)=>{if(window.ZXing)return ok(window.ZXing);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';s.onload=()=>ok(window.ZXing);s.onerror=()=>{ZX=null;ko()};document.head.appendChild(s)});return ZX}
@@ -1779,7 +1779,7 @@ function vRembourse(){
     ${phero('--c-sage','care','Remboursements','Ce qui est remboursé','Tes soins pendant la grossesse et après la naissance, par l\'Assurance maladie.',null)}
     ${REMB.map(([k,t,L])=>`<section class="sect"><h3 class="mo">${k===now?'En ce moment · ':''}${t}</h3><div class="list">${L.map(([n,r,x])=>`<div class="item"><div class="body"><div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline"><span class="title">${n}</span><span class="fv ${r==='70 %'?'prec':'ok'}">${r}</span></div>${x?`<span class="small muted">${x}</span>`:''}</div></div>`).join('')}</div></section>`).join('')}
     <div class="note"><b>Bon à savoir</b><span>Les dépassements d'honoraires ne sont pas remboursés par l'Assurance maladie : ta mutuelle peut les prendre en charge. Demande avant le rendez-vous.</span><span>Pense à déclarer ta grossesse avant la fin du 3e mois : c'est ce qui ouvre ces remboursements.</span></div>
-    <a class="small" href="https://www.ameli.fr/assure/droits-demarches/famille/maternite-paternite-adoption/grossesse" target="_blank" rel="noopener">Tout le détail sur ameli.fr ↗</a>
+    <a class="small" href="https://www.ameli.fr/assure/droits-demarches/famille/maternite-paternite-adoption/grossesse" target="_blank" rel="noopener">Tout le détail sur ameli.fr <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
     <p class="small muted" style="margin:0">Sereine ne remplace pas un avis médical. En cas de grossesse avec complications, d'autres soins peuvent être pris en charge : demande à ta sage-femme ou à ton médecin.</p>
   </div>`;
 }
@@ -1828,10 +1828,10 @@ function vAide(){
     </section>
     <section class="sect"><span class="label">Près de chez toi</span><div class="list">
       <div class="item"><div class="body"><span class="title">PMI de ton département</span><span class="small muted">Puéricultrices et sages-femmes gratuites, visites à la maison possibles. Le numéro est dans ton carnet de santé ou sur le site de ton département.</span></div></div>
-      ${multi()?`<div class="item"><div class="body"><span class="title">Jumeaux et Plus</span><span class="small muted">Associations de parents de jumeaux et plus : entraide, prêt de matériel, conseils.</span><a class="small" href="https://www.jumeaux-et-plus.fr" target="_blank" rel="noopener">jumeaux-et-plus.fr ↗</a></div></div>`:''}
-      <div class="item"><div class="body"><span class="title">Maman Blues</span><span class="small muted">Association de soutien aux mères en difficulté après la naissance.</span><a class="small" href="https://www.maman-blues.fr" target="_blank" rel="noopener">maman-blues.fr ↗</a></div></div>
+      ${multi()?`<div class="item"><div class="body"><span class="title">Jumeaux et Plus</span><span class="small muted">Associations de parents de jumeaux et plus : entraide, prêt de matériel, conseils.</span><a class="small" href="https://www.jumeaux-et-plus.fr" target="_blank" rel="noopener">jumeaux-et-plus.fr <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a></div></div>`:''}
+      <div class="item"><div class="body"><span class="title">Maman Blues</span><span class="small muted">Association de soutien aux mères en difficulté après la naissance.</span><a class="small" href="https://www.maman-blues.fr" target="_blank" rel="noopener">maman-blues.fr <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a></div></div>
     </div></section>
-    ${isFull()?'<button type="button" class="lnk" id="aide-regl" data-go="reglages" style="align-self:flex-start">Mes rappels, mes mails et mes données ›</button>':vConfid()}
+    ${isFull()?'<button type="button" class="lnk" id="aide-regl" data-go="reglages" style="align-self:flex-start">Mes rappels, mes mails et mes données <span aria-hidden="true">›</span></button>':vConfid()}
     <p class="small muted" style="margin:0">Sereine ne remplace pas un avis médical. Tes réponses restent sur ton téléphone.</p>
   </div>`;
 }
@@ -1855,7 +1855,7 @@ const isFull=()=>ready()&&!needsReview();
 const rvSingle=()=>(newSteps().length>0)!==(newPays().length>0)&&!autoG.length;
 /* Liste courte sous chaque question : 3 lignes, le reste se déplie */
 const rvUl=L=>`<ul class="small" style="font-weight:400;margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`;
-const rvList=L=>L.length>4?rvUl(L.slice(0,3))+`<details class="more"><summary>Voir les ${L.length-3} autres</summary>${rvUl(L.slice(3))}</details>`:rvUl(L);
+const rvList=L=>L.length>4?rvUl(L.slice(0,3))+`<details class="more"><summary>${(L.length-3)===1?"Voir l'autre":"Voir les "+(L.length-3)+" autres"}</summary>${rvUl(L.slice(3))}</details>`:rvUl(L);
 function vReview(){
   const ps=newSteps(), pp=newPays();
   return `<form class="panel" id="rvForm" style="padding-top:20px;padding-bottom:90px">

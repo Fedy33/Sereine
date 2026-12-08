@@ -25,7 +25,7 @@ function vRembourse(){
     ${phero('--c-sage','care','Remboursements','Ce qui est remboursé','Tes soins pendant la grossesse et après la naissance, par l\'Assurance maladie.',null)}
     ${REMB.map(([k,t,L])=>`<section class="sect"><h3 class="mo">${k===now?'En ce moment · ':''}${t}</h3><div class="list">${L.map(([n,r,x])=>`<div class="item"><div class="body"><div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline"><span class="title">${n}</span><span class="fv ${r==='70 %'?'prec':'ok'}">${r}</span></div>${x?`<span class="small muted">${x}</span>`:''}</div></div>`).join('')}</div></section>`).join('')}
     <div class="note"><b>Bon à savoir</b><span>Les dépassements d'honoraires ne sont pas remboursés par l'Assurance maladie : ta mutuelle peut les prendre en charge. Demande avant le rendez-vous.</span><span>Pense à déclarer ta grossesse avant la fin du 3e mois : c'est ce qui ouvre ces remboursements.</span></div>
-    <a class="small" href="https://www.ameli.fr/assure/droits-demarches/famille/maternite-paternite-adoption/grossesse" target="_blank" rel="noopener">Tout le détail sur ameli.fr ↗</a>
+    <a class="small" href="https://www.ameli.fr/assure/droits-demarches/famille/maternite-paternite-adoption/grossesse" target="_blank" rel="noopener">Tout le détail sur ameli.fr <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
     <p class="small muted" style="margin:0">Sereine ne remplace pas un avis médical. En cas de grossesse avec complications, d'autres soins peuvent être pris en charge : demande à ta sage-femme ou à ton médecin.</p>
   </div>`;
 }
