@@ -1168,7 +1168,6 @@ function vGarde(){
     ${form}
     ${multi()?`<div class="note"><b>${S.nb} places en même temps</b><span>Dis-le dans chaque demande. Une nounou agréée doit avoir le droit d'accueillir ${S.nb} bébés ensemble : demande-le-lui.</span></div>`:''}
     ${rows?`<section class="sect"><span class="label">Tes gardes</span><div class="list">${rows}</div></section>`:''}
-    ${crecheHTML()}
     <section class="card" aria-labelledby="near-t">
       <h3 id="near-t">Près de chez toi</h3>
       <label class="field">Ton code postal<input type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" id="cp" placeholder="Ex. 33000" value="${esc(S.cp||'')}"></label>
@@ -1178,6 +1177,7 @@ function vGarde(){
       <details class="more"><summary>Chercher aussi ailleurs</summary><div id="near-links">${nearLinks()}</div></details>
       <details class="more"><summary>Comment trouver une place ?</summary><p class="detail" style="margin:0">monenfant.fr est le site officiel de la Caf : il liste les crèches, les nounous agréées (assistantes maternelles) et la garde à domicile. Le Relais Petite Enfance, un service gratuit de ta ville, connaît aussi les nounous qui ont de la place. Pour une crèche, la demande se fait à la mairie : demande la date de la prochaine commission, la réunion où les places sont attribuées.</p></details>
     </section>
+    ${crecheHTML()}
   </div>`;
 }
 
