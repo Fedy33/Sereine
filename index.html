@@ -361,6 +361,10 @@ h3.mo{font-family:var(--body);font-size:14px;font-weight:700;letter-spacing:.04e
 /* Tour du 6/12 (3) : « Mes dates » collée en bas, liens assez grands pour le doigt */
 .sheet .inner{margin:0}
 .panel>a.small{display:inline-flex;align-items:center;min-height:44px}
+/* Tour du 8/12 : même point doré pour « À faire dès que tu peux », bandeaux d'onglet sans carré d'icône sur téléphone */
+.st.ask::before{background:var(--soon)}
+.phero{padding:24px}
+@media (max-width:420px){.phero .pi{display:none}}
 </style>
 
 <div class="app" id="app">
@@ -464,12 +468,14 @@ const jobName=()=>{const j=JOBL.find(x=>x[0]===jobK());return j?j[1].replace(/ \
 const JOBS_SHORT=[['sal','Salariée'],['fp','Fonctionnaire'],['ind','Indépendante'],['micro','Micro-entrepreneuse'],['agri','Agricultrice'],['cho','Au chômage'],['sans','Sans emploi'],['','Je ne sais pas']];
 const jobOpts=v=>`<option value="" ${v?'':'selected'}>Je ne sais pas encore</option>`+JOBL.map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('');
 const IJF=65.84, AFRM=4005;
+/* Plafond de la Sécurité sociale : 4 005 €/mois en 2026, 4 075 €/mois dès le 1/1/2027 (arrêté du 18/11/2026, JO du 28/11/2026, Légifrance). Indemnité maximale 104,02 €/jour gardée tant qu'ameli.fr n'a pas publié celle de 2027. */
+const PSS=today>=new Date(2027,0,1)?4075:4005;
 const JOBL2={sal:'Salarié·e (CDI, CDD, intérim…)',fp:'Fonctionnaire ou contractuel·le du public',ind:'Indépendant·e (artisan, commerçant, libéral)',micro:'Micro-entrepreneur·se (auto-entrepreneur)',agri:'Agriculteur·rice (MSA)',cho:"Demandeur·se d'emploi (France Travail)",sans:'Sans emploi, étudiant·e ou au foyer'};
 const jobOpts2=v=>`<option value="" ${v?'':'selected'}>Je ne sais pas encore / pas de second parent</option>`+JOBL.map(([k])=>`<option value="${k}" ${v===k?'selected':''}>${JOBL2[k]}</option>`).join('');
 /* Second parent (service-public.fr F3156, F583, F23890 ; MSA ; vérifiées le 16/11/2026) */
 const job2K=()=>JOBL.some(j=>j[0]===S.job2)?S.job2:'';
 const job2=()=>job2K()||'sal';
-const ijSal=b=>Math.min(104.02,Math.max(11.12,Math.min(b,4005)*3/91.25*0.79));
+const ijSal=b=>Math.min(104.02,Math.max(11.12,Math.min(b,PSS)*3/91.25*0.79));
 const pat=()=>multi()?32:25;
 const SEC={
   sal:{org:"Employeur du second parent",prev:"Au moins 1 mois avant le terme, il ou elle donne la date prévue de naissance à son employeur. Un courrier recommandé évite les malentendus.",
@@ -564,7 +570,7 @@ function stepState(s){
   if(S.done[s.id])return ['ok','Fait'];
   const n=diff(s.d,today);
   /* Date passée depuis plus d'un mois et jamais confirmée : on demande d'abord si c'est déjà fait, sans « En retard » (tour du 4/12) */
-  if(n<0&&URG.includes(s.id)&&n<-30&&!S.pasEncore[s.id])return ['ask','Date conseillée passée ('+fmt(s.d)+')'];
+  if(n<0&&URG.includes(s.id)&&n<-30&&!S.pasEncore[s.id])return ['ask','À faire dès que tu peux'];
   if(n<0)return URG.includes(s.id)?['late','En retard']:['soon','À faire maintenant'];
   if(n<=14)return ['soon',n===0?"Aujourd'hui":'Dans '+n+' jour'+(n>1?'s':'')];
   if(s.id==='conge'||s.id==='fin')return ['idle','Le '+fmt(s.d)];
@@ -820,7 +826,7 @@ function vAccueil(){
     /* Date passée : on demande d'abord si c'est déjà fait, sans affoler */
     if(first.d<today&&!S.pasEncore[first.id])return `<section class="sect">
     <div class="focus"><span class="label">Ta prochaine démarche</span><h3>${esc(first.t)}</h3>
-      <div class="meta"><span class="st soon">Date conseillée passée (${fmt(first.d)})</span><span>· ${esc(first.org)}</span></div>
+      <div class="meta"><span class="st ask">À faire dès que tu peux</span><span>· ${esc(first.org)}</span></div>
       <details class="more"><summary>Comment faire<span class="sr"> : ${esc(first.t)}</span></summary><div class="detail"><span>${esc(first.x)}</span>${first.l?`<a href="${first.l[1]}" target="_blank" rel="noopener">Aller sur ${first.l[0]} ↗</a>`:''}</div></details>
       <div class="btns"><button class="btn" type="button" id="done-${first.id}" data-done="${first.id}" style="flex:1" aria-label="C'est fait : ${esc(first.t)}">C'est fait</button><button class="btn ghost" type="button" data-pasencore="${first.id}" style="flex:1" aria-label="Pas encore : ${esc(first.t)}">Pas encore</button></div></div></section>`;
     return `<section class="sect">
@@ -866,7 +872,7 @@ function vAccueil(){
   ];
   const TBG={demarches:'--c-sand',argent:'--c-sand',garde:'--c-sand',manger:'--c-sand',bonsplans:'--c-sand'};
   const TX={demarches:!todo.length?'Tout est fait':od?'À faire maintenant':'Prochaine : '+first.t,argent:latePay?(latePay>1?'Versements en retard':'Versement en retard'):pend?'À vérifier':nextP?'Prochain versement':'Aucun versement prévu',garde:nc?'Nounou en congé le '+fmt(parse(nc.from)):rel?pl(rel,'relance')+' à faire':acc?'Une place est obtenue':act>1?'Gardes suivies':act?'Garde suivie':'Ajoute une crèche',manger:'Je peux manger ça ?',bonsplans:'Échantillons gratuits'};
-  const tiles=`<section class="sect" aria-label="Tout ton dossier"><div class="tiles big">${T.map(([g,ic,t,x,dot])=>`<button type="button" class="tile" id="tile-${g}" data-go="${g}" style="background:var(${TBG[g]})"><span class="ic">${ICONS[ic]}</span><b>${t}</b><span class="tx">${dot?`<i class="${dot}" aria-hidden="true"></i>`:''}${esc(TX[g])}</span><span class="tv${V[g]?'':' tva'}" aria-hidden="true">${esc(V[g]||VA[g]||'')}</span><span class="sr">${esc(x)}</span></button>`).join('')}</div></section>`;
+  const tiles=`<section class="sect" aria-label="Tout ton dossier"><div class="tiles big">${T.map(([g,ic,t,x,dot])=>`<button type="button" class="tile" id="tile-${g}" data-go="${g}"${g==='garde'&&!V.garde?' data-empty="1"':''} style="background:var(${TBG[g]})"><span class="ic">${ICONS[ic]}</span><b>${t}</b><span class="tx">${dot?`<i class="${dot}" aria-hidden="true"></i>`:''}${esc(TX[g])}</span><span class="tv${V[g]?'':' tva'}" aria-hidden="true">${esc(V[g]||VA[g]||'')}</span><span class="sr">${esc(x)}</span></button>`).join('')}</div></section>`;
   const endMat=add(B,conge().post*7);
   const csnCard=(!S.csnHide&&!S.done.csn&&today>=add(endMat,-60)&&diff(today,B)<270)?`<button type="button" class="newrow" id="csn-see" data-go="demarches"><span class="tagn">Nouveau</span><span class="wt"><b>Congé de naissance : 1 ou 2 mois en plus</b><span>À demander à ton employeur 1 mois avant</span></span><span class="chev muted" aria-hidden="true">›</span></button>`:'';
   return `<div class="panel">
@@ -1247,7 +1253,7 @@ function matCard(brut,c){
   if(j==='agri')return ['Remplacement pendant ton congé (MSA)','<span class="amt no">La MSA paie ton remplacement</span><span class="small muted">Sinon, '+eur(IJF)+' bruts par jour si personne ne peut te remplacer</span>','Pendant ton congé, au moins 8 semaines.',"Demande-le à la MSA au moins 20 jours avant ton arrêt. Le service de remplacement est payé directement. Si tu embauches toi-même, la MSA rembourse le salaire.",['msa.fr','https://www.msa.fr'],null];
   if(j==='sans')return ['Indemnités de congé maternité','<span class="amt no">Pas pour toi, sans emploi</span><span class="small muted">Sauf si ton dernier emploi salarié s\'est arrêté il y a moins de 12 mois</span>','—',"Dans ce cas, choisis « Demandeuse d'emploi » dans ta situation. Si tu touches le RSA, il continue pendant le congé. La prime de naissance et l'allocation de base ne dépendent pas du travail.",['service-public.fr','https://www.service-public.gouv.fr/particuliers/vosdroits/F2265'],null];
   let a4='<span class="amt">Jusqu\'à 104,02 € par jour</span><span class="small muted">Indique ton salaire brut pour une estimation</span>';
-  if(brut){const d=Math.min(104.02,Math.max(11.12,Math.min(brut,4005)*3/91.25*0.79));a4=`<span class="amt">≈ ${eur(d)} par jour</span><span class="small muted">Soit ≈ ${eur0(d*wk*7)} pour tes ${wk} semaines</span>`}
+  if(brut){const d=Math.min(104.02,Math.max(11.12,Math.min(brut,PSS)*3/91.25*0.79));a4=`<span class="amt">≈ ${eur(d)} par jour</span><span class="small muted">Soit ≈ ${eur0(d*wk*7)} pour tes ${wk} semaines</span>`}
   if(j==='cho')return ['Indemnités de congé maternité',a4,'Tous les 14 jours, pendant ton congé.',"Tu y as droit si tu touches l'allocation chômage, si tu l'as touchée dans les 12 derniers mois, ou si ton dernier emploi salarié s'est arrêté il y a moins de 12 mois. Elles sont calculées sur tes salaires d'avant le chômage. Ton allocation chômage est mise en pause, sans être perdue.",['francetravail.fr','https://www.francetravail.fr/candidat/vos-droits-et-demarches/vos-changements-de-situation/declarer-un-conge-maternite-a-po.html'],null];
   return ['Indemnités de congé maternité',a4,'Tous les 14 jours, pendant ton congé.',"Ton employeur envoie ton attestation de salaire à l'Assurance maladie. Tu n'as rien à demander, mais rappelle-le-lui.",['ameli.fr','https://www.ameli.fr'],null];
 }
@@ -1302,7 +1308,7 @@ function aidesResults(){
     if(pr)L.push(`<b>${eur0(pr)}</b> à la naissance (prime)`);
     if(ab||af)L.push(`<b>${eur0(ab+af)} par mois</b> environ après la naissance${ab&&af?' (allocation de base et allocations familiales)':ab?' (allocation de base)':' (allocations familiales)'}`);
     const j=job(); const wk=c.pre+c.post;
-    if((j==='sal'||j==='cho')&&brut){const d=Math.min(104.02,Math.max(11.12,Math.min(brut,4005)*3/91.25*0.79));L.push(`<b>≈ ${eur0(d*wk*7)}</b> d'indemnités pendant ton congé maternité`)}
+    if((j==='sal'||j==='cho')&&brut){const d=Math.min(104.02,Math.max(11.12,Math.min(brut,PSS)*3/91.25*0.79));L.push(`<b>≈ ${eur0(d*wk*7)}</b> d'indemnités pendant ton congé maternité`)}
     if(j==='ind')L.push(`<b>≈ ${eur0(AFRM+IJF*wk*7)}</b> pendant ton congé maternité (allocation et indemnités), si tu arrêtes toute la durée`);
     if(j==='fp')L.push('<b>Ton salaire complet</b> pendant ton congé maternité');
     if(j!=='sans'&&j!=='micro')L.push('<b>1 ou 2 mois</b> de congé de naissance par parent'+(j==='sal'||j==='fp'||j==='cho'?', payés 70 % puis 60 %':''));
@@ -1940,7 +1946,7 @@ view.addEventListener('click',e=>{
   const pt=e.target.closest('[data-pt]'); if(pt){nearSel=+pt.dataset.pt;const m=document.getElementById('near-map');if(m){m.innerHTML=nearMapHTML();const q=m.querySelector('[data-pt="'+nearSel+'"]');if(q)q.focus({preventScroll:true})}return}
   const b=e.target.closest('button'); if(!b)return;
   if(b.dataset.opensettings){openSettings()}
-  else if(b.dataset.go){if(b.id==='tile-argent')argView='versements';go(b.dataset.go)}
+  else if(b.dataset.go){if(b.id==='tile-argent')argView='versements';const addG=b.id==='tile-garde'&&b.dataset.empty;go(b.dataset.go);if(addG){gView='find';gAdding=true;render();const i=document.getElementById('g-name');if(i)i.focus()}}
   else if(b.dataset.fq){foodQ=b.dataset.fq;const i=document.getElementById('food-q');if(i){i.value=foodQ;i.focus({preventScroll:true})}const r=document.getElementById('food-res');if(r)r.innerHTML=foodResHTML()}
   else if(b.dataset.bcgo){bcLookup(document.getElementById('bc-code').value)}
   else if(b.dataset.bcphoto){scanStop();const f=document.getElementById('bc-photo');if(f)f.click()}
@@ -2102,6 +2108,7 @@ notifyDue();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifyDue()});
 })();
 </script>
+
 
 
 

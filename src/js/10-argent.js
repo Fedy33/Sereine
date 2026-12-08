@@ -71,7 +71,7 @@ function matCard(brut,c){
   if(j==='agri')return ['Remplacement pendant ton congé (MSA)','<span class="amt no">La MSA paie ton remplacement</span><span class="small muted">Sinon, '+eur(IJF)+' bruts par jour si personne ne peut te remplacer</span>','Pendant ton congé, au moins 8 semaines.',"Demande-le à la MSA au moins 20 jours avant ton arrêt. Le service de remplacement est payé directement. Si tu embauches toi-même, la MSA rembourse le salaire.",['msa.fr','https://www.msa.fr'],null];
   if(j==='sans')return ['Indemnités de congé maternité','<span class="amt no">Pas pour toi, sans emploi</span><span class="small muted">Sauf si ton dernier emploi salarié s\'est arrêté il y a moins de 12 mois</span>','—',"Dans ce cas, choisis « Demandeuse d'emploi » dans ta situation. Si tu touches le RSA, il continue pendant le congé. La prime de naissance et l'allocation de base ne dépendent pas du travail.",['service-public.fr','https://www.service-public.gouv.fr/particuliers/vosdroits/F2265'],null];
   let a4='<span class="amt">Jusqu\'à 104,02 € par jour</span><span class="small muted">Indique ton salaire brut pour une estimation</span>';
-  if(brut){const d=Math.min(104.02,Math.max(11.12,Math.min(brut,4005)*3/91.25*0.79));a4=`<span class="amt">≈ ${eur(d)} par jour</span><span class="small muted">Soit ≈ ${eur0(d*wk*7)} pour tes ${wk} semaines</span>`}
+  if(brut){const d=Math.min(104.02,Math.max(11.12,Math.min(brut,PSS)*3/91.25*0.79));a4=`<span class="amt">≈ ${eur(d)} par jour</span><span class="small muted">Soit ≈ ${eur0(d*wk*7)} pour tes ${wk} semaines</span>`}
   if(j==='cho')return ['Indemnités de congé maternité',a4,'Tous les 14 jours, pendant ton congé.',"Tu y as droit si tu touches l'allocation chômage, si tu l'as touchée dans les 12 derniers mois, ou si ton dernier emploi salarié s'est arrêté il y a moins de 12 mois. Elles sont calculées sur tes salaires d'avant le chômage. Ton allocation chômage est mise en pause, sans être perdue.",['francetravail.fr','https://www.francetravail.fr/candidat/vos-droits-et-demarches/vos-changements-de-situation/declarer-un-conge-maternite-a-po.html'],null];
   return ['Indemnités de congé maternité',a4,'Tous les 14 jours, pendant ton congé.',"Ton employeur envoie ton attestation de salaire à l'Assurance maladie. Tu n'as rien à demander, mais rappelle-le-lui.",['ameli.fr','https://www.ameli.fr'],null];
 }
@@ -126,7 +126,7 @@ function aidesResults(){
     if(pr)L.push(`<b>${eur0(pr)}</b> à la naissance (prime)`);
     if(ab||af)L.push(`<b>${eur0(ab+af)} par mois</b> environ après la naissance${ab&&af?' (allocation de base et allocations familiales)':ab?' (allocation de base)':' (allocations familiales)'}`);
     const j=job(); const wk=c.pre+c.post;
-    if((j==='sal'||j==='cho')&&brut){const d=Math.min(104.02,Math.max(11.12,Math.min(brut,4005)*3/91.25*0.79));L.push(`<b>≈ ${eur0(d*wk*7)}</b> d'indemnités pendant ton congé maternité`)}
+    if((j==='sal'||j==='cho')&&brut){const d=Math.min(104.02,Math.max(11.12,Math.min(brut,PSS)*3/91.25*0.79));L.push(`<b>≈ ${eur0(d*wk*7)}</b> d'indemnités pendant ton congé maternité`)}
     if(j==='ind')L.push(`<b>≈ ${eur0(AFRM+IJF*wk*7)}</b> pendant ton congé maternité (allocation et indemnités), si tu arrêtes toute la durée`);
     if(j==='fp')L.push('<b>Ton salaire complet</b> pendant ton congé maternité');
     if(j!=='sans'&&j!=='micro')L.push('<b>1 ou 2 mois</b> de congé de naissance par parent'+(j==='sal'||j==='fp'||j==='cho'?', payés 70 % puis 60 %':''));

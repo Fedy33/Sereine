@@ -43,7 +43,7 @@ view.addEventListener('click',e=>{
   const pt=e.target.closest('[data-pt]'); if(pt){nearSel=+pt.dataset.pt;const m=document.getElementById('near-map');if(m){m.innerHTML=nearMapHTML();const q=m.querySelector('[data-pt="'+nearSel+'"]');if(q)q.focus({preventScroll:true})}return}
   const b=e.target.closest('button'); if(!b)return;
   if(b.dataset.opensettings){openSettings()}
-  else if(b.dataset.go){if(b.id==='tile-argent')argView='versements';go(b.dataset.go)}
+  else if(b.dataset.go){if(b.id==='tile-argent')argView='versements';const addG=b.id==='tile-garde'&&b.dataset.empty;go(b.dataset.go);if(addG){gView='find';gAdding=true;render();const i=document.getElementById('g-name');if(i)i.focus()}}
   else if(b.dataset.fq){foodQ=b.dataset.fq;const i=document.getElementById('food-q');if(i){i.value=foodQ;i.focus({preventScroll:true})}const r=document.getElementById('food-res');if(r)r.innerHTML=foodResHTML()}
   else if(b.dataset.bcgo){bcLookup(document.getElementById('bc-code').value)}
   else if(b.dataset.bcphoto){scanStop();const f=document.getElementById('bc-photo');if(f)f.click()}

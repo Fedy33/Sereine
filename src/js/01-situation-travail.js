@@ -7,12 +7,14 @@ const jobName=()=>{const j=JOBL.find(x=>x[0]===jobK());return j?j[1].replace(/ \
 const JOBS_SHORT=[['sal','Salariée'],['fp','Fonctionnaire'],['ind','Indépendante'],['micro','Micro-entrepreneuse'],['agri','Agricultrice'],['cho','Au chômage'],['sans','Sans emploi'],['','Je ne sais pas']];
 const jobOpts=v=>`<option value="" ${v?'':'selected'}>Je ne sais pas encore</option>`+JOBL.map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('');
 const IJF=65.84, AFRM=4005;
+/* Plafond de la Sécurité sociale : 4 005 €/mois en 2026, 4 075 €/mois dès le 1/1/2027 (arrêté du 18/11/2026, JO du 28/11/2026, Légifrance). Indemnité maximale 104,02 €/jour gardée tant qu'ameli.fr n'a pas publié celle de 2027. */
+const PSS=today>=new Date(2027,0,1)?4075:4005;
 const JOBL2={sal:'Salarié·e (CDI, CDD, intérim…)',fp:'Fonctionnaire ou contractuel·le du public',ind:'Indépendant·e (artisan, commerçant, libéral)',micro:'Micro-entrepreneur·se (auto-entrepreneur)',agri:'Agriculteur·rice (MSA)',cho:"Demandeur·se d'emploi (France Travail)",sans:'Sans emploi, étudiant·e ou au foyer'};
 const jobOpts2=v=>`<option value="" ${v?'':'selected'}>Je ne sais pas encore / pas de second parent</option>`+JOBL.map(([k])=>`<option value="${k}" ${v===k?'selected':''}>${JOBL2[k]}</option>`).join('');
 /* Second parent (service-public.fr F3156, F583, F23890 ; MSA ; vérifiées le 16/11/2026) */
 const job2K=()=>JOBL.some(j=>j[0]===S.job2)?S.job2:'';
 const job2=()=>job2K()||'sal';
-const ijSal=b=>Math.min(104.02,Math.max(11.12,Math.min(b,4005)*3/91.25*0.79));
+const ijSal=b=>Math.min(104.02,Math.max(11.12,Math.min(b,PSS)*3/91.25*0.79));
 const pat=()=>multi()?32:25;
 const SEC={
   sal:{org:"Employeur du second parent",prev:"Au moins 1 mois avant le terme, il ou elle donne la date prévue de naissance à son employeur. Un courrier recommandé évite les malentendus.",

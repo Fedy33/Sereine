@@ -113,3 +113,7 @@ h3.mo{font-family:var(--body);font-size:14px;font-weight:700;letter-spacing:.04e
 /* Tour du 6/12 (3) : « Mes dates » collée en bas, liens assez grands pour le doigt */
 .sheet .inner{margin:0}
 .panel>a.small{display:inline-flex;align-items:center;min-height:44px}
+/* Tour du 8/12 : même point doré pour « À faire dès que tu peux », bandeaux d'onglet sans carré d'icône sur téléphone */
+.st.ask::before{background:var(--soon)}
+.phero{padding:24px}
+@media (max-width:420px){.phero .pi{display:none}}
