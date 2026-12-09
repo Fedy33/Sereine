@@ -20,7 +20,7 @@ function renderTabs(){
   const badges={accueil:toAsk().length,demarches:dueSteps,argent:latePay,garde:relanceDue().length};
   const soft={accueil:1,garde:1,demarches:lateSteps?0:1};
   document.getElementById('tabs').innerHTML=TABS.map(([id,lab,ic])=>
-    `<button type="button" id="tab-${id}" data-tab="${id}" ${tab===id?'aria-current="page"':''}><span class="ic">${ICONS[ic]}${badges[id]?`<span class="pip${soft[id]?' soft':''}"></span>`:''}</span>${lab}${badges[id]?`<span class="sr"> (${badges[id]} à voir)</span>`:''}</button>`).join('');
+    `<button type="button" id="tab-${id}" data-tab="${id}" ${tab===id?'aria-current="page"':''}><span class="ic">${ICONS[ic]}${badges[id]?`<span class="pip${soft[id]?' soft':''}"></span>`:''}</span><span class="tlab">${lab}</span>${badges[id]?`<span class="sr"> (${badges[id]} à voir)</span>`:''}</button>`).join('');
 }
 function go(t){scanStop();{const te=document.getElementById('toast');if(te&&!te.hidden){te.hidden=true;clearTimeout(toastT);toastUndo=null}}tab=t;try{history.replaceState(null,'','#'+tab)}catch(_){location.hash=tab}render();window.scrollTo(0,0);/* Le focus va au titre de l'écran : la lecture vocale commence par le contenu (tour du 4/12) */const hd=document.querySelector('#view h1,#view h2');if(hd){hd.tabIndex=-1;hd.focus({preventScroll:true})}else{const tb=document.getElementById('tab-'+t);if(tb)tb.focus({preventScroll:true})}say(t==='aide'?'Aide':t==='reglages'?'Mes réglages':t==='suivi'?'Mon suivi':t==='rembourse'?'Ce qui est remboursé':t==='bonsplans'?'Bons plans':(TABS.find(x=>x[0]===t)||[])[1]||'')}
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)go(b.dataset.tab)});

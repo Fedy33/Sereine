@@ -102,6 +102,7 @@ function render(){
   const a=document.activeElement; const inView=!!(a&&a!==document.body&&document.getElementById('view').contains(a)); const fid=inView&&a.id?a.id:null;
   const on=ready(); const rv=on&&needsReview(); const full=on&&!rv;
   document.getElementById('app').classList.toggle('onb',!full);
+  document.body.classList.toggle('is-home',full&&tab==='accueil');
   document.getElementById('tabbar').hidden=!full;
   document.getElementById('openSettings').hidden=!full;
   if(full)helpPre=false;
