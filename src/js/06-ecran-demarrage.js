@@ -1,6 +1,6 @@
 /* ---------- Écran de démarrage ---------- */
 let onb={nb:1,dpa:'',birth:'',rank:0,born:false};
-function keepOnb(){const g=id=>document.getElementById(id);if(g('o-rank'))onb.rank=+g('o-rank').value;if(g('o-birth'))onb.birth2=g('o-birth').value;if(g('o-sa'))onb.sa=g('o-sa').value;if(g('o-dpa'))onb.dpa=g('o-dpa').value;if(g('o-ddr'))onb.ddr=g('o-ddr').value;if(g('o-unk'))onb.open=g('o-unk').open;if(g('o-more'))onb.more=g('o-more').open}
+function keepOnb(){const g=id=>document.getElementById(id);if(g('o-rank'))onb.rank=+g('o-rank').value;if(g('o-birth'))onb.birth2=g('o-birth').value;if(g('o-sa'))onb.sa=g('o-sa').value;if(g('o-dpa'))onb.dpa=g('o-dpa').value;if(g('o-ddr'))onb.ddr=g('o-ddr').value;if(g('o-unk'))onb.open=g('o-unk').open;if(g('o-ddr-d'))onb.ddrOpen=g('o-ddr-d').open;if(g('o-more'))onb.more=g('o-more').open}
 function saField(){return `<label class="field">Tu en es à combien de semaines ?${onb.nb>=2?'':' (facultatif)'}<input type="number" inputmode="numeric" id="o-sa" min="3" max="42" step="1" placeholder="Ex. 13" value="${esc(onb.sa||'')}">
           <span class="hint">Le nombre de semaines donné par ta sage-femme ou ton médecin.${onb.nb>=2?' Avec des jumeaux, la date prévue est souvent plus tôt : ce chiffre rend le calcul juste.':''}</span></label>`}
 function vOnboarding(){
@@ -14,9 +14,10 @@ function vOnboarding(){
       ${!onb.born&&onb.nb>=2?saField():''}
       ${onb.born?'':`<details class="more" id="o-unk" ${onb.open?'open':''}><summary>Je ne connais pas ma date</summary>
         <div class="detail" style="gap:14px">
-          <label class="field">Premier jour de tes dernières règles<input type="date" id="o-ddr" value="${onb.ddr||''}"></label>
-          <div class="field" role="group" aria-labelledby="o-m-l"><span id="o-m-l">Ou : tu es enceinte de combien de mois ?</span>
+          <div class="field" role="group" aria-labelledby="o-m-l"><span id="o-m-l">Tu es enceinte de combien de mois ?</span>
             <div class="choices" style="grid-template-columns:repeat(5,1fr)">${[1,2,3,4,5,6,7,8,9].map(m=>`<button type="button" id="o-m-${m}" data-onb-m="${m}" aria-pressed="${onb.m===m}" style="min-height:48px">${m}</button>`).join('')}</div></div>
+          <details class="more" id="o-ddr-d" ${onb.ddrOpen||onb.ddr?'open':''}><summary>Je connais la date de mes dernières règles</summary>
+            <label class="field">Premier jour de tes dernières règles<input type="date" id="o-ddr" value="${onb.ddr||''}"></label></details>
           <span class="hint">On calcule une date approximative. Tu pourras la corriger dans « Mes dates » après ta prochaine échographie.</span>
         </div></details>`}
       ${onb.past?`<div class="note" role="alert"><b>Ta date est déjà passée</b><span>Le ${fmtL(parse(onb.past))}, c'est avant aujourd'hui. ${onb.nb>=2?'Tes bébés sont déjà nés\u00a0?':'Ton bébé est déjà né\u00a0?'}</span><div class="btns"><button class="btn sm" type="button" id="o-past-y" data-onb-past="y">${onb.nb>=2?'Oui, ils sont nés':'Oui, mon bébé est né'}</button><button class="btn ghost sm" type="button" id="o-past-n" data-onb-past="n">Non, ma date est bonne</button></div></div>`:''}

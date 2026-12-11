@@ -35,7 +35,7 @@ function stepGroupsHTML(all){
   const G=[];list.forEach(s=>{const [k,l]=grp(s);let g=G.find(x=>x.k===k);if(!g){g={k,l,a:[]};G.push(g)}g.a.push(s)});
   G.sort((a,b)=>a.k<b.k?-1:1);
   return `${G.length?G.map(g=>`<section class="sect" style="gap:10px"><h3 class="mo">${g.l}</h3><div class="tcards">${g.a.map(stepRow).join('')}</div></section>`).join(''):'<div class="focus"><h3>Tout est fait. Bravo.</h3></div>'}
-    ${short?`<button class="btn ghost wide" type="button" id="st-more" data-stmore="1">${(todoAll.length-showN)===1?"Voir l'autre":"Voir les "+(todoAll.length-showN)+" autres"}</button>`:''}`;
+    ${short?`<button class="btn ghost wide" type="button" id="st-more" data-stmore="1">Voir toutes mes démarches</button>`:''}`;
 }
 function vDemarches(){
   const all=steps();
@@ -45,7 +45,7 @@ function vDemarches(){
   const doneN=all.filter(s=>S.done[s.id]).length;
   const title=doneN===all.length?'Tout est fait. Bravo':doneN?'Tu avances bien':dueN>1?'Une chose à la fois':'On commence doucement';
   return `<div class="panel">
-    ${phero('--c-sand','steps','Démarches',title,(doneN?doneN+' sur '+all.length+' faites':all.length+' démarches en tout')+(dueN?' · '+dueN+' à faire maintenant'+(short?', voici les 3 premières':''):short?' · voici les 3 prochaines':''),doneN/all.length*100)}
+    ${phero('--c-sand','steps','Démarches',title,dueN?dueN+' à faire maintenant':doneN?doneN+' sur '+all.length+' faites':'Rien ne presse aujourd\'hui',doneN/all.length*100)}
     <div class="choices seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Afficher"><button type="button" id="sf-todo" data-sf="todo" aria-pressed="${stepFilter==='todo'}" style="min-height:48px">À faire</button><button type="button" id="sf-all" data-sf="all" aria-pressed="${stepFilter==='all'}" style="min-height:48px">Toutes</button></div>
     <label class="sr" for="st-q">Chercher une démarche</label>
     <input type="search" class="fq st-q" id="st-q" placeholder="Ex. carte Vitale, crèche, congé" autocomplete="off" enterkeyhint="search" value="${esc(stepQ)}">
