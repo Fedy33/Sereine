@@ -414,6 +414,22 @@ nav.tabs button[aria-current="page"] .tlab{position:static;width:auto;height:aut
 nav.tabs .ic,nav.tabs button[aria-current="page"] .ic{width:auto;height:auto;background:none;color:inherit}
 nav.tabs .pip{top:-2px;right:-4px}
 @media (max-width:359px){nav.tabs{left:8px;right:8px}nav.tabs button[aria-current="page"]{padding:0 12px}}
+/* Tour du 11/12 : le nom de chaque onglet visible sous son icône ; menu bien visible en mode sombre */
+nav.tabs .in{height:68px}
+nav.tabs button,nav.tabs button[aria-current="page"]{flex:1 1 0;flex-direction:column;gap:2px;height:60px;padding:0;border-radius:16px;background:transparent;font-size:13px;letter-spacing:-.01em;min-width:0}
+nav.tabs button .tlab,nav.tabs button[aria-current="page"] .tlab{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:nowrap;line-height:1.2}
+nav.tabs .ic{width:52px;height:30px;border-radius:15px;display:grid;place-items:center}
+nav.tabs button[aria-current="page"] .ic{width:52px;height:30px;background:var(--accent-soft);color:var(--accent-ink)}
+nav.tabs button[aria-current="page"]{color:var(--accent-ink);font-weight:700}
+nav.tabs .pip{top:0;right:8px}
+nav.tabs #tab-demarches{flex-grow:1.4}
+@media (max-width:359px){nav.tabs{padding:0 4px}nav.tabs .in{gap:0}}
+@media (max-width:359px){nav.tabs button,nav.tabs button[aria-current="page"]{font-size:12px;padding:0}nav.tabs .ic,nav.tabs button[aria-current="page"] .ic{width:44px}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) nav.tabs{background:color-mix(in srgb,#2A241F 96%,transparent);box-shadow:0 0 0 1px var(--line),0 12px 30px rgba(0,0,0,.5)}:root:not([data-theme="light"]) nav.tabs button[aria-current="page"] .ic{background:#3A3129}}
+:root[data-theme="dark"] nav.tabs{background:color-mix(in srgb,#2A241F 96%,transparent);box-shadow:0 0 0 1px var(--line),0 12px 30px rgba(0,0,0,.5)}
+:root[data-theme="dark"] nav.tabs button[aria-current="page"] .ic{background:#3A3129}
+.app{padding-block-end:calc(112px + env(safe-area-inset-bottom,0px))}
+.app.onb{padding-block-end:32px}
 </style>
 
 <div class="app" id="app">
@@ -666,6 +682,8 @@ function askCard(p){
 const STATUSES=['À contacter','Dossier envoyé','Visite prévue',"Liste d'attente",'Acceptée','Refusée'];
 const TYPES=['Crèche','Micro-crèche','Assistante maternelle','Garde à domicile','Autre'];
 const activeGarde=()=>S.garde.filter(g=>g.status!=='Refusée'&&g.status!=='Acceptée');
+let crOpen=false;
+document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='cr-det')crOpen=e.target.open},true);
 let gAdding=false, gType='Crèche', gView='find';
 const gSeg=()=>`<div class="choices seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Section"><button type="button" id="gv-find" data-gv="find" aria-pressed="${gView==='find'}">Trouver une garde</button><button type="button" id="gv-nounou" data-gv="nounou" aria-pressed="${gView==='nounou'}">Ma nounou</button></div>`;
 const ckRow=(key,id,t,x)=>`<div class="item ${S[key][id]?'done':''}"><input type="checkbox" class="check" id="${key}-${id}" data-ck="${key}" data-ckid="${id}" ${S[key][id]?'checked':''}><div class="body"><label class="title" for="${key}-${id}">${t}</label>${x?`<span class="small muted">${x}</span>`:''}</div></div>`;
@@ -1167,6 +1185,7 @@ function crecheHTML(){
   return `<section class="card" aria-labelledby="cr-t">
       <h3 id="cr-t">Combien coûte une crèche ?</h3>
       <p class="small muted" style="margin:0">Le prix dépend des revenus de ton foyer. Il est le même dans toutes les crèches publiques et associatives de France.</p>
+      <details class="more" id="cr-det"${crOpen?' open':''}><summary>Combien ça va me coûter ? <span aria-hidden="true">›</span></summary><div class="detail" style="gap:14px">
       <label class="field">Revenus de ton foyer en 2024 (en € sur l'année)<input type="number" inputmode="numeric" id="cr-rev" min="0" step="100" placeholder="Ex. 42000" value="${revOk?esc(A.rev):''}">
         <span class="hint">Sur ton avis d'impôt 2025 : la ligne « revenu net imposable ». En couple, additionne les deux.</span></label>
       <div class="grid2">
@@ -1174,6 +1193,7 @@ function crecheHTML(){
         <label class="field">Semaines par an<input type="number" inputmode="numeric" id="cr-w" min="1" max="52" step="1" value="${esc(C.w||45)}"></label>
       </div>
       <div id="cr-res" aria-live="polite">${crResHTML()}</div>
+      </div></details>
       <details class="more"><summary>Bon à savoir</summary><div class="detail">
         <span>Le prix est le même quel que soit l'âge de bébé. Plus tu as d'enfants à charge, plus le prix de l'heure baisse.${multi()?' Pour des jumeaux, chaque bébé paie le même prix de l\'heure.':''}</span>
         <span>Les micro-crèches et les crèches privées fixent leurs propres prix. Pour elles, la Caf aide avec « l'aide pour la garde » : regarde l'onglet Argent.</span>
@@ -1313,7 +1333,7 @@ function aidesResults(){
   const {dpa,B,born}=refs(); const c=conge(); const pat=multi()?32:25;
   const bb=S.nb===2?'des jumeaux':S.nb>=3?'des triplés':'un bébé';
   const R=[];
-  const need=aCalc?'<span class="amt no">Choisis ta situation et indique tes revenus plus bas</span>':'<span class="amt no">Montant après le calcul</span>'; const known=!!A.sit&&rev!==null;
+  const need=aCalc?'<span class="amt no">Choisis ta situation et indique tes revenus plus bas</span>':'<button type="button" class="lnk" data-acalc="1" style="align-self:flex-start;padding:0">Voir mon montant <span aria-hidden="true">›</span></button>'; const known=!!A.sit&&rev!==null;
   /* Prime */
   let a1=need; if(known){const pp=plaf('partiel',n,maj);a1=rev<=pp?`<span class="amt">${eur(1093.08*S.nb)}</span>${S.nb>1?`<span class="small muted">${S.nb} primes de 1 093,08 €</span>`:''}`:rev<=pp*1.05?`<span class="amt no">Juste au-dessus du plafond (${eur0(pp)}) : vérifie avec le simulateur de la Caf</span>`:`<span class="amt no">Pas pour toi : plafond de ${eur0(pp)}</span>`}
   R.push(['Prime à la naissance',a1,'Versée au 7e mois de grossesse.',"Ton médecin ou ta sage-femme déclare ta grossesse avant la fin du 3e mois. Ensuite, sur caf.fr, demande la prestation d'accueil du jeune enfant et déclare tes revenus.",['caf.fr','https://www.caf.fr'],['caf',LT.prime()]]);
@@ -2167,6 +2187,7 @@ notifyDue();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifyDue()});
 })();
 </script>
+
 
 
 

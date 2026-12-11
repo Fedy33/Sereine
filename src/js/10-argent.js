@@ -81,7 +81,7 @@ function aidesResults(){
   const {dpa,B,born}=refs(); const c=conge(); const pat=multi()?32:25;
   const bb=S.nb===2?'des jumeaux':S.nb>=3?'des triplés':'un bébé';
   const R=[];
-  const need=aCalc?'<span class="amt no">Choisis ta situation et indique tes revenus plus bas</span>':'<span class="amt no">Montant après le calcul</span>'; const known=!!A.sit&&rev!==null;
+  const need=aCalc?'<span class="amt no">Choisis ta situation et indique tes revenus plus bas</span>':'<button type="button" class="lnk" data-acalc="1" style="align-self:flex-start;padding:0">Voir mon montant <span aria-hidden="true">›</span></button>'; const known=!!A.sit&&rev!==null;
   /* Prime */
   let a1=need; if(known){const pp=plaf('partiel',n,maj);a1=rev<=pp?`<span class="amt">${eur(1093.08*S.nb)}</span>${S.nb>1?`<span class="small muted">${S.nb} primes de 1 093,08 €</span>`:''}`:rev<=pp*1.05?`<span class="amt no">Juste au-dessus du plafond (${eur0(pp)}) : vérifie avec le simulateur de la Caf</span>`:`<span class="amt no">Pas pour toi : plafond de ${eur0(pp)}</span>`}
   R.push(['Prime à la naissance',a1,'Versée au 7e mois de grossesse.',"Ton médecin ou ta sage-femme déclare ta grossesse avant la fin du 3e mois. Ensuite, sur caf.fr, demande la prestation d'accueil du jeune enfant et déclare tes revenus.",['caf.fr','https://www.caf.fr'],['caf',LT.prime()]]);

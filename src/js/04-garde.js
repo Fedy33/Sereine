@@ -2,6 +2,8 @@
 const STATUSES=['À contacter','Dossier envoyé','Visite prévue',"Liste d'attente",'Acceptée','Refusée'];
 const TYPES=['Crèche','Micro-crèche','Assistante maternelle','Garde à domicile','Autre'];
 const activeGarde=()=>S.garde.filter(g=>g.status!=='Refusée'&&g.status!=='Acceptée');
+let crOpen=false;
+document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='cr-det')crOpen=e.target.open},true);
 let gAdding=false, gType='Crèche', gView='find';
 const gSeg=()=>`<div class="choices seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Section"><button type="button" id="gv-find" data-gv="find" aria-pressed="${gView==='find'}">Trouver une garde</button><button type="button" id="gv-nounou" data-gv="nounou" aria-pressed="${gView==='nounou'}">Ma nounou</button></div>`;
 const ckRow=(key,id,t,x)=>`<div class="item ${S[key][id]?'done':''}"><input type="checkbox" class="check" id="${key}-${id}" data-ck="${key}" data-ckid="${id}" ${S[key][id]?'checked':''}><div class="body"><label class="title" for="${key}-${id}">${t}</label>${x?`<span class="small muted">${x}</span>`:''}</div></div>`;

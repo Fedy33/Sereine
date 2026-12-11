@@ -166,3 +166,19 @@ nav.tabs button[aria-current="page"] .tlab{position:static;width:auto;height:aut
 nav.tabs .ic,nav.tabs button[aria-current="page"] .ic{width:auto;height:auto;background:none;color:inherit}
 nav.tabs .pip{top:-2px;right:-4px}
 @media (max-width:359px){nav.tabs{left:8px;right:8px}nav.tabs button[aria-current="page"]{padding:0 12px}}
+/* Tour du 11/12 : le nom de chaque onglet visible sous son icône ; menu bien visible en mode sombre */
+nav.tabs .in{height:68px}
+nav.tabs button,nav.tabs button[aria-current="page"]{flex:1 1 0;flex-direction:column;gap:2px;height:60px;padding:0;border-radius:16px;background:transparent;font-size:13px;letter-spacing:-.01em;min-width:0}
+nav.tabs button .tlab,nav.tabs button[aria-current="page"] .tlab{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:nowrap;line-height:1.2}
+nav.tabs .ic{width:52px;height:30px;border-radius:15px;display:grid;place-items:center}
+nav.tabs button[aria-current="page"] .ic{width:52px;height:30px;background:var(--accent-soft);color:var(--accent-ink)}
+nav.tabs button[aria-current="page"]{color:var(--accent-ink);font-weight:700}
+nav.tabs .pip{top:0;right:8px}
+nav.tabs #tab-demarches{flex-grow:1.4}
+@media (max-width:359px){nav.tabs{padding:0 4px}nav.tabs .in{gap:0}}
+@media (max-width:359px){nav.tabs button,nav.tabs button[aria-current="page"]{font-size:12px;padding:0}nav.tabs .ic,nav.tabs button[aria-current="page"] .ic{width:44px}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) nav.tabs{background:color-mix(in srgb,#2A241F 96%,transparent);box-shadow:0 0 0 1px var(--line),0 12px 30px rgba(0,0,0,.5)}:root:not([data-theme="light"]) nav.tabs button[aria-current="page"] .ic{background:#3A3129}}
+:root[data-theme="dark"] nav.tabs{background:color-mix(in srgb,#2A241F 96%,transparent);box-shadow:0 0 0 1px var(--line),0 12px 30px rgba(0,0,0,.5)}
+:root[data-theme="dark"] nav.tabs button[aria-current="page"] .ic{background:#3A3129}
+.app{padding-block-end:calc(112px + env(safe-area-inset-bottom,0px))}
+.app.onb{padding-block-end:32px}

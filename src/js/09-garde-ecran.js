@@ -174,6 +174,7 @@ function crecheHTML(){
   return `<section class="card" aria-labelledby="cr-t">
       <h3 id="cr-t">Combien coûte une crèche ?</h3>
       <p class="small muted" style="margin:0">Le prix dépend des revenus de ton foyer. Il est le même dans toutes les crèches publiques et associatives de France.</p>
+      <details class="more" id="cr-det"${crOpen?' open':''}><summary>Combien ça va me coûter ? <span aria-hidden="true">›</span></summary><div class="detail" style="gap:14px">
       <label class="field">Revenus de ton foyer en 2024 (en € sur l'année)<input type="number" inputmode="numeric" id="cr-rev" min="0" step="100" placeholder="Ex. 42000" value="${revOk?esc(A.rev):''}">
         <span class="hint">Sur ton avis d'impôt 2025 : la ligne « revenu net imposable ». En couple, additionne les deux.</span></label>
       <div class="grid2">
@@ -181,6 +182,7 @@ function crecheHTML(){
         <label class="field">Semaines par an<input type="number" inputmode="numeric" id="cr-w" min="1" max="52" step="1" value="${esc(C.w||45)}"></label>
       </div>
       <div id="cr-res" aria-live="polite">${crResHTML()}</div>
+      </div></details>
       <details class="more"><summary>Bon à savoir</summary><div class="detail">
         <span>Le prix est le même quel que soit l'âge de bébé. Plus tu as d'enfants à charge, plus le prix de l'heure baisse.${multi()?' Pour des jumeaux, chaque bébé paie le même prix de l\'heure.':''}</span>
         <span>Les micro-crèches et les crèches privées fixent leurs propres prix. Pour elles, la Caf aide avec « l'aide pour la garde » : regarde l'onglet Argent.</span>
