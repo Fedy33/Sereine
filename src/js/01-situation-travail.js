@@ -5,6 +5,8 @@ const job=()=>jobK()||'sal';
 const jobName2=()=>{const k=job2K();return k?JOBL2[k].replace(/ \(.*\)$/,'').replace(/^Fonctionnaire ou contractuel·le du public$/,'fonctionnaire').replace(/^Sans emploi.*/,'sans emploi').replace(/^./,c=>c.toLowerCase()):''};
 const jobName=()=>{const j=JOBL.find(x=>x[0]===jobK());return j?j[1].replace(/ \(.*\)$/,''):''};
 const JOBS_SHORT=[['sal','Salariée'],['fp','Fonctionnaire'],['ind','Indépendante'],['micro','Micro-entrepreneuse'],['agri','Agricultrice'],['cho','Au chômage'],['sans','Sans emploi'],['','Je ne sais pas']];
+/* Tour du 11/12 (3) : sur l'accueil, 3 statuts d'abord, les autres derrière « Autre… » */
+const JOB_MAIN=['sal','ind','sans']; let jobMore=false;
 const jobOpts=v=>`<option value="" ${v?'':'selected'}>Je ne sais pas encore</option>`+JOBL.map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('');
 const IJF=65.84, AFRM=4005;
 /* Plafond de la Sécurité sociale : 4 005 €/mois en 2026, 4 075 €/mois dès le 1/1/2027 (arrêté du 18/11/2026, JO du 28/11/2026, Légifrance). Indemnité maximale 104,02 €/jour gardée tant qu'ameli.fr n'a pas publié celle de 2027. */

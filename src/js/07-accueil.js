@@ -49,7 +49,7 @@ function vAccueil(){
   /* Statut de travail demandé dès l'accueil, en une touche (tour du 5/12) */
   const jobCard=!jobK()&&!S.jobAsk?`<section class="sect"><div class="focus" id="job-card"><span class="label">Une seule question</span><h3>Tu travailles comment ?</h3>
       <span class="small muted">Tes congés, tes aides et tes démarches en dépendent. Une touche suffit.</span>
-      <div class="chips">${JOBS_SHORT.map(([v,l])=>v?`<button type="button" id="hj-${v}" data-setjob="${v}">${l}</button>`:`<button type="button" id="hj-ns" data-jobskip="1">${l}</button>`).join('')}</div></div></section>`:'';
+      <div class="chips">${JOBS_SHORT.filter(([v])=>jobMore||JOB_MAIN.includes(v)).map(([v,l])=>v?`<button type="button" id="hj-${v}" data-setjob="${v}">${l}</button>`:`<button type="button" id="hj-ns" data-jobskip="1">${l}</button>`).join('')}${jobMore?'':'<button type="button" id="hj-more" data-jobmore="1" aria-expanded="false">Autre…</button>'}</div></div></section>`:'';
   const asks=toAsk();
   const askBlock=asks.length?`<section class="sect">${askCard(asks[0])}</section>`:'';
   /* La phrase du haut : combien de choses à faire aujourd'hui */
@@ -86,6 +86,6 @@ function vAccueil(){
       <div class="heroH">${ring(pct,rN,rL)}<div class="txt"><span class="label">${pill}</span><h1>${big}</h1>${born?`<span class="muted small">${sub}</span>`:`<span class="sr">${sub}</span>${cgl?`<span class="muted small">${cgl}</span>`:''}`}${!born?'<button type="button" class="lnk" id="suivi-open" data-go="suivi" style="align-self:flex-start;padding:0">Voir mon suivi ›</button>':''}</div></div>
     </section>
     ${askBlock}${bornAsk}${first?focus:''}${jobCard}
-    ${tiles}${csnCard}<button type="button" class="newrow" id="remb-see" data-go="rembourse"><span class="wt"><b>Ce qui est remboursé</b><span>Sage-femme, échographies, préparation, après la naissance</span></span><span class="chev muted" aria-hidden="true">›</span></button></div>`;
+    ${tiles}${csnCard}<button type="button" class="newrow" id="remb-see" data-go="rembourse"><span class="wt"><b>Ce qui est remboursé</b><span>Sage-femme, échographies, préparation, après la naissance</span></span><span class="chev muted" aria-hidden="true">›</span></button>${bigBtn('h-big')}</div>`;
 }
 

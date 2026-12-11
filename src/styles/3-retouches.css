@@ -188,3 +188,9 @@ html.big body.is-home .heroH{margin-inline:calc(50% - 50vw / 1.15);padding:10px 
 html.big body.is-home .heroH::before{right:calc(max(16px,50vw / 1.15 - 224px) - 86px)}
 html.big body.is-home .heroH::after{right:calc(max(16px,50vw / 1.15 - 224px) - 50px)}
 .app.onb{padding-block-end:32px}
+/* Tour du 11/12 (3) : « Agrandir le texte » visible, et le texte plus grand agrandit aussi le menu du bas et les boutons du haut */
+.lnk.bigbtn{align-self:flex-start;gap:10px;padding:0}
+.lnk.bigbtn .bigic{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-family:var(--display);font-size:18px;line-height:1}
+html.big nav.tabs button,html.big nav.tabs button[aria-current="page"]{font-size:14px}
+html.big header.top .iconbtn{font-size:17px}
+@media (max-width:359px){html.big nav.tabs button,html.big nav.tabs button[aria-current="page"]{font-size:13px}}

@@ -436,12 +436,18 @@ html.big body.is-home .heroH{margin-inline:calc(50% - 50vw / 1.15);padding:10px 
 html.big body.is-home .heroH::before{right:calc(max(16px,50vw / 1.15 - 224px) - 86px)}
 html.big body.is-home .heroH::after{right:calc(max(16px,50vw / 1.15 - 224px) - 50px)}
 .app.onb{padding-block-end:32px}
+/* Tour du 11/12 (3) : « Agrandir le texte » visible, et le texte plus grand agrandit aussi le menu du bas et les boutons du haut */
+.lnk.bigbtn{align-self:flex-start;gap:10px;padding:0}
+.lnk.bigbtn .bigic{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-family:var(--display);font-size:18px;line-height:1}
+html.big nav.tabs button,html.big nav.tabs button[aria-current="page"]{font-size:14px}
+html.big header.top .iconbtn{font-size:17px}
+@media (max-width:359px){html.big nav.tabs button,html.big nav.tabs button[aria-current="page"]{font-size:13px}}
 </style>
 
 <div class="app" id="app">
   <header class="top" id="topbar">
     <div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke="var(--accent)" stroke-width="1.5"/><circle cx="13" cy="13" r="4" fill="var(--accent)"/></svg>Sereine</div>
-    <div class="topbtns"><button class="iconbtn" id="openHelp" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4h3l1.5 4-2 1.2a10 10 0 0 0 5.8 5.8L16 13l4 1.5v3A2 2 0 0 1 18 19.5 15.5 15.5 0 0 1 4.5 6 2 2 0 0 1 6.5 4z"/></svg><span class="tl">Urgences</span><span class="sr">, aide et soutien</span></button>
+    <div class="topbtns"><button class="iconbtn" id="openHelp" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4h3l1.5 4-2 1.2a10 10 0 0 0 5.8 5.8L16 13l4 1.5v3A2 2 0 0 1 18 19.5 15.5 15.5 0 0 1 4.5 6 2 2 0 0 1 6.5 4z"/></svg><span class="tl">Aide</span><span class="sr">, soutien et numéros d'urgence</span></button>
     <button class="iconbtn" id="openSettings" type="button" aria-label="Mes dates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><span class="tl">Mes dates</span></button></div>
   </header>
   <main id="view"></main>
@@ -539,6 +545,8 @@ const job=()=>jobK()||'sal';
 const jobName2=()=>{const k=job2K();return k?JOBL2[k].replace(/ \(.*\)$/,'').replace(/^Fonctionnaire ou contractuel·le du public$/,'fonctionnaire').replace(/^Sans emploi.*/,'sans emploi').replace(/^./,c=>c.toLowerCase()):''};
 const jobName=()=>{const j=JOBL.find(x=>x[0]===jobK());return j?j[1].replace(/ \(.*\)$/,''):''};
 const JOBS_SHORT=[['sal','Salariée'],['fp','Fonctionnaire'],['ind','Indépendante'],['micro','Micro-entrepreneuse'],['agri','Agricultrice'],['cho','Au chômage'],['sans','Sans emploi'],['','Je ne sais pas']];
+/* Tour du 11/12 (3) : sur l'accueil, 3 statuts d'abord, les autres derrière « Autre… » */
+const JOB_MAIN=['sal','ind','sans']; let jobMore=false;
 const jobOpts=v=>`<option value="" ${v?'':'selected'}>Je ne sais pas encore</option>`+JOBL.map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('');
 const IJF=65.84, AFRM=4005;
 /* Plafond de la Sécurité sociale : 4 005 €/mois en 2026, 4 075 €/mois dès le 1/1/2027 (arrêté du 18/11/2026, JO du 28/11/2026, Légifrance). Indemnité maximale 104,02 €/jour gardée tant qu'ameli.fr n'a pas publié celle de 2027. */
@@ -620,7 +628,7 @@ function steps(){
     {id:'tisf',ph:'g',t:"Demander une aide à domicile à la Caf",d:add(dpa,-c.pre*7-14),org:"Caf",x:(multi()?"Avec "+(S.nb===2?"des jumeaux":"plusieurs bébés")+", c'est vraiment utile. ":"")+"Pendant la grossesse ou après la naissance, la Caf peut payer une partie d'une aide à la maison : une professionnelle t'aide pour le quotidien et l'organisation. Tu paies selon tes revenus. Regarde d'abord si ta mutuelle la prend en charge. Fais la demande tôt, les délais sont longs.",l:["caf.fr","https://caf.fr/allocataires/aides-et-demarches/ma-situation/vie-personnelle/je-souhaite-beneficier-d-une-aide-et-d-un-accompagnement-domicile"]},
     ...(job2()==='sans'?[]:[{id:'secondprev',ph:'g',t:{sal:"Le second parent prévient son employeur",fp:"Le second parent prévient son administration",agri:"Le second parent demande son remplacement à la MSA",cho:"Le second parent prépare son congé",ind:"Le second parent prépare son arrêt",micro:"Le second parent prépare son arrêt"}[job2()],d:add(dpa,job2()==='agri'?-20:-31),org:SEC[job2()].org,x:SEC[job2()].prev+" Son congé : "+pat()+" jours"+(job2()==='sal'||job2()==='fp'?" après 3 jours de congé de naissance":"")+".",l:["service-public.fr",SEC[job2()].l]}]),
     {id:'decl',ph:'g',t:"Déclarer ta grossesse",d:add(start,98),org:"Ton médecin ou ta sage-femme",x:"Ton médecin ou ta sage-femme la fait en ligne pendant une consultation, avant la fin du 3e mois de grossesse (14e semaine). C'est important : c'est une condition pour toucher la prime de naissance.",l:["ameli.fr","https://www.ameli.fr"]},
-    {id:'mat',ph:'g',t:"T'inscrire à la maternité",d:add(start,84),org:"Maternité",x:"Dans certaines villes les places partent vite. Appelle dès que la grossesse est confirmée. Note ensuite son numéro dans Urgences : il sera prêt à appeler."},
+    {id:'mat',ph:'g',t:"T'inscrire à la maternité",d:add(start,84),org:"Maternité",x:"Dans certaines villes les places partent vite. Appelle dès que la grossesse est confirmée. Note ensuite son numéro dans Aide (en haut de l'écran) : il sera prêt à appeler."},
     {id:'caf',ph:'g',t:"Mettre à jour ton compte Caf",d:add(start,105),org:"Caf",x:"Vérifie ton RIB, ta situation et tes revenus. Un dossier incomplet retarde tous les versements.",l:["caf.fr","https://www.caf.fr"]},
     {id:'epp',ph:'g',t:"Rendez-vous pour parler de toi avec la sage-femme (entretien prénatal)",d:add(start,140),org:"Sage-femme ou médecin",x:"Remboursé à 100 %. C'est le moment de parler de toi : fatigue, organisation, inquiétudes."},
     {id:'creche',ph:'g',t:"Déposer les demandes de crèche",d:add(start,182),org:"Mairie",x:"Chaque mairie a ses propres dates. Appelle pour connaître la prochaine, puis ajoute chaque demande dans l'onglet Garde.",l:["monenfant.fr","https://monenfant.fr"]},
@@ -833,6 +841,8 @@ let onb={nb:1,dpa:'',birth:'',rank:0,born:false};
 function keepOnb(){const g=id=>document.getElementById(id);if(g('o-rank'))onb.rank=+g('o-rank').value;if(g('o-birth'))onb.birth2=g('o-birth').value;if(g('o-sa'))onb.sa=g('o-sa').value;if(g('o-dpa'))onb.dpa=g('o-dpa').value;if(g('o-ddr'))onb.ddr=g('o-ddr').value;if(g('o-unk'))onb.open=g('o-unk').open;if(g('o-ddr-d'))onb.ddrOpen=g('o-ddr-d').open;if(g('o-more'))onb.more=g('o-more').open}
 function saField(){return `<label class="field">Tu en es à combien de semaines ?${onb.nb>=2?'':' (facultatif)'}<input type="number" inputmode="numeric" id="o-sa" min="3" max="42" step="1" placeholder="Ex. 13" value="${esc(onb.sa||'')}">
           <span class="hint">Le nombre de semaines donné par ta sage-femme ou ton médecin.${onb.nb>=2?' Avec des jumeaux, la date prévue est souvent plus tôt : ce chiffre rend le calcul juste.':''}</span></label>`}
+/* Tour du 11/12 (3) : « Agrandir le texte » à portée de doigt, dès le premier écran et en bas de l'accueil */
+const bigBtn=id=>`<button type="button" class="lnk bigbtn" id="${id}" data-bigtext="1" aria-pressed="${!!S.big}"><span class="bigic" aria-hidden="true">A</span>${S.big?'Revenir au texte normal':'Agrandir le texte'}</button>`;
 function vOnboarding(){
   return `<div class="panel" style="padding-top:20px">
     <div class="sect"><span class="label">Bienvenue</span>
@@ -865,6 +875,7 @@ function vOnboarding(){
         </div></details>
       <button class="btn wide" type="submit">Commencer</button>
       <p class="small muted" style="margin:0">Tes informations restent sur ton téléphone.</p>
+      ${bigBtn('o-big')}
     </form>
   </div>`;
 }
@@ -920,7 +931,7 @@ function vAccueil(){
   /* Statut de travail demandé dès l'accueil, en une touche (tour du 5/12) */
   const jobCard=!jobK()&&!S.jobAsk?`<section class="sect"><div class="focus" id="job-card"><span class="label">Une seule question</span><h3>Tu travailles comment ?</h3>
       <span class="small muted">Tes congés, tes aides et tes démarches en dépendent. Une touche suffit.</span>
-      <div class="chips">${JOBS_SHORT.map(([v,l])=>v?`<button type="button" id="hj-${v}" data-setjob="${v}">${l}</button>`:`<button type="button" id="hj-ns" data-jobskip="1">${l}</button>`).join('')}</div></div></section>`:'';
+      <div class="chips">${JOBS_SHORT.filter(([v])=>jobMore||JOB_MAIN.includes(v)).map(([v,l])=>v?`<button type="button" id="hj-${v}" data-setjob="${v}">${l}</button>`:`<button type="button" id="hj-ns" data-jobskip="1">${l}</button>`).join('')}${jobMore?'':'<button type="button" id="hj-more" data-jobmore="1" aria-expanded="false">Autre…</button>'}</div></div></section>`:'';
   const asks=toAsk();
   const askBlock=asks.length?`<section class="sect">${askCard(asks[0])}</section>`:'';
   /* La phrase du haut : combien de choses à faire aujourd'hui */
@@ -957,7 +968,7 @@ function vAccueil(){
       <div class="heroH">${ring(pct,rN,rL)}<div class="txt"><span class="label">${pill}</span><h1>${big}</h1>${born?`<span class="muted small">${sub}</span>`:`<span class="sr">${sub}</span>${cgl?`<span class="muted small">${cgl}</span>`:''}`}${!born?'<button type="button" class="lnk" id="suivi-open" data-go="suivi" style="align-self:flex-start;padding:0">Voir mon suivi ›</button>':''}</div></div>
     </section>
     ${askBlock}${bornAsk}${first?focus:''}${jobCard}
-    ${tiles}${csnCard}<button type="button" class="newrow" id="remb-see" data-go="rembourse"><span class="wt"><b>Ce qui est remboursé</b><span>Sage-femme, échographies, préparation, après la naissance</span></span><span class="chev muted" aria-hidden="true">›</span></button></div>`;
+    ${tiles}${csnCard}<button type="button" class="newrow" id="remb-see" data-go="rembourse"><span class="wt"><b>Ce qui est remboursé</b><span>Sage-femme, échographies, préparation, après la naissance</span></span><span class="chev muted" aria-hidden="true">›</span></button>${bigBtn('h-big')}</div>`;
 }
 
 /* ---------- Démarches ---------- */
@@ -2043,6 +2054,8 @@ view.addEventListener('click',e=>{
   else if(b.dataset.bcscan){scanStart()}
   else if(b.dataset.onbJob!==undefined){keepOnb();onb.job=b.dataset.onbJob;render();const x=document.getElementById('o-job-'+(onb.job||'ns'));if(x)x.focus({preventScroll:true})}
   else if(b.dataset.setjob!==undefined){S.job=b.dataset.setjob;save();render();say('Statut enregistré : '+((JOBS_SHORT.find(j=>j[0]===S.job)||[])[1]||'').toLowerCase())}
+  else if(b.dataset.jobmore){jobMore=true;render();const x=document.getElementById('hj-fp');if(x)x.focus({preventScroll:true});say('Autres choix affichés')}
+  else if(b.dataset.bigtext){keepOnb();S.big=!S.big;save();render();const x=document.getElementById(b.id);if(x)x.focus({preventScroll:true});say(S.big?'Texte plus grand':'Texte normal')}
   else if(b.dataset.jobskip){S.jobAsk=true;save();render();say('D\'accord. Tu pourras le dire plus tard dans Mes dates')}
   else if(b.dataset.onbNb){onb.nb=+b.dataset.onbNb;keepOnb();render()}
   else if(b.dataset.onbM){onb.m=+b.dataset.onbM;keepOnb();render()}
@@ -2201,6 +2214,7 @@ notifyDue();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifyDue()});
 })();
 </script>
+
 
 
 
