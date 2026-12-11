@@ -429,6 +429,12 @@ nav.tabs #tab-demarches{flex-grow:1.4}
 :root[data-theme="dark"] nav.tabs{background:color-mix(in srgb,#2A241F 96%,transparent);box-shadow:0 0 0 1px var(--line),0 12px 30px rgba(0,0,0,.5)}
 :root[data-theme="dark"] nav.tabs button[aria-current="page"] .ic{background:#3A3129}
 .app{padding-block-end:calc(112px + env(safe-area-inset-bottom,0px))}
+/* Tour du 11/12 (2) : « Texte plus grand », choisi dans Mes dates */
+html.big #view,html.big .sheet .inner{zoom:1.15}
+html.big #lmap{zoom:.87}
+html.big body.is-home .heroH{margin-inline:calc(50% - 50vw / 1.15);padding:10px max(16px,calc(50vw / 1.15 - 224px)) 64px}
+html.big body.is-home .heroH::before{right:calc(max(16px,50vw / 1.15 - 224px) - 86px)}
+html.big body.is-home .heroH::after{right:calc(max(16px,50vw / 1.15 - 224px) - 50px)}
 .app.onb{padding-block-end:32px}
 </style>
 
@@ -459,6 +465,8 @@ nav.tabs #tab-demarches{flex-grow:1.4}
       <span class="small" id="f-sa-h" aria-live="polite" style="font-weight:700;color:var(--accent-ink)"></span></label>
     <label class="field">Bébés attendus
       <select id="f-nb"><option value="1">1 bébé</option><option value="2">Jumeaux</option><option value="3">Triplés ou plus</option></select></label>
+    <div class="field" role="group" aria-labelledby="f-ts-l"><span id="f-ts-l">Taille du texte</span>
+      <div class="choices seg" style="grid-template-columns:1fr 1fr"><button type="button" id="f-ts-n" data-tsize="0" aria-pressed="true">Normal</button><button type="button" id="f-ts-g" data-tsize="1" aria-pressed="false">Plus grand</button></div></div>
     <div class="btns two">
       <button class="btn" type="submit">Enregistrer</button>
       <button class="btn ghost" type="button" id="closeSettings">Fermer</button>
@@ -1957,6 +1965,8 @@ function vReglages(){
 }
 const VIEWS={rembourse:vRembourse,reglages:vReglages,bonsplans:vBonsPlans,suivi:vSuivi,accueil:vAccueil,demarches:vDemarches,garde:vGarde,argent:vArgent,aide:vAide,manger:vManger};
 function render(){
+  document.documentElement.classList.toggle('big',!!S.big);
+  tsSync();
   const a=document.activeElement; const inView=!!(a&&a!==document.body&&document.getElementById('view').contains(a)); const fid=inView&&a.id?a.id:null;
   const on=ready(); const rv=on&&needsReview(); const full=on&&!rv;
   document.getElementById('app').classList.toggle('onb',!full);
@@ -2153,6 +2163,9 @@ function setBornLayout(born){const a=document.getElementById('f-dpa-l'),b=docume
   document.getElementById('f-birth-t').textContent=born?'Date de naissance de ton bébé':'Ton bébé est déjà né ? Sa date de naissance';document.getElementById('f-dpa-t').textContent=born?'Date prévue d\'accouchement (au départ)':'Date prévue d\'accouchement'}
 function closeSettings(){if(sheet.hidden)return;sheet.hidden=true;document.getElementById('app').inert=false;document.getElementById('tabbar').inert=false;resetArmed=false;document.getElementById('resetAll').textContent='Tout effacer';if(!opener.hidden)opener.focus()}
 opener.addEventListener('click',openSettings);
+const tsSync=()=>document.querySelectorAll('#settingsForm [data-tsize]').forEach(x=>x.setAttribute('aria-pressed',String((x.dataset.tsize==='1')===!!S.big)));
+document.getElementById('settingsForm').addEventListener('click',e=>{const b=e.target.closest('[data-tsize]');if(!b)return;S.big=b.dataset.tsize==='1';save();document.documentElement.classList.toggle('big',S.big);tsSync();say(S.big?'Texte plus grand':'Texte normal')});
+
 /* Nouvelle date prévue : les semaines se recalculent toutes seules */
 document.getElementById('f-dpa').addEventListener('input',e=>{const v=e.target.value,f=document.getElementById('f-sa');if(!v||document.getElementById('f-birth').value)return;const w=String(Math.max(0,Math.floor(diff(today,add(parse(v),-287))/7)));f.value=w;f.dataset.auto=w;const h=document.getElementById('f-sa-h');if(h)h.textContent=''});
 /* Tour du 6/12 (3) : taper les semaines met la date prévue à jour (terme à 41 semaines, santé.fr) */

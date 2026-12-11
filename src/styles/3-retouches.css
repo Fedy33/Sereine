@@ -181,4 +181,10 @@ nav.tabs #tab-demarches{flex-grow:1.4}
 :root[data-theme="dark"] nav.tabs{background:color-mix(in srgb,#2A241F 96%,transparent);box-shadow:0 0 0 1px var(--line),0 12px 30px rgba(0,0,0,.5)}
 :root[data-theme="dark"] nav.tabs button[aria-current="page"] .ic{background:#3A3129}
 .app{padding-block-end:calc(112px + env(safe-area-inset-bottom,0px))}
+/* Tour du 11/12 (2) : « Texte plus grand », choisi dans Mes dates */
+html.big #view,html.big .sheet .inner{zoom:1.15}
+html.big #lmap{zoom:.87}
+html.big body.is-home .heroH{margin-inline:calc(50% - 50vw / 1.15);padding:10px max(16px,calc(50vw / 1.15 - 224px)) 64px}
+html.big body.is-home .heroH::before{right:calc(max(16px,50vw / 1.15 - 224px) - 86px)}
+html.big body.is-home .heroH::after{right:calc(max(16px,50vw / 1.15 - 224px) - 50px)}
 .app.onb{padding-block-end:32px}

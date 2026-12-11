@@ -7,6 +7,9 @@ function setBornLayout(born){const a=document.getElementById('f-dpa-l'),b=docume
   document.getElementById('f-birth-t').textContent=born?'Date de naissance de ton bébé':'Ton bébé est déjà né ? Sa date de naissance';document.getElementById('f-dpa-t').textContent=born?'Date prévue d\'accouchement (au départ)':'Date prévue d\'accouchement'}
 function closeSettings(){if(sheet.hidden)return;sheet.hidden=true;document.getElementById('app').inert=false;document.getElementById('tabbar').inert=false;resetArmed=false;document.getElementById('resetAll').textContent='Tout effacer';if(!opener.hidden)opener.focus()}
 opener.addEventListener('click',openSettings);
+const tsSync=()=>document.querySelectorAll('#settingsForm [data-tsize]').forEach(x=>x.setAttribute('aria-pressed',String((x.dataset.tsize==='1')===!!S.big)));
+document.getElementById('settingsForm').addEventListener('click',e=>{const b=e.target.closest('[data-tsize]');if(!b)return;S.big=b.dataset.tsize==='1';save();document.documentElement.classList.toggle('big',S.big);tsSync();say(S.big?'Texte plus grand':'Texte normal')});
+
 /* Nouvelle date prévue : les semaines se recalculent toutes seules */
 document.getElementById('f-dpa').addEventListener('input',e=>{const v=e.target.value,f=document.getElementById('f-sa');if(!v||document.getElementById('f-birth').value)return;const w=String(Math.max(0,Math.floor(diff(today,add(parse(v),-287))/7)));f.value=w;f.dataset.auto=w;const h=document.getElementById('f-sa-h');if(h)h.textContent=''});
 /* Tour du 6/12 (3) : taper les semaines met la date prévue à jour (terme à 41 semaines, santé.fr) */
