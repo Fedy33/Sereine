@@ -45,7 +45,7 @@ function vDemarches(){
   const doneN=all.filter(s=>S.done[s.id]).length;
   const title=doneN===all.length?'Tout est fait. Bravo':doneN?'Tu avances bien':dueN>1?'Une chose à la fois':'On commence doucement';
   return `<div class="panel">
-    ${phero('--c-sand','steps','Démarches',title,dueN?dueN+' à faire maintenant':doneN?doneN+' sur '+all.length+' faites':'Rien ne presse aujourd\'hui',doneN/all.length*100)}
+    ${phero('--c-sand','steps','Démarches',title,dueN?(short&&dueN>showN?'Commence par ces '+showN+' (sur '+dueN+' à faire maintenant)':dueN+' à faire maintenant'):doneN?doneN+' sur '+all.length+' faites':'Rien ne presse aujourd\'hui',doneN/all.length*100)}
     <div class="choices seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Afficher"><button type="button" id="sf-todo" data-sf="todo" aria-pressed="${stepFilter==='todo'}" style="min-height:48px">À faire</button><button type="button" id="sf-all" data-sf="all" aria-pressed="${stepFilter==='all'}" style="min-height:48px">Toutes</button></div>
     <label class="sr" for="st-q">Chercher une démarche</label>
     <input type="search" class="fq st-q" id="st-q" placeholder="Ex. carte Vitale, crèche, congé" autocomplete="off" enterkeyhint="search" value="${esc(stepQ)}">

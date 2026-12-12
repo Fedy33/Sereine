@@ -209,7 +209,7 @@ function vGarde(){
       </div></div></div>`}).join('');
   const n=S.nounou; const nk=+n.k||S.nb; const monthly=n.t*n.h*Math.min(52,n.w)/12*nk;
   const summary=acc?'Une place est obtenue. Bravo !'
-    :`${act===0?'Aucune garde suivie':act+' garde'+(act>1?'s':'')+' suivie'+(act>1?'s':'')}${rd?' · '+rd+' relance'+(rd>1?'s':'')+' à faire':''}. ${act<3?'Ajoute encore '+(3-act)+' lieu'+(3-act>1?'x':'')+' pour plus de chances.':'C’est bien, continue de relancer.'}`;
+    :`${act===0?'Aucune garde suivie':act+' garde'+(act>1?'s':'')+' suivie'+(act>1?'s':'')}${rd?' · '+rd+' relance'+(rd>1?'s':'')+' à faire':''}. ${act===0?'Commence par ton code postal.':act<3?'Ajoute encore '+(3-act)+' lieu'+(3-act>1?'x':'')+' pour plus de chances.':'C’est bien, continue de relancer.'}`;
   const GT=[['Crèche','Crèche'],['Micro-crèche','Micro-crèche'],['Assistante maternelle','Nounou agréée'],['Garde à domicile','Nounou à la maison']];
   const form=gAdding?`<form class="card" id="gForm">
       <h3>Nouvelle garde</h3>
@@ -218,15 +218,10 @@ function vGarde(){
       <label class="field">Son nom<input id="g-name" required placeholder="${gType==='Assistante maternelle'||gType==='Garde à domicile'?'Ex. Sophie Martin':'Ex. Crèche Les Petits Pas'}"></label>
       <p class="small muted" style="margin:0">Une fois ton dossier envoyé, on te rappellera de relancer 2 semaines après.</p>
       <div class="btns"><button class="btn" type="submit">Ajouter</button><button class="btn ghost" type="button" id="g-cancel" data-gcancel="1">Annuler</button></div>
-    </form>`:`<button class="btn ghost wide" type="button" id="g-add" data-gadd="1">+ Ajouter une crèche ou une nounou</button>`;
+    </form>`:`<button class="btn ghost wide" type="button" id="g-add" data-gadd="1">+ J'ai fait une demande ? Note-la ici</button>`;
   if(gView==='nounou')return vNounou();
-  return `<div class="panel">
-    ${phero('--c-sky','garde','Garde',acc?'Une place est trouvée':act?'Tu cherches, c\'est bien':'Trouvons une garde',summary,null)}
-    ${gSeg()}
-    ${form}
-    ${multi()?`<div class="note"><b>${S.nb} places en même temps</b><span>Dis-le dans chaque demande. Une nounou agréée doit avoir le droit d'accueillir ${S.nb} bébés ensemble : demande-le-lui.</span></div>`:''}
-    ${rows?`<section class="sect"><span class="label">Tes gardes</span><div class="list">${rows}</div></section>`:''}
-    <section class="card" aria-labelledby="near-t">
+  /* Tour du 12/12 : chercher une place d'abord, noter sa demande ensuite */
+  const NEAR=`<section class="card" aria-labelledby="near-t">
       <h3 id="near-t">Près de chez toi</h3>
       <label class="field">Ton code postal<input type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" id="cp" placeholder="Ex. 33000" value="${esc(S.cp||'')}"></label>
       <a class="btn wide" id="mef-go" href="https://monenfant.fr/que-recherchez-vous" target="_blank" rel="noopener">Voir les places libres sur monenfant.fr <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
@@ -234,7 +229,14 @@ function vGarde(){
       <div id="near-list" aria-live="polite"></div>
       <details class="more"><summary>Chercher aussi ailleurs</summary><div id="near-links">${nearLinks()}</div></details>
       <details class="more"><summary>Comment trouver une place ?</summary><p class="detail" style="margin:0">monenfant.fr est le site officiel de la Caf : il liste les crèches, les nounous agréées (assistantes maternelles) et la garde à domicile. Le Relais Petite Enfance, un service gratuit de ta ville, connaît aussi les nounous qui ont de la place. Pour une crèche, la demande se fait à la mairie : demande la date de la prochaine commission, la réunion où les places sont attribuées.</p></details>
-    </section>
+    </section>`;
+  return `<div class="panel">
+    ${phero('--c-sky','garde','Garde',acc?'Une place est trouvée':act?'Tu cherches, c\'est bien':'Trouvons une garde',summary,null)}
+    ${gSeg()}
+    ${NEAR}
+    ${form}
+    ${multi()?`<div class="note"><b>${S.nb} places en même temps</b><span>Dis-le dans chaque demande. Une nounou agréée doit avoir le droit d'accueillir ${S.nb} bébés ensemble : demande-le-lui.</span></div>`:''}
+    ${rows?`<section class="sect"><span class="label">Tes gardes</span><div class="list">${rows}</div></section>`:''}
     ${crecheHTML()}
   </div>`;
 }

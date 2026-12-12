@@ -441,6 +441,14 @@ html.big body.is-home .heroH::after{right:calc(max(16px,50vw / 1.15 - 224px) - 5
 .lnk.bigbtn .bigic{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-family:var(--display);font-size:18px;line-height:1}
 html.big nav.tabs button,html.big nav.tabs button[aria-current="page"]{font-size:14px}
 html.big header.top .iconbtn{font-size:17px}
+/* Tour du 12/12 : l'Aide aussi en bas, à portée du pouce */
+nav.tabs button.fabhelp{flex:none;flex-direction:row;height:auto;position:absolute;right:4px;bottom:calc(100% + 12px);min-height:48px;min-width:48px;padding:0 16px 0 14px;border:0;border-radius:999px;background:var(--surface);color:var(--accent-ink);font:inherit;font-size:15px;font-weight:700;display:inline-flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(60,40,30,.16)}
+nav.tabs button.fabhelp svg{width:20px;height:20px}
+.fabhelp[hidden]{display:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) nav.tabs button.fabhelp{background:#2A241F;box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(0,0,0,.5)}}
+:root[data-theme="dark"] nav.tabs button.fabhelp{background:#2A241F;box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(0,0,0,.5)}
+.app{padding-block-end:calc(176px + env(safe-area-inset-bottom,0px))}
+.app.onb{padding-block-end:32px}
 @media (max-width:359px){html.big nav.tabs button,html.big nav.tabs button[aria-current="page"]{font-size:13px}}
 </style>
 
@@ -454,6 +462,7 @@ html.big header.top .iconbtn{font-size:17px}
 </div>
 
 <nav class="tabs" id="tabbar" aria-label="Navigation">
+  <button type="button" class="fabhelp" id="fabHelp" aria-label="Aide et numéros d'urgence"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4h3l1.5 4-2 1.2a10 10 0 0 0 5.8 5.8L16 13l4 1.5v3A2 2 0 0 1 18 19.5 15.5 15.5 0 0 1 4.5 6 2 2 0 0 1 6.5 4z"/></svg><span aria-hidden="true">Aide</span></button>
   <div class="in" id="tabs"></div>
 </nav>
 <p id="sr-status" class="sr" aria-live="polite"></p>
@@ -914,7 +923,7 @@ function vAccueil(){
     /* Date passée : on demande d'abord si c'est déjà fait, sans affoler */
     if(first.d<today&&!S.pasEncore[first.id])return `<section class="sect">
     <div class="focus"><span class="label">${first.d<=today?"Aujourd'hui, une seule chose":"Ta prochaine démarche"}</span><h3>${esc(first.t)}</h3>
-      <div class="meta"><span class="st ask">À faire dès que tu peux</span><span>· ${esc(first.org)}</span></div>
+      <div class="meta"><span class="st ${c}">${l}</span><span>· ${esc(first.org)}</span></div>
       <details class="more"><summary>Comment faire<span class="sr"> : ${esc(first.t)}</span></summary><div class="detail"><span>${esc(first.x)}</span>${first.l?`<a href="${first.l[1]}" target="_blank" rel="noopener">Aller sur ${first.l[0]} <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>`:''}</div></details>
       <div class="btns"><button class="btn" type="button" id="done-${first.id}" data-done="${first.id}" style="flex:1" aria-label="C'est fait : ${esc(first.t)}">C'est fait</button><button class="btn ghost" type="button" data-pasencore="${first.id}" style="flex:1" aria-label="Pas encore : ${esc(first.t)}">Pas encore</button></div></div></section>`;
     return `<section class="sect">
@@ -950,7 +959,7 @@ function vAccueil(){
   const pl=(n,w)=>n+' '+w+(n>1?'s':'');
   const fmtS=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
   const V={demarches:!todo.length?'✓':od?String(od):fmtS(first.d),argent:latePay?String(latePay):pend?String(pend):nextP?fmtS(nextP.d):'—',garde:act?String(act):'',manger:'',bonsplans:''};
-  const VA={garde:'Ajouter ›',manger:'Chercher ›',bonsplans:'Voir ›'};
+  const VA={garde:'Chercher ›',manger:'Chercher ›',bonsplans:'Voir ›'};
   const T=[
     ['demarches','steps','Démarches',!todo.length?'Tout est fait':(od?od+' à faire maintenant. ':'')+'Prochaine : '+first.t,lateSteps?'late':od?'soon':''],
     ['argent','money','Argent',latePay?pl(latePay,'versement')+' en retard':pend?pend+' à vérifier':nextP?'Prochain : vers le '+fmt(nextP.d):'Aucun versement prévu',latePay?'late':pend?'soon':''],
@@ -959,7 +968,7 @@ function vAccueil(){
     ['bonsplans','gift','Bons plans','Échantillons, coffrets et bons de réduction gratuits','']
   ];
   const TBG={demarches:'--surface',argent:'--surface',garde:'--surface',manger:'--surface',bonsplans:'--accent-soft'};
-  const TX={demarches:!todo.length?'Tout est fait':od?'À faire maintenant':'Prochaine : '+first.t,argent:latePay?(latePay>1?'Versements en retard':'Versement en retard'):pend?'À vérifier':nextP?'Prochain versement':'Aucun versement prévu',garde:nc?'Nounou en congé le '+fmt(parse(nc.from)):rel?pl(rel,'relance')+' à faire':acc?'Une place est obtenue':act>1?'Gardes suivies':act?'Garde suivie':'Ajoute une crèche',manger:'Je peux manger ça ?',bonsplans:'Échantillons gratuits'};
+  const TX={demarches:!todo.length?'Tout est fait':od?'À faire maintenant':'Prochaine : '+first.t,argent:latePay?(latePay>1?'Versements en retard':'Versement en retard'):pend?'À vérifier':nextP?'Prochain versement':'Aucun versement prévu',garde:nc?'Nounou en congé le '+fmt(parse(nc.from)):rel?pl(rel,'relance')+' à faire':acc?'Une place est obtenue':act>1?'Gardes suivies':act?'Garde suivie':'Trouve une crèche près de chez toi',manger:'Je peux manger ça ?',bonsplans:'Échantillons gratuits'};
   const tiles=`<section class="sect" aria-label="Tout ton dossier"><div class="tiles big">${T.map(([g,ic,t,x,dot])=>`<button type="button" class="tile" id="tile-${g}" data-go="${g}"${g==='garde'&&!V.garde?' data-empty="1"':''} style="background:var(${TBG[g]})"><span class="ic">${ICONS[ic]}</span><b>${t}</b><span class="tx">${dot?`<i class="${dot}" aria-hidden="true"></i>`:''}${esc(TX[g])}</span><span class="tv${V[g]?'':' tva'}" aria-hidden="true">${esc(V[g]||VA[g]||'')}</span><span class="sr">${esc(x)}</span></button>`).join('')}</div></section>`;
   const endMat=add(B,conge().post*7);
   const csnCard=(!S.csnHide&&!S.done.csn&&today>=add(endMat,-60)&&diff(today,B)<270)?`<button type="button" class="newrow" id="csn-see" data-go="demarches"><span class="tagn">Nouveau</span><span class="wt"><b>Congé de naissance : 1 ou 2 mois en plus</b><span>À demander à ton employeur 1 mois avant</span></span><span class="chev muted" aria-hidden="true">›</span></button>`:'';
@@ -1018,7 +1027,7 @@ function vDemarches(){
   const doneN=all.filter(s=>S.done[s.id]).length;
   const title=doneN===all.length?'Tout est fait. Bravo':doneN?'Tu avances bien':dueN>1?'Une chose à la fois':'On commence doucement';
   return `<div class="panel">
-    ${phero('--c-sand','steps','Démarches',title,dueN?dueN+' à faire maintenant':doneN?doneN+' sur '+all.length+' faites':'Rien ne presse aujourd\'hui',doneN/all.length*100)}
+    ${phero('--c-sand','steps','Démarches',title,dueN?(short&&dueN>showN?'Commence par ces '+showN+' (sur '+dueN+' à faire maintenant)':dueN+' à faire maintenant'):doneN?doneN+' sur '+all.length+' faites':'Rien ne presse aujourd\'hui',doneN/all.length*100)}
     <div class="choices seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Afficher"><button type="button" id="sf-todo" data-sf="todo" aria-pressed="${stepFilter==='todo'}" style="min-height:48px">À faire</button><button type="button" id="sf-all" data-sf="all" aria-pressed="${stepFilter==='all'}" style="min-height:48px">Toutes</button></div>
     <label class="sr" for="st-q">Chercher une démarche</label>
     <input type="search" class="fq st-q" id="st-q" placeholder="Ex. carte Vitale, crèche, congé" autocomplete="off" enterkeyhint="search" value="${esc(stepQ)}">
@@ -1240,7 +1249,7 @@ function vGarde(){
       </div></div></div>`}).join('');
   const n=S.nounou; const nk=+n.k||S.nb; const monthly=n.t*n.h*Math.min(52,n.w)/12*nk;
   const summary=acc?'Une place est obtenue. Bravo !'
-    :`${act===0?'Aucune garde suivie':act+' garde'+(act>1?'s':'')+' suivie'+(act>1?'s':'')}${rd?' · '+rd+' relance'+(rd>1?'s':'')+' à faire':''}. ${act<3?'Ajoute encore '+(3-act)+' lieu'+(3-act>1?'x':'')+' pour plus de chances.':'C’est bien, continue de relancer.'}`;
+    :`${act===0?'Aucune garde suivie':act+' garde'+(act>1?'s':'')+' suivie'+(act>1?'s':'')}${rd?' · '+rd+' relance'+(rd>1?'s':'')+' à faire':''}. ${act===0?'Commence par ton code postal.':act<3?'Ajoute encore '+(3-act)+' lieu'+(3-act>1?'x':'')+' pour plus de chances.':'C’est bien, continue de relancer.'}`;
   const GT=[['Crèche','Crèche'],['Micro-crèche','Micro-crèche'],['Assistante maternelle','Nounou agréée'],['Garde à domicile','Nounou à la maison']];
   const form=gAdding?`<form class="card" id="gForm">
       <h3>Nouvelle garde</h3>
@@ -1249,15 +1258,10 @@ function vGarde(){
       <label class="field">Son nom<input id="g-name" required placeholder="${gType==='Assistante maternelle'||gType==='Garde à domicile'?'Ex. Sophie Martin':'Ex. Crèche Les Petits Pas'}"></label>
       <p class="small muted" style="margin:0">Une fois ton dossier envoyé, on te rappellera de relancer 2 semaines après.</p>
       <div class="btns"><button class="btn" type="submit">Ajouter</button><button class="btn ghost" type="button" id="g-cancel" data-gcancel="1">Annuler</button></div>
-    </form>`:`<button class="btn ghost wide" type="button" id="g-add" data-gadd="1">+ Ajouter une crèche ou une nounou</button>`;
+    </form>`:`<button class="btn ghost wide" type="button" id="g-add" data-gadd="1">+ J'ai fait une demande ? Note-la ici</button>`;
   if(gView==='nounou')return vNounou();
-  return `<div class="panel">
-    ${phero('--c-sky','garde','Garde',acc?'Une place est trouvée':act?'Tu cherches, c\'est bien':'Trouvons une garde',summary,null)}
-    ${gSeg()}
-    ${form}
-    ${multi()?`<div class="note"><b>${S.nb} places en même temps</b><span>Dis-le dans chaque demande. Une nounou agréée doit avoir le droit d'accueillir ${S.nb} bébés ensemble : demande-le-lui.</span></div>`:''}
-    ${rows?`<section class="sect"><span class="label">Tes gardes</span><div class="list">${rows}</div></section>`:''}
-    <section class="card" aria-labelledby="near-t">
+  /* Tour du 12/12 : chercher une place d'abord, noter sa demande ensuite */
+  const NEAR=`<section class="card" aria-labelledby="near-t">
       <h3 id="near-t">Près de chez toi</h3>
       <label class="field">Ton code postal<input type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" id="cp" placeholder="Ex. 33000" value="${esc(S.cp||'')}"></label>
       <a class="btn wide" id="mef-go" href="https://monenfant.fr/que-recherchez-vous" target="_blank" rel="noopener">Voir les places libres sur monenfant.fr <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
@@ -1265,7 +1269,14 @@ function vGarde(){
       <div id="near-list" aria-live="polite"></div>
       <details class="more"><summary>Chercher aussi ailleurs</summary><div id="near-links">${nearLinks()}</div></details>
       <details class="more"><summary>Comment trouver une place ?</summary><p class="detail" style="margin:0">monenfant.fr est le site officiel de la Caf : il liste les crèches, les nounous agréées (assistantes maternelles) et la garde à domicile. Le Relais Petite Enfance, un service gratuit de ta ville, connaît aussi les nounous qui ont de la place. Pour une crèche, la demande se fait à la mairie : demande la date de la prochaine commission, la réunion où les places sont attribuées.</p></details>
-    </section>
+    </section>`;
+  return `<div class="panel">
+    ${phero('--c-sky','garde','Garde',acc?'Une place est trouvée':act?'Tu cherches, c\'est bien':'Trouvons une garde',summary,null)}
+    ${gSeg()}
+    ${NEAR}
+    ${form}
+    ${multi()?`<div class="note"><b>${S.nb} places en même temps</b><span>Dis-le dans chaque demande. Une nounou agréée doit avoir le droit d'accueillir ${S.nb} bébés ensemble : demande-le-lui.</span></div>`:''}
+    ${rows?`<section class="sect"><span class="label">Tes gardes</span><div class="list">${rows}</div></section>`:''}
     ${crecheHTML()}
   </div>`;
 }
@@ -1283,7 +1294,7 @@ function payRow(p){
   return `<div class="item ${got?'done':''}"><div class="body">
     <span class="title">${esc(p.t)}</span>
     <div class="meta"><span class="st ${c}">${l}</span><span>· ${p.org}${c!=='idle'?' · '+fmt(p.d):''}</span></div>${p.d>today&&!got?'':''}
-    ${!got&&p.d>add(today,3)?'':`<div class="btns" style="margin-top:6px">${got
+    ${!got&&p.d>add(today,3)?`<button class="lnk" type="button" id="pr-${p.id}" data-pay="${p.id}" style="align-self:flex-start;padding:0" aria-label="Déjà arrivé : ${esc(p.t)}">Déjà arrivé ?</button>`:`<div class="btns" style="margin-top:6px">${got
       ?`<button class="btn ghost sm" type="button" id="pu-${p.id}" data-unpay="${p.id}" aria-label="Annuler : ${esc(p.t)}">Annuler</button>`
       :`<button class="btn ghost sm" type="button" id="pr-${p.id}" data-pay="${p.id}" aria-label="C'est arrivé : ${esc(p.t)}">C'est arrivé</button>${due&&!S.asked[p.id]?`<button class="btn ghost sm" type="button" id="pn-${p.id}" data-ans-no="${p.id}">Pas encore</button>`:''}`}</div>`}
     ${c==='late'?`<details class="more"><summary>Que faire ?</summary><div class="detail">
@@ -1990,6 +2001,7 @@ function render(){
   const srT={reglages:'Mes réglages',aide:'Aide et numéros d\'urgence',suivi:'Mon suivi',rembourse:'Ce qui est remboursé',bonsplans:'Bons plans'};
   document.getElementById('view').innerHTML=helpPre&&!full?'<h1 class="sr">'+srT.aide+'</h1>'+vAide():!on?vOnboarding():rv?vReview():(tab!=='accueil'&&tab!=='aide'&&tab!=='suivi'&&tab!=='rembourse'&&tab!=='bonsplans'&&tab!=='reglages'?`<h1 class="sr">${(TABS.find(x=>x[0]===tab)||[])[1]||''}</h1>`:srT[tab]?`<h1 class="sr">${srT[tab]}</h1>`:'')+VIEWS[tab]();
   if(full)renderTabs();
+  document.getElementById('fabHelp').hidden=!full||tab==='aide';
   if(full&&tab==='garde'&&gView==='find')fillNear();
   if(fid||inView){const el=fid&&document.getElementById(fid);if(el)el.focus({preventScroll:true});else{const h=document.querySelector('#view h1,#view h2,#view h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
 }
@@ -2184,6 +2196,7 @@ document.getElementById('settingsForm').addEventListener('click',e=>{const b=e.t
 document.getElementById('f-dpa').addEventListener('input',e=>{const v=e.target.value,f=document.getElementById('f-sa');if(!v||document.getElementById('f-birth').value)return;const w=String(Math.max(0,Math.floor(diff(today,add(parse(v),-287))/7)));f.value=w;f.dataset.auto=w;const h=document.getElementById('f-sa-h');if(h)h.textContent=''});
 /* Tour du 6/12 (3) : taper les semaines met la date prévue à jour (terme à 41 semaines, santé.fr) */
 document.getElementById('f-sa').addEventListener('input',e=>{const w=parseInt(e.target.value,10),fd=document.getElementById('f-dpa'),h=document.getElementById('f-sa-h');if(document.getElementById('f-birth').value)return;if(w>=3&&w<=42){const d=add(today,(41-w)*7);fd.value=iso(d);if(h)h.textContent='Ta date prévue devient le '+fmtY(d)+'.'}else if(h)h.textContent=''});
+document.getElementById('fabHelp').addEventListener('click',()=>go('aide'));
 document.getElementById('openHelp').addEventListener('click',()=>{if(isFull()){go('aide');return}
   /* Pendant le démarrage : l'Aide s'ouvre par-dessus, « ‹ Retour » ramène au même écran */
   if(!ready())keepOnb(); helpPre=true; render(); window.scrollTo(0,0); const h=document.querySelector('#view h2'); if(h){h.tabIndex=-1;h.focus({preventScroll:true})} say('Aide')});
@@ -2214,6 +2227,7 @@ notifyDue();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifyDue()});
 })();
 </script>
+
 
 
 

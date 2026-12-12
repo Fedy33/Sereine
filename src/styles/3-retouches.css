@@ -193,4 +193,12 @@ html.big body.is-home .heroH::after{right:calc(max(16px,50vw / 1.15 - 224px) - 5
 .lnk.bigbtn .bigic{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-family:var(--display);font-size:18px;line-height:1}
 html.big nav.tabs button,html.big nav.tabs button[aria-current="page"]{font-size:14px}
 html.big header.top .iconbtn{font-size:17px}
+/* Tour du 12/12 : l'Aide aussi en bas, à portée du pouce */
+nav.tabs button.fabhelp{flex:none;flex-direction:row;height:auto;position:absolute;right:4px;bottom:calc(100% + 12px);min-height:48px;min-width:48px;padding:0 16px 0 14px;border:0;border-radius:999px;background:var(--surface);color:var(--accent-ink);font:inherit;font-size:15px;font-weight:700;display:inline-flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(60,40,30,.16)}
+nav.tabs button.fabhelp svg{width:20px;height:20px}
+.fabhelp[hidden]{display:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) nav.tabs button.fabhelp{background:#2A241F;box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(0,0,0,.5)}}
+:root[data-theme="dark"] nav.tabs button.fabhelp{background:#2A241F;box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(0,0,0,.5)}
+.app{padding-block-end:calc(176px + env(safe-area-inset-bottom,0px))}
+.app.onb{padding-block-end:32px}
 @media (max-width:359px){html.big nav.tabs button,html.big nav.tabs button[aria-current="page"]{font-size:13px}}

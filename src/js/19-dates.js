@@ -14,6 +14,7 @@ document.getElementById('settingsForm').addEventListener('click',e=>{const b=e.t
 document.getElementById('f-dpa').addEventListener('input',e=>{const v=e.target.value,f=document.getElementById('f-sa');if(!v||document.getElementById('f-birth').value)return;const w=String(Math.max(0,Math.floor(diff(today,add(parse(v),-287))/7)));f.value=w;f.dataset.auto=w;const h=document.getElementById('f-sa-h');if(h)h.textContent=''});
 /* Tour du 6/12 (3) : taper les semaines met la date prévue à jour (terme à 41 semaines, santé.fr) */
 document.getElementById('f-sa').addEventListener('input',e=>{const w=parseInt(e.target.value,10),fd=document.getElementById('f-dpa'),h=document.getElementById('f-sa-h');if(document.getElementById('f-birth').value)return;if(w>=3&&w<=42){const d=add(today,(41-w)*7);fd.value=iso(d);if(h)h.textContent='Ta date prévue devient le '+fmtY(d)+'.'}else if(h)h.textContent=''});
+document.getElementById('fabHelp').addEventListener('click',()=>go('aide'));
 document.getElementById('openHelp').addEventListener('click',()=>{if(isFull()){go('aide');return}
   /* Pendant le démarrage : l'Aide s'ouvre par-dessus, « ‹ Retour » ramène au même écran */
   if(!ready())keepOnb(); helpPre=true; render(); window.scrollTo(0,0); const h=document.querySelector('#view h2'); if(h){h.tabIndex=-1;h.focus({preventScroll:true})} say('Aide')});
