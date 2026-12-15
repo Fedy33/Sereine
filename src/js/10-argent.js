@@ -94,7 +94,7 @@ function aidesResults(){
   /* Indemnités maternité */
   R.push(matCard(brut,c));
   /* Congé de naissance */
-  const CSA={sal:['<span class="amt">70 % du salaire net, puis 60 %</span><span class="small muted">Pour chaque parent, dans la limite de 4&nbsp;005&nbsp;€ par mois</span>',"Écris à ton employeur 1 mois avant le début. Il transmet lui-même la demande à l'Assurance maladie."],
+  const CSA={sal:['<span class="amt">70 % du salaire net, puis 60 %</span><span class="small muted">Pour chaque parent, dans la limite de '+PSS.toLocaleString('fr-FR').replace(/\s/g,'&nbsp;')+'&nbsp;€ par mois</span>',"Écris à ton employeur 1 mois avant le début. Il transmet lui-même la demande à l'Assurance maladie."],
     fp:['<span class="amt">70 % de ton traitement, puis 60 %</span><span class="small muted">Ton indemnité de résidence et ton supplément familial restent payés en entier</span>',"Fais ta demande écrite à ton administration 1 mois avant le début."],
     ind:['<span class="amt">46,09 € par jour, puis 39,50 €</span><span class="small muted">Montants bruts. 6,58 € par jour si tes revenus sont très faibles (moins de 4 582 € par an en moyenne)</span>',"Arrête complètement ton activité. Fais la demande en ligne à ta caisse d'assurance maladie, au plus tard la veille du début, avec une attestation d'arrêt d'activité."],
     micro:['<span class="amt no">À vérifier avec ta caisse</span><span class="small muted">Les sites officiels ne précisent pas encore les règles des micro-entrepreneuses</span>',"Demande à ta caisse d'assurance maladie si tu y as droit et combien tu toucherais."],
