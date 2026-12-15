@@ -455,6 +455,11 @@ nav.tabs button.fabhelp svg{width:20px;height:20px}
 html{scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 .moods{grid-template-columns:repeat(auto-fit,minmax(56px,1fr))}
 @media (max-width:359px){html.big nav.tabs button,html.big nav.tabs button[aria-current="page"]{font-size:13px}}
+/* Tour du 15/12 (2) : boutons plus doux. Choix actif en trait fin, grands boutons secondaires en beige plein */
+.choices.seg button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent),0 1px 2px rgba(46,40,34,.08)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .choices.seg button[aria-pressed="true"]{background:#3A3129;box-shadow:inset 0 0 0 1px rgba(211,182,144,.35)}}
+:root[data-theme="dark"] .choices.seg button[aria-pressed="true"]{background:#3A3129;box-shadow:inset 0 0 0 1px rgba(211,182,144,.35)}
+.btn.ghost.wide{background:var(--accent-soft);box-shadow:none;color:var(--accent-ink)}
 </style>
 
 <div class="app" id="app">
@@ -1261,7 +1266,7 @@ function vGarde(){
       <div class="field" role="group" aria-labelledby="g-type-l"><span id="g-type-l">C'est quoi ?</span>
         <div class="choices" style="grid-template-columns:1fr 1fr">${GT.map(([v,l])=>`<button type="button" id="gt-${v.replace(/\W+/g,'')}" data-gtype="${v}" aria-pressed="${gType===v}" style="min-height:52px">${l}</button>`).join('')}</div></div>
       <label class="field">Son nom<input id="g-name" required placeholder="${gType==='Assistante maternelle'||gType==='Garde à domicile'?'Ex. Sophie Martin':'Ex. Crèche Les Petits Pas'}"></label>
-      <p class="small muted" style="margin:0">Une fois ton dossier envoyé, on te rappellera de relancer 2 semaines après.</p>
+      <p class="small muted" style="margin:0">On te rappellera de relancer dans 2 semaines.</p>
       <div class="btns"><button class="btn" type="submit">Ajouter</button><button class="btn ghost" type="button" id="g-cancel" data-gcancel="1">Annuler</button></div>
     </form>`:`<button class="btn ghost wide" type="button" id="g-add" data-gadd="1">+ J'ai fait une demande ? Note-la ici</button>`;
   if(gView==='nounou')return vNounou();
@@ -1492,7 +1497,7 @@ function grpRow(G){
   return `<div class="item"><div class="body">
     <span class="title">${esc(G.t)} · ${G.L.length} versements</span>
     <div class="meta"><span class="st soon">Regarde ton compte</span><span>· ${G.org} · du ${fmt(G.L[0].d)} au ${fmt(G.L[G.L.length-1].d)}</span></div>
-    <div class="btns" style="margin-top:6px"><button class="btn ghost sm" type="button" id="pg-${G.grp}" data-paygrp="${G.grp}" aria-label="Tout est arrivé : ${esc(G.t)}, ${G.L.length} versements">Tout est arrivé</button></div>
+    <div class="btns" style="margin-top:6px"><button class="btn ghost sm" type="button" id="pg-${G.grp}" data-paygrp="${G.grp}" aria-label="Tout est arrivé : ${esc(G.t)}, ${G.L.length} versements">Tout est arrivé</button>${G.L.every(p=>!S.asked[p.id]&&diff(today,p.d)<=p.grace)?`<button class="btn ghost sm" type="button" id="pgn-${G.grp}" data-paygrpno="${G.grp}" aria-label="Pas encore : ${esc(G.t)}">Pas encore</button>`:''}</div>
     <details class="more"><summary>Voir le détail<span class="sr"> : ${esc(G.t)}</span></summary><div class="list">${G.L.map(payRow).join('')}</div></details>
   </div></div>`;
 }
@@ -1507,10 +1512,10 @@ function vVersements(seg){
     ${pending.length?(bulk?`<section class="sect"><span class="label">Coche ce que tu as reçu</span>
       <div class="list">${pending.map(p=>`<div class="item"><input type="checkbox" class="check" id="bk-${p.id}" data-bk="${p.id}" checked><div class="body"><label class="title" for="bk-${p.id}">${esc(p.t)}</label><span class="small muted">${p.org} · ${fmt(p.d)}</span></div></div>`).join('')}</div>
       <div class="btns"><button class="btn" type="button" id="bk-ok" data-bkok="1">Valider</button><button class="btn ghost" type="button" id="bk-cancel" data-bkcancel="1">Annuler</button></div></section>`
-    :`<section class="sect"><div class="sect-head"><span class="label">C'est arrivé ? (${payLines(pending).length})</span></div>
+    :`<section class="sect"><div class="sect-head"><span class="label">C'est arrivé ? · ${pending.length} versement${pending.length>1?'s':''}</span></div>
       ${pending.length>1?`<button class="btn sm" style="align-self:flex-start" type="button" id="pend-all" data-pendall="1">Tout est arrivé (${pending.length} versements)</button>`:''}
-      <div class="list">${(showAllPend?payLines(pending):payLines(pending).slice(0,3)).map(x=>x.grp?grpRow(x):payRow(x)).join('')}</div>
-      ${payLines(pending).length>3&&!showAllPend?`<button class="iconbtn" style="align-self:flex-start" type="button" id="pend-more" data-pendmore="1">${(payLines(pending).length-3)===1?"Voir l'autre":"Voir les "+(payLines(pending).length-3)+" autres"}</button>`:''}
+      <div class="list">${(showAllPend||payLines(pending).length<=4?payLines(pending):payLines(pending).slice(0,3)).map(x=>x.grp?grpRow(x):payRow(x)).join('')}</div>
+      ${payLines(pending).length>4&&!showAllPend?`<button class="iconbtn" style="align-self:flex-start" type="button" id="pend-more" data-pendmore="1">${(payLines(pending).length-3)===1?"Voir l'autre":"Voir les "+(payLines(pending).length-3)+" autres"}</button>`:''}
 </section>`):''}
     <section class="sect"><span class="label">Prochains versements</span><div class="list">${next.map(payRow).join('')||'<div class="item muted">Plus aucun versement prévu.</div>'}</div></section>
     <details class="more"><summary>Tu prends le congé de naissance ?</summary><div class="detail">    <div class="field" role="group" aria-labelledby="csn-l"><span id="csn-l">Tu prends le congé de naissance ?</span>
@@ -2066,7 +2071,7 @@ view.addEventListener('click',e=>{
   const pt=e.target.closest('[data-pt]'); if(pt){nearSel=+pt.dataset.pt;const m=document.getElementById('near-map');if(m){m.innerHTML=nearMapHTML();const q=m.querySelector('[data-pt="'+nearSel+'"]');if(q)q.focus({preventScroll:true})}return}
   const b=e.target.closest('button'); if(!b)return;
   if(b.dataset.opensettings){openSettings()}
-  else if(b.dataset.go){if(b.id==='tile-argent')argView='versements';const addG=b.id==='tile-garde'&&b.dataset.empty;go(b.dataset.go);if(addG){gView='find';gAdding=true;render();const i=document.getElementById('g-name');if(i)i.focus()}}
+  else if(b.dataset.go){if(b.id==='tile-argent')argView='versements';const addG=b.id==='tile-garde'&&b.dataset.empty;/* Tour du 15/12 (2) : « Chercher » ouvre la recherche par code postal */if(addG){gView='find';gAdding=false}go(b.dataset.go);if(addG){const i=document.getElementById('cp');if(i&&!i.value)i.focus({preventScroll:true})}}
   else if(b.dataset.fq){foodQ=b.dataset.fq;const i=document.getElementById('food-q');if(i){i.value=foodQ;i.focus({preventScroll:true})}const r=document.getElementById('food-res');if(r)r.innerHTML=foodResHTML()}
   else if(b.dataset.bcgo){bcLookup(document.getElementById('bc-code').value)}
   else if(b.dataset.bcphoto){scanStop();const f=document.getElementById('bc-photo');if(f)f.click()}
@@ -2124,6 +2129,7 @@ view.addEventListener('click',e=>{
   else if(b.dataset.unpay){delete S.received[b.dataset.unpay];save();render()}
   else if(b.dataset.ansYes){S.received[b.dataset.ansYes]=true;save();render()}
   else if(b.dataset.ansAll){const L=toAsk();L.forEach(p=>{S.received[p.id]=true});save();render();say(L.length+' versements notés comme reçus')}
+  else if(b.dataset.paygrpno){const G=payLines(payments().filter(p=>!S.received[p.id]&&p.d<=today)).find(x=>x.grp===b.dataset.paygrpno);if(G){G.L.forEach(p=>{S.asked[p.id]=iso(today);if(S.rvLater)delete S.rvLater[p.id]});save();render();toast("D'accord. On te reposera la question dans quelques jours.")}}
   else if(b.dataset.ansNo){const id=b.dataset.ansNo;S.asked[id]=iso(today);if(S.rvLater)delete S.rvLater[id];save();render();
     /* Tour du 6/12 : « Pas encore » répond toujours. En retard : on ouvre « Que faire ? » ; sinon un petit mot. */
     const pp=payments().find(x=>x.id===id), late=pp&&payState(pp)[0]==='late';
@@ -2151,7 +2157,8 @@ view.addEventListener('submit',e=>{
   e.preventDefault();
   if(e.target.id==='gForm'){
     const name=document.getElementById('g-name').value.trim(); if(!name)return;
-    S.garde.push({id:'g'+Date.now(),name,type:gType,status:'À contacter',relance:iso(add(today,14))});
+    /* Tour du 15/12 (2) : une demande notée est un dossier envoyé, la relance dans 2 semaines arrive bien */
+    S.garde.push({id:'g'+Date.now(),name,type:gType,status:'Dossier envoyé',relance:iso(add(today,14))});
     gAdding=false;save();render();
   } else if(e.target.id==='onbForm'){
     keepOnb(); let d=onb.dpa;
@@ -2236,6 +2243,7 @@ notifyDue();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifyDue()});
 })();
 </script>
+
 
 
 

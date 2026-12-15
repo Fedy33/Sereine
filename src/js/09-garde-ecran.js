@@ -216,7 +216,7 @@ function vGarde(){
       <div class="field" role="group" aria-labelledby="g-type-l"><span id="g-type-l">C'est quoi ?</span>
         <div class="choices" style="grid-template-columns:1fr 1fr">${GT.map(([v,l])=>`<button type="button" id="gt-${v.replace(/\W+/g,'')}" data-gtype="${v}" aria-pressed="${gType===v}" style="min-height:52px">${l}</button>`).join('')}</div></div>
       <label class="field">Son nom<input id="g-name" required placeholder="${gType==='Assistante maternelle'||gType==='Garde à domicile'?'Ex. Sophie Martin':'Ex. Crèche Les Petits Pas'}"></label>
-      <p class="small muted" style="margin:0">Une fois ton dossier envoyé, on te rappellera de relancer 2 semaines après.</p>
+      <p class="small muted" style="margin:0">On te rappellera de relancer dans 2 semaines.</p>
       <div class="btns"><button class="btn" type="submit">Ajouter</button><button class="btn ghost" type="button" id="g-cancel" data-gcancel="1">Annuler</button></div>
     </form>`:`<button class="btn ghost wide" type="button" id="g-add" data-gadd="1">+ J'ai fait une demande ? Note-la ici</button>`;
   if(gView==='nounou')return vNounou();

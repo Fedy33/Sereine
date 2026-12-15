@@ -204,7 +204,7 @@ function grpRow(G){
   return `<div class="item"><div class="body">
     <span class="title">${esc(G.t)} · ${G.L.length} versements</span>
     <div class="meta"><span class="st soon">Regarde ton compte</span><span>· ${G.org} · du ${fmt(G.L[0].d)} au ${fmt(G.L[G.L.length-1].d)}</span></div>
-    <div class="btns" style="margin-top:6px"><button class="btn ghost sm" type="button" id="pg-${G.grp}" data-paygrp="${G.grp}" aria-label="Tout est arrivé : ${esc(G.t)}, ${G.L.length} versements">Tout est arrivé</button></div>
+    <div class="btns" style="margin-top:6px"><button class="btn ghost sm" type="button" id="pg-${G.grp}" data-paygrp="${G.grp}" aria-label="Tout est arrivé : ${esc(G.t)}, ${G.L.length} versements">Tout est arrivé</button>${G.L.every(p=>!S.asked[p.id]&&diff(today,p.d)<=p.grace)?`<button class="btn ghost sm" type="button" id="pgn-${G.grp}" data-paygrpno="${G.grp}" aria-label="Pas encore : ${esc(G.t)}">Pas encore</button>`:''}</div>
     <details class="more"><summary>Voir le détail<span class="sr"> : ${esc(G.t)}</span></summary><div class="list">${G.L.map(payRow).join('')}</div></details>
   </div></div>`;
 }
@@ -219,10 +219,10 @@ function vVersements(seg){
     ${pending.length?(bulk?`<section class="sect"><span class="label">Coche ce que tu as reçu</span>
       <div class="list">${pending.map(p=>`<div class="item"><input type="checkbox" class="check" id="bk-${p.id}" data-bk="${p.id}" checked><div class="body"><label class="title" for="bk-${p.id}">${esc(p.t)}</label><span class="small muted">${p.org} · ${fmt(p.d)}</span></div></div>`).join('')}</div>
       <div class="btns"><button class="btn" type="button" id="bk-ok" data-bkok="1">Valider</button><button class="btn ghost" type="button" id="bk-cancel" data-bkcancel="1">Annuler</button></div></section>`
-    :`<section class="sect"><div class="sect-head"><span class="label">C'est arrivé ? (${payLines(pending).length})</span></div>
+    :`<section class="sect"><div class="sect-head"><span class="label">C'est arrivé ? · ${pending.length} versement${pending.length>1?'s':''}</span></div>
       ${pending.length>1?`<button class="btn sm" style="align-self:flex-start" type="button" id="pend-all" data-pendall="1">Tout est arrivé (${pending.length} versements)</button>`:''}
-      <div class="list">${(showAllPend?payLines(pending):payLines(pending).slice(0,3)).map(x=>x.grp?grpRow(x):payRow(x)).join('')}</div>
-      ${payLines(pending).length>3&&!showAllPend?`<button class="iconbtn" style="align-self:flex-start" type="button" id="pend-more" data-pendmore="1">${(payLines(pending).length-3)===1?"Voir l'autre":"Voir les "+(payLines(pending).length-3)+" autres"}</button>`:''}
+      <div class="list">${(showAllPend||payLines(pending).length<=4?payLines(pending):payLines(pending).slice(0,3)).map(x=>x.grp?grpRow(x):payRow(x)).join('')}</div>
+      ${payLines(pending).length>4&&!showAllPend?`<button class="iconbtn" style="align-self:flex-start" type="button" id="pend-more" data-pendmore="1">${(payLines(pending).length-3)===1?"Voir l'autre":"Voir les "+(payLines(pending).length-3)+" autres"}</button>`:''}
 </section>`):''}
     <section class="sect"><span class="label">Prochains versements</span><div class="list">${next.map(payRow).join('')||'<div class="item muted">Plus aucun versement prévu.</div>'}</div></section>
     <details class="more"><summary>Tu prends le congé de naissance ?</summary><div class="detail">    <div class="field" role="group" aria-labelledby="csn-l"><span id="csn-l">Tu prends le congé de naissance ?</span>

@@ -43,7 +43,7 @@ view.addEventListener('click',e=>{
   const pt=e.target.closest('[data-pt]'); if(pt){nearSel=+pt.dataset.pt;const m=document.getElementById('near-map');if(m){m.innerHTML=nearMapHTML();const q=m.querySelector('[data-pt="'+nearSel+'"]');if(q)q.focus({preventScroll:true})}return}
   const b=e.target.closest('button'); if(!b)return;
   if(b.dataset.opensettings){openSettings()}
-  else if(b.dataset.go){if(b.id==='tile-argent')argView='versements';const addG=b.id==='tile-garde'&&b.dataset.empty;go(b.dataset.go);if(addG){gView='find';gAdding=true;render();const i=document.getElementById('g-name');if(i)i.focus()}}
+  else if(b.dataset.go){if(b.id==='tile-argent')argView='versements';const addG=b.id==='tile-garde'&&b.dataset.empty;/* Tour du 15/12 (2) : « Chercher » ouvre la recherche par code postal */if(addG){gView='find';gAdding=false}go(b.dataset.go);if(addG){const i=document.getElementById('cp');if(i&&!i.value)i.focus({preventScroll:true})}}
   else if(b.dataset.fq){foodQ=b.dataset.fq;const i=document.getElementById('food-q');if(i){i.value=foodQ;i.focus({preventScroll:true})}const r=document.getElementById('food-res');if(r)r.innerHTML=foodResHTML()}
   else if(b.dataset.bcgo){bcLookup(document.getElementById('bc-code').value)}
   else if(b.dataset.bcphoto){scanStop();const f=document.getElementById('bc-photo');if(f)f.click()}
@@ -101,6 +101,7 @@ view.addEventListener('click',e=>{
   else if(b.dataset.unpay){delete S.received[b.dataset.unpay];save();render()}
   else if(b.dataset.ansYes){S.received[b.dataset.ansYes]=true;save();render()}
   else if(b.dataset.ansAll){const L=toAsk();L.forEach(p=>{S.received[p.id]=true});save();render();say(L.length+' versements notés comme reçus')}
+  else if(b.dataset.paygrpno){const G=payLines(payments().filter(p=>!S.received[p.id]&&p.d<=today)).find(x=>x.grp===b.dataset.paygrpno);if(G){G.L.forEach(p=>{S.asked[p.id]=iso(today);if(S.rvLater)delete S.rvLater[p.id]});save();render();toast("D'accord. On te reposera la question dans quelques jours.")}}
   else if(b.dataset.ansNo){const id=b.dataset.ansNo;S.asked[id]=iso(today);if(S.rvLater)delete S.rvLater[id];save();render();
     /* Tour du 6/12 : « Pas encore » répond toujours. En retard : on ouvre « Que faire ? » ; sinon un petit mot. */
     const pp=payments().find(x=>x.id===id), late=pp&&payState(pp)[0]==='late';
@@ -128,7 +129,8 @@ view.addEventListener('submit',e=>{
   e.preventDefault();
   if(e.target.id==='gForm'){
     const name=document.getElementById('g-name').value.trim(); if(!name)return;
-    S.garde.push({id:'g'+Date.now(),name,type:gType,status:'À contacter',relance:iso(add(today,14))});
+    /* Tour du 15/12 (2) : une demande notée est un dossier envoyé, la relance dans 2 semaines arrive bien */
+    S.garde.push({id:'g'+Date.now(),name,type:gType,status:'Dossier envoyé',relance:iso(add(today,14))});
     gAdding=false;save();render();
   } else if(e.target.id==='onbForm'){
     keepOnb(); let d=onb.dpa;
