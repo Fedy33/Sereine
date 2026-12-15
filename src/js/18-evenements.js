@@ -91,8 +91,8 @@ view.addEventListener('click',e=>{
     view.querySelectorAll('[data-rvpay]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.rvpay===rvPay)));
     const m=document.getElementById('rv-msg');if(m)m.textContent='';
     const sb=document.getElementById('rv-submit');if(sb)sb.textContent='C\'est bon';
-    if(rvSingle()||(newSteps().length&&rvSteps==='all')){const f=document.getElementById('rvForm');if(f)f.requestSubmit()}}
-  else if(b.dataset.rvopen){rvOpen=true;render();window.scrollTo(0,0);const h=document.querySelector('#view h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+    if(rvSingle()||(rvStepsL().length&&rvSteps==='all')){const f=document.getElementById('rvForm');if(f)f.requestSubmit()}}
+  else if(b.dataset.rvopen){rvOpen=true;rvPayOnly=false;render();window.scrollTo(0,0);const h=document.querySelector('#view h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
   else if(b.dataset.helpback){helpPre=false;render();window.scrollTo(0,0);document.getElementById('openHelp').focus({preventScroll:true})}
   else if(b.dataset.grel){const g=S.garde.find(x=>x.id===b.dataset.grel);g.relance=iso(add(today,14));save();render()}
   else if(b.dataset.gdel){S.garde=S.garde.filter(x=>x.id!==b.dataset.gdel);save();render()}
@@ -142,9 +142,11 @@ view.addEventListener('submit',e=>{
     onb.past=null; onb.pastOk=false;
     const ob=document.getElementById('o-birth');
     onb.err=false; S.dpa=d; S.nb=onb.nb; S.rank=+document.getElementById('o-rank').value; S.job=onb.job||''; S.birth=onb.born?d:(ob&&ob.value||''); if(saOk)S.saRef={w:saV,on:iso(today)}; else delete S.saRef;
-    autoG=[]; if(onb.born){steps().filter(s=>s.ph==='g'&&s.d<parse(d)&&!stillOpen(s)&&!S.done[s.id]).forEach(s=>{S.done[s.id]=true;autoG.push(s.id)})}
-    /* Inscription tardive : s'il y a plus de 2 dates déjà passées, « Qu'as-tu déjà fait ? » s'affiche tout de suite (tour du 3/12) */
-    S.rvSeen={}; rvOpen=false; S.reviewed=(newSteps().length+newPays().length)<=2; save(); tab='accueil'; render(); window.scrollTo(0,0);
+    /* Tour du 15/12 : plus de questionnaire au démarrage. Les démarches passées depuis plus de 4 semaines (ou de grossesse, bébé déjà né) sont cochées pour elle, avec « Annuler ». */
+    autoG=[]; {const lim=add(today,-28);steps().filter(s=>!stillOpen(s)&&!S.done[s.id]&&((onb.born&&s.ph==='g'&&s.d<parse(d))||s.d<lim)).forEach(s=>{S.done[s.id]=true;autoG.push(s.id)})}
+    /* Seuls les versements passés peuvent encore être demandés (s'il y en a plus de 2) */
+    S.rvSeen={}; rvOpen=false; rvPayOnly=true; S.reviewed=newPays().length<=2; save(); tab='accueil'; render(); window.scrollTo(0,0);
+    if(S.reviewed){const A=autoG.slice(); autoG=[]; if(A.length)toast(A.length>1?'On a coché pour toi '+A.length+' démarches déjà passées.':'On a coché pour toi 1 démarche déjà passée.',()=>{A.forEach(id=>{delete S.done[id]});save();render()})}
   } else if(e.target.id==='matForm'){
     const tel=document.getElementById('mat-tel').value.trim(), name=document.getElementById('mat-name').value.trim();
     if(!telOk(tel)){document.getElementById('mat-msg').textContent='Indique un numéro à 10 chiffres.';document.getElementById('mat-tel').focus();return}
@@ -153,14 +155,14 @@ view.addEventListener('submit',e=>{
     const v=document.getElementById('bf-date').value; if(!v)return;
     S.birth=v; save(); render(); window.scrollTo(0,0); say('Date de naissance enregistrée');
   } else if(e.target.id==='rvForm'){
-    const ps=newSteps(), pp=newPays();
+    const ps=rvStepsL(), pp=newPays();
     if(rvSteps==='all')ps.forEach(s=>{S.done[s.id]=true});
     else view.querySelectorAll('[data-rv]').forEach(x=>{if(x.checked)S.done[x.dataset.rv]=true});
     view.querySelectorAll('[data-rvg]').forEach(x=>{if(!x.checked)delete S.done[x.dataset.rvg]});
     if(rvPay==='all')pp.forEach(p=>{S.received[p.id]=true});
     else pp.forEach(p=>{S.rvLater[p.id]=iso(today)});
     ps.forEach(s=>{seen()[s.id]=1}); pp.forEach(p=>{seen()[p.id]=1});
-    S.reviewed=true; rvOpen=false; rvPay=null; rvSteps=null; autoG=[]; save(); tab='accueil'; render(); window.scrollTo(0,0);
+    S.reviewed=true; rvOpen=false; rvPayOnly=false; rvPay=null; rvSteps=null; autoG=[]; save(); tab='accueil'; render(); window.scrollTo(0,0);
   }
 });
 

@@ -17,8 +17,8 @@ function payState(p){
   const n=diff(today,p.d);
   /* « Je vérifierai plus tard » : 7 jours de répit, ensuite on peut dire « Pas encore » et réclamer (tour du 5/12) */
   if(S.asked[p.id]&&n>p.grace)return ['late','En retard'];
-  if(S.rvLater&&S.rvLater[p.id]&&diff(today,parse(S.rvLater[p.id]))<7)return ['soon','À vérifier'];
-  if(n>p.grace)return S.asked[p.id]?['late','En retard']:['soon','À vérifier'];
+  if(S.rvLater&&S.rvLater[p.id]&&diff(today,parse(S.rvLater[p.id]))<7)return ['soon','Regarde ton compte'];
+  if(n>p.grace)return S.asked[p.id]?['late','En retard']:['soon','Regarde ton compte'];
   if(S.asked[p.id])return ['soon','Pas encore reçu'];
   if(n>=0)return ['soon',"Devrait être arrivé"];
   if(n>=-14)return ['soon','Bientôt'];

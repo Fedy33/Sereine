@@ -11,7 +11,7 @@ function payRow(p){
   return `<div class="item ${got?'done':''}"><div class="body">
     <span class="title">${esc(p.t)}</span>
     <div class="meta"><span class="st ${c}">${l}</span><span>· ${p.org}${c!=='idle'?' · '+fmt(p.d):''}</span></div>${p.d>today&&!got?'':''}
-    ${!got&&p.d>add(today,3)?`<button class="lnk" type="button" id="pr-${p.id}" data-pay="${p.id}" style="align-self:flex-start;padding:0" aria-label="Déjà arrivé : ${esc(p.t)}">Déjà arrivé ?</button>`:`<div class="btns" style="margin-top:6px">${got
+    ${!got&&p.d>add(today,3)?`<div class="btns" style="margin-top:6px"><button class="btn ghost sm" type="button" id="pr-${p.id}" data-pay="${p.id}" aria-label="C'est arrivé : ${esc(p.t)}">C'est arrivé</button></div>`:`<div class="btns" style="margin-top:6px">${got
       ?`<button class="btn ghost sm" type="button" id="pu-${p.id}" data-unpay="${p.id}" aria-label="Annuler : ${esc(p.t)}">Annuler</button>`
       :`<button class="btn ghost sm" type="button" id="pr-${p.id}" data-pay="${p.id}" aria-label="C'est arrivé : ${esc(p.t)}">C'est arrivé</button>${due&&!S.asked[p.id]?`<button class="btn ghost sm" type="button" id="pn-${p.id}" data-ans-no="${p.id}">Pas encore</button>`:''}`}</div>`}
     ${c==='late'?`<details class="more"><summary>Que faire ?</summary><div class="detail">
@@ -81,15 +81,15 @@ function aidesResults(){
   const {dpa,B,born}=refs(); const c=conge(); const pat=multi()?32:25;
   const bb=S.nb===2?'des jumeaux':S.nb>=3?'des triplés':'un bébé';
   const R=[];
-  const need=aCalc?'<span class="amt no">Choisis ta situation et indique tes revenus plus bas</span>':'<button type="button" class="lnk" data-acalc="1" style="align-self:flex-start;padding:0">Voir mon montant <span aria-hidden="true">›</span></button>'; const known=!!A.sit&&rev!==null;
+  const need=t=>aCalc?'<span class="amt no">Choisis ta situation et indique tes revenus plus bas</span>':'<button type="button" class="lnk" data-acalc="1" style="align-self:flex-start;padding:0" aria-label="Voir mon montant : '+t+'">Voir mon montant <span aria-hidden="true">›</span></button>'; const known=!!A.sit&&rev!==null;
   /* Prime */
-  let a1=need; if(known){const pp=plaf('partiel',n,maj);a1=rev<=pp?`<span class="amt">${eur(1093.08*S.nb)}</span>${S.nb>1?`<span class="small muted">${S.nb} primes de 1 093,08 €</span>`:''}`:rev<=pp*1.05?`<span class="amt no">Juste au-dessus du plafond (${eur0(pp)}) : vérifie avec le simulateur de la Caf</span>`:`<span class="amt no">Pas pour toi : plafond de ${eur0(pp)}</span>`}
+  let a1=need('prime à la naissance'); if(known){const pp=plaf('partiel',n,maj);a1=rev<=pp?`<span class="amt">${eur(1093.08*S.nb)}</span>${S.nb>1?`<span class="small muted">${S.nb} primes de 1 093,08 €</span>`:''}`:rev<=pp*1.05?`<span class="amt no">Juste au-dessus du plafond (${eur0(pp)}) : vérifie avec le simulateur de la Caf</span>`:`<span class="amt no">Pas pour toi : plafond de ${eur0(pp)}</span>`}
   R.push(['Prime à la naissance',a1,'Versée au 7e mois de grossesse.',"Ton médecin ou ta sage-femme déclare ta grossesse avant la fin du 3e mois. Ensuite, sur caf.fr, demande la prestation d'accueil du jeune enfant et déclare tes revenus.",['caf.fr','https://www.caf.fr'],['caf',LT.prime()]]);
   /* Allocation de base */
-  let a2=need; if(known){const ab1=rev<=plaf('plein',n,maj)?198.16:rev<=plaf('partiel',n,maj)?99.09:0;a2=ab1?`<span class="amt">${eur(ab1*S.nb)} par mois</span>${S.nb>1?`<span class="small muted">${S.nb} allocations de ${eur(ab1)}, une par bébé</span>`:''}`:'<span class="amt no">Pas pour toi : revenus au-dessus du plafond</span>'}
+  let a2=need('allocation de base'); if(known){const ab1=rev<=plaf('plein',n,maj)?198.16:rev<=plaf('partiel',n,maj)?99.09:0;a2=ab1?`<span class="amt">${eur(ab1*S.nb)} par mois</span>${S.nb>1?`<span class="small muted">${S.nb} allocations de ${eur(ab1)}, une par bébé</span>`:''}`:'<span class="amt no">Pas pour toi : revenus au-dessus du plafond</span>'}
   R.push(['Allocation de base',a2,'Chaque mois, du mois qui suit la naissance jusqu\'aux 3 ans de bébé.'+(multi()?' Pour des naissances multiples, une allocation par bébé.':''),"Rien de plus à faire : c'est la même demande que la prime. Envoie l'acte de naissance à la Caf.",null,null]);
   /* Allocations familiales */
-  if(n>=2){let a3=need; if(known){const i=rev<=afPl('max',n)?0:rev<=afPl('med',n)?1:2;a3=`<span class="amt">${eur(afAmt(n,i))} par mois</span><span class="small muted">Pour ${n} enfants</span>`}
+  if(n>=2){let a3=need('allocations familiales'); if(known){const i=rev<=afPl('max',n)?0:rev<=afPl('med',n)?1:2;a3=`<span class="amt">${eur(afAmt(n,i))} par mois</span><span class="small muted">Pour ${n} enfants</span>`}
     R.push(['Allocations familiales',a3,'Chaque mois, dès que tu as 2 enfants à charge.',"Automatique quand la Caf a l'acte de naissance. Vérifie dans ton espace Caf.",null,null]);}
   /* Indemnités maternité */
   R.push(matCard(brut,c));
@@ -203,7 +203,7 @@ function payLines(L){
 function grpRow(G){
   return `<div class="item"><div class="body">
     <span class="title">${esc(G.t)} · ${G.L.length} versements</span>
-    <div class="meta"><span class="st soon">À vérifier</span><span>· ${G.org} · du ${fmt(G.L[0].d)} au ${fmt(G.L[G.L.length-1].d)}</span></div>
+    <div class="meta"><span class="st soon">Regarde ton compte</span><span>· ${G.org} · du ${fmt(G.L[0].d)} au ${fmt(G.L[G.L.length-1].d)}</span></div>
     <div class="btns" style="margin-top:6px"><button class="btn ghost sm" type="button" id="pg-${G.grp}" data-paygrp="${G.grp}" aria-label="Tout est arrivé : ${esc(G.t)}, ${G.L.length} versements">Tout est arrivé</button></div>
     <details class="more"><summary>Voir le détail<span class="sr"> : ${esc(G.t)}</span></summary><div class="list">${G.L.map(payRow).join('')}</div></details>
   </div></div>`;
@@ -220,9 +220,10 @@ function vVersements(seg){
       <div class="list">${pending.map(p=>`<div class="item"><input type="checkbox" class="check" id="bk-${p.id}" data-bk="${p.id}" checked><div class="body"><label class="title" for="bk-${p.id}">${esc(p.t)}</label><span class="small muted">${p.org} · ${fmt(p.d)}</span></div></div>`).join('')}</div>
       <div class="btns"><button class="btn" type="button" id="bk-ok" data-bkok="1">Valider</button><button class="btn ghost" type="button" id="bk-cancel" data-bkcancel="1">Annuler</button></div></section>`
     :`<section class="sect"><div class="sect-head"><span class="label">C'est arrivé ? (${payLines(pending).length})</span></div>
+      ${pending.length>1?`<button class="btn sm" style="align-self:flex-start" type="button" id="pend-all" data-pendall="1">Tout est arrivé (${pending.length} versements)</button>`:''}
       <div class="list">${(showAllPend?payLines(pending):payLines(pending).slice(0,3)).map(x=>x.grp?grpRow(x):payRow(x)).join('')}</div>
       ${payLines(pending).length>3&&!showAllPend?`<button class="iconbtn" style="align-self:flex-start" type="button" id="pend-more" data-pendmore="1">${(payLines(pending).length-3)===1?"Voir l'autre":"Voir les "+(payLines(pending).length-3)+" autres"}</button>`:''}
-      ${pending.length>1?`<button class="lnk" style="align-self:flex-start" type="button" id="pend-all" data-pendall="1">Tout est arrivé d'un coup (${pending.length})</button>`:''}</section>`):''}
+</section>`):''}
     <section class="sect"><span class="label">Prochains versements</span><div class="list">${next.map(payRow).join('')||'<div class="item muted">Plus aucun versement prévu.</div>'}</div></section>
     <details class="more"><summary>Tu prends le congé de naissance ?</summary><div class="detail">    <div class="field" role="group" aria-labelledby="csn-l"><span id="csn-l">Tu prends le congé de naissance ?</span>
       <div class="choices seg" style="grid-template-columns:1fr 1fr"><button type="button" id="csn-y" data-csn="1" aria-pressed="${!!S.csn}" style="min-height:48px">Oui</button><button type="button" id="csn-n" data-csn="0" aria-pressed="${!S.csn}" style="min-height:48px">Pas pour l'instant</button></div></div>

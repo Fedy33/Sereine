@@ -50,34 +50,35 @@ function vAide(){
   </div>`;
 }
 
-let rvPay=null, rvSteps=null, autoG=[];
+let rvPay=null, rvSteps=null, autoG=[], rvPayOnly=false; /* rvPayOnly : au démarrage, seule la question des versements est posée (tour du 15/12) */
 const stillOpen=s=>['csn','cmg','epn','tisf'].includes(s.id)||(s.id==='second'&&diff(today,refs().B)<183);
 const pastSteps=()=>steps().filter(s=>!S.done[s.id]&&s.d<today).sort((a,b)=>a.d-b.d);
 const pastPays=()=>payments().filter(p=>!S.received[p.id]&&p.d<=today);
 /* Ce qui a déjà été présenté dans « Qu'as-tu déjà fait ? » n'est plus redemandé */
 const seen=()=>S.rvSeen||(S.rvSeen={});
 const newSteps=()=>pastSteps().filter(s=>!seen()[s.id]);
+const rvStepsL=()=>rvPayOnly?[]:newSteps();
 const newPays=()=>pastPays().filter(p=>!seen()[p.id]);
 /* Au démarrage, on ne montre plus cet écran : l'accueil pose les questions une par une. Il reste ouvrable avec « Tout cocher d'un coup ». */
 let rvOpen=false;
-const needsReview=()=>(rvOpen||!S.reviewed)&&(newSteps().length>0||newPays().length>0);
+const needsReview=()=>(rvOpen||!S.reviewed)&&(rvStepsL().length>0||newPays().length>0);
 const rvLink=()=>{const n=newSteps().length+newPays().length;return n>1?`<button type="button" class="lnk" id="rv-open" data-rvopen="1" style="align-self:flex-start">Tout cocher d'un coup (${n} dates déjà passées)</button>`:''};
 /* Anciennes données : déjà passée par le questionnaire, on considère comme vu ce qui est passé aujourd'hui */
 if(!S.rvSeen){S.rvSeen={};if(S.reviewed&&ready()){try{pastSteps().forEach(s=>{S.rvSeen[s.id]=1});pastPays().forEach(p=>{S.rvSeen[p.id]=1})}catch(_){}save()}}
 let helpPre=false;
 const isFull=()=>ready()&&!needsReview();
-const rvSingle=()=>(newSteps().length>0)!==(newPays().length>0)&&!autoG.length;
+const rvSingle=()=>(rvStepsL().length>0)!==(newPays().length>0)&&!autoG.length;
 /* Liste courte sous chaque question : 3 lignes, le reste se déplie */
 const rvUl=L=>`<ul class="small" style="font-weight:400;margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 const rvList=L=>L.length>4?rvUl(L.slice(0,3))+`<details class="more"><summary>${(L.length-3)===1?"Voir l'autre":"Voir les "+(L.length-3)+" autres"}</summary>${rvUl(L.slice(3))}</details>`:rvUl(L);
 function vReview(){
-  const ps=newSteps(), pp=newPays();
+  const ps=rvStepsL(), pp=newPays();
   return `<form class="panel" id="rvForm" style="padding-top:20px;padding-bottom:90px">
     <div class="sect"><span class="label">Avant de commencer</span><h1>Qu'as-tu déjà fait ?</h1>
       <p class="muted" style="margin:0">Certaines démarches avaient une date déjà passée. Réponds si tu veux, ou passe pour l'instant.</p></div>
     ${pp.length?`<div class="field" role="group" aria-labelledby="rvp-l"><span id="rvp-l">${pp.length>1?'Les '+pp.length+' versements prévus avant aujourd\'hui, tu les as reçus ?':'Ce versement prévu avant aujourd\'hui, tu l\'as reçu ?'}</span>
       ${rvList(payLines(pp).map(p=>p.grp?`${esc(p.t)} · ${p.L.length} versements <span class="muted">· ${p.org}, du ${fmt(p.L[0].d)} au ${fmt(p.L[p.L.length-1].d)}</span>`:`${esc(p.t)} <span class="muted">· ${p.org}, prévu le ${fmt(p.d)}</span>`))}
-      <div class="choices" style="grid-template-columns:1fr 1fr"><button type="button" id="rvp-all" data-rvpay="all" aria-pressed="${rvPay==='all'}">Tout est arrivé</button><button type="button" id="rvp-one" data-rvpay="one" aria-pressed="${rvPay==='one'}">Je vérifierai plus tard</button></div></div>`:''}
+      <div class="choices" style="grid-template-columns:1fr 1fr"><button type="button" id="rvp-all" data-rvpay="all" aria-pressed="${rvPay==='all'}">Tout est arrivé</button><button type="button" id="rvp-one" data-rvpay="one" aria-pressed="${rvPay==='one'}">Pas encore</button></div></div>`:''}
     ${ps.length?`<div class="field" role="group" aria-labelledby="rvs-l"><span id="rvs-l">${ps.length>1?'Ces '+ps.length+' démarches, tu les as déjà faites ?':'Cette démarche, tu l\'as déjà faite ?'}</span>
       <div class="choices" style="grid-template-columns:1fr 1fr"><button type="button" id="rvs-all" data-rvsteps="all" aria-pressed="${rvSteps==='all'}">Oui, j'ai fait tout ça</button><button type="button" id="rvs-one" data-rvsteps="one" aria-pressed="${rvSteps==='one'}">Je coche une par une</button></div>
       ${rvSteps!=='one'?rvList(ps.map(s=>esc(s.t))):''}
@@ -112,7 +113,7 @@ function render(){
   const srT={reglages:'Mes réglages',aide:'Aide et numéros d\'urgence',suivi:'Mon suivi',rembourse:'Ce qui est remboursé',bonsplans:'Bons plans'};
   document.getElementById('view').innerHTML=helpPre&&!full?'<h1 class="sr">'+srT.aide+'</h1>'+vAide():!on?vOnboarding():rv?vReview():(tab!=='accueil'&&tab!=='aide'&&tab!=='suivi'&&tab!=='rembourse'&&tab!=='bonsplans'&&tab!=='reglages'?`<h1 class="sr">${(TABS.find(x=>x[0]===tab)||[])[1]||''}</h1>`:srT[tab]?`<h1 class="sr">${srT[tab]}</h1>`:'')+VIEWS[tab]();
   if(full)renderTabs();
-  document.getElementById('fabHelp').hidden=!full||tab==='aide';
+  /* Tour du 15/12 : un seul bouton Aide, celui du haut (toujours visible). La bulle du bas cachait du contenu. */document.getElementById('fabHelp').hidden=true;
   if(full&&tab==='garde'&&gView==='find')fillNear();
   if(fid||inView){const el=fid&&document.getElementById(fid);if(el)el.focus({preventScroll:true});else{const h=document.querySelector('#view h1,#view h2,#view h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
 }

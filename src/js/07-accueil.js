@@ -71,13 +71,13 @@ function vAccueil(){
   const VA={garde:'Chercher ›',manger:'Chercher ›',bonsplans:'Voir ›'};
   const T=[
     ['demarches','steps','Démarches',!todo.length?'Tout est fait':(od?od+' à faire maintenant. ':'')+'Prochaine : '+first.t,lateSteps?'late':od?'soon':''],
-    ['argent','money','Argent',latePay?pl(latePay,'versement')+' en retard':pend?pend+' à vérifier':nextP?'Prochain : vers le '+fmt(nextP.d):'Aucun versement prévu',latePay?'late':pend?'soon':''],
+    ['argent','money','Argent',latePay?pl(latePay,'versement')+' en retard':pend?pend+" : c'est arrivé ?":nextP?'Prochain : vers le '+fmt(nextP.d):'Aucun versement prévu',latePay?'late':pend?'soon':''],
     ['garde','garde','Garde',nc?'Nounou en congé le '+fmt(parse(nc.from)):rel?pl(rel,'relance')+' à faire':acc?'Une place est obtenue':act===0?'Aucune garde suivie':act+' garde'+(act>1?'s':'')+' suivie'+(act>1?'s':''),nc||rel?'soon':''],
     ['manger','plate','Je peux ?','Manger, beauté : oui ou non ?',''],
     ['bonsplans','gift','Bons plans','Échantillons, coffrets et bons de réduction gratuits','']
   ];
   const TBG={demarches:'--surface',argent:'--surface',garde:'--surface',manger:'--surface',bonsplans:'--accent-soft'};
-  const TX={demarches:!todo.length?'Tout est fait':od?'À faire maintenant':'Prochaine : '+first.t,argent:latePay?(latePay>1?'Versements en retard':'Versement en retard'):pend?'À vérifier':nextP?'Prochain versement':'Aucun versement prévu',garde:nc?'Nounou en congé le '+fmt(parse(nc.from)):rel?pl(rel,'relance')+' à faire':acc?'Une place est obtenue':act>1?'Gardes suivies':act?'Garde suivie':'Trouve une crèche près de chez toi',manger:'Je peux manger ça ?',bonsplans:'Échantillons gratuits'};
+  const TX={demarches:!todo.length?'Tout est fait':od?'À faire maintenant':'Prochaine : '+first.t,argent:latePay?(latePay>1?'Versements en retard':'Versement en retard'):pend?"C'est arrivé ?":nextP?'Prochain versement':'Aucun versement prévu',garde:nc?'Nounou en congé le '+fmt(parse(nc.from)):rel?pl(rel,'relance')+' à faire':acc?'Une place est obtenue':act>1?'Gardes suivies':act?'Garde suivie':'Trouve une crèche près de chez toi',manger:'Je peux manger ça ?',bonsplans:'Échantillons gratuits'};
   const tiles=`<section class="sect" aria-label="Tout ton dossier"><div class="tiles big">${T.map(([g,ic,t,x,dot])=>`<button type="button" class="tile" id="tile-${g}" data-go="${g}"${g==='garde'&&!V.garde?' data-empty="1"':''} style="background:var(${TBG[g]})"><span class="ic">${ICONS[ic]}</span><b>${t}</b><span class="tx">${dot?`<i class="${dot}" aria-hidden="true"></i>`:''}${esc(TX[g])}</span><span class="tv${V[g]?'':' tva'}" aria-hidden="true">${esc(V[g]||VA[g]||'')}</span><span class="sr">${esc(x)}</span></button>`).join('')}</div></section>`;
   const endMat=add(B,conge().post*7);
   const csnCard=(!S.csnHide&&!S.done.csn&&today>=add(endMat,-60)&&diff(today,B)<270)?`<button type="button" class="newrow" id="csn-see" data-go="demarches"><span class="tagn">Nouveau</span><span class="wt"><b>Congé de naissance : 1 ou 2 mois en plus</b><span>À demander à ton employeur 1 mois avant</span></span><span class="chev muted" aria-hidden="true">›</span></button>`:'';

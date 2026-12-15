@@ -201,4 +201,9 @@ nav.tabs button.fabhelp svg{width:20px;height:20px}
 :root[data-theme="dark"] nav.tabs button.fabhelp{background:#2A241F;box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(0,0,0,.5)}
 .app{padding-block-end:calc(176px + env(safe-area-inset-bottom,0px))}
 .app.onb{padding-block-end:32px}
+/* Tour du 15/12 : une seule Aide (en haut), versements avec les mêmes mots, lecture vocale */
+.app{padding-block-end:calc(120px + env(safe-area-inset-bottom,0px))}
+.app.onb{padding-block-end:32px}
+html{scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+.moods{grid-template-columns:repeat(auto-fit,minmax(56px,1fr))}
 @media (max-width:359px){html.big nav.tabs button,html.big nav.tabs button[aria-current="page"]{font-size:13px}}
