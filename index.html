@@ -463,6 +463,11 @@ html{scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 /* Tour du 17/12 : l'onglet ouvert se voit bien (pastille brune pleine, en clair et en sombre) */
 nav.tabs button[aria-current="page"] .ic,:root[data-theme="dark"] nav.tabs button[aria-current="page"] .ic{background:var(--accent);color:var(--on-accent)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) nav.tabs button[aria-current="page"] .ic{background:var(--accent);color:var(--on-accent)}}
+/* Tour du 17/12 (2) : le choix actif se voit bien, en clair et en sombre (contour brun de 2 px, l'autre choix en texte normal) */
+.choices.seg button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
+.choices.seg button[aria-pressed="false"]{font-weight:500}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .choices.seg button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}}
+:root[data-theme="dark"] .choices.seg button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
 </style>
 
 <div class="app" id="app">
@@ -2249,6 +2254,7 @@ notifyDue();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifyDue()});
 })();
 </script>
+
 
 
 
