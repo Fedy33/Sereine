@@ -54,7 +54,7 @@ view.addEventListener('click',e=>{
   else if(b.dataset.bigtext){keepOnb();S.big=!S.big;save();render();const x=document.getElementById(b.id);if(x)x.focus({preventScroll:true});say(S.big?'Texte plus grand':'Texte normal')}
   else if(b.dataset.jobskip){S.jobAsk=true;save();render();say('D\'accord. Tu pourras le dire plus tard dans Mes dates')}
   else if(b.dataset.onbNb){onb.nb=+b.dataset.onbNb;keepOnb();render()}
-  else if(b.dataset.onbM){onb.m=+b.dataset.onbM;keepOnb();render()}
+  else if(b.dataset.onbM){keepOnb();onb.m=+b.dataset.onbM;onb.dpa='';onb.err=false;render();const f=document.getElementById('o-m-'+onb.m);if(f)f.focus()}
   else if(b.dataset.jobfix){openSettings();document.getElementById('f-more').open=true;const f=document.getElementById('f-job');if(f)f.focus()}
   else if(b.dataset.fixsa){openSettings();const f=document.getElementById('f-sa');if(f){f.focus();f.select&&f.select()}}
   else if(b.dataset.onbPast){keepOnb();if(b.dataset.onbPast==='y'){onb.born=true;onb.dpa=onb.past}else onb.pastOk=true;onb.past=null;render();const f=document.getElementById('onbForm');if(f)f.requestSubmit()}
@@ -146,9 +146,13 @@ view.addEventListener('submit',e=>{
     onb.err=false; S.dpa=d; S.nb=onb.nb; S.rank=+document.getElementById('o-rank').value; S.job=onb.job||''; S.birth=onb.born?d:(ob&&ob.value||''); if(saOk)S.saRef={w:saV,on:iso(today)}; else delete S.saRef;
     /* Tour du 15/12 : plus de questionnaire au démarrage. Les démarches passées depuis plus de 4 semaines (ou de grossesse, bébé déjà né) sont cochées pour elle, avec « Annuler ». */
     autoG=[]; {const lim=add(today,-28);steps().filter(s=>!stillOpen(s)&&!S.done[s.id]&&((onb.born&&s.ph==='g'&&s.d<parse(d))||s.d<lim)).forEach(s=>{S.done[s.id]=true;autoG.push(s.id)})}
-    /* Seuls les versements passés peuvent encore être demandés (s'il y en a plus de 2) */
+    /* Tour du 17/12 : les versements prévus il y a plus de 4 semaines sont notés reçus pour elle, avec « Annuler » */
+    const autoP=[]; {const lim=add(today,-28);payments().filter(p=>!S.received[p.id]&&p.d<lim).forEach(p=>{S.received[p.id]=true;autoP.push(p.id)})}
+    /* Seuls les versements récents peuvent encore être demandés (s'il y en a plus de 2) */
     S.rvSeen={}; rvOpen=false; rvPayOnly=true; S.reviewed=newPays().length<=2; save(); tab='accueil'; render(); window.scrollTo(0,0);
-    if(S.reviewed){const A=autoG.slice(); autoG=[]; if(A.length)toast(A.length>1?'On a coché pour toi '+A.length+' démarches déjà passées.':'On a coché pour toi 1 démarche déjà passée.',()=>{A.forEach(id=>{delete S.done[id]});save();render()})}
+    {const A=S.reviewed?autoG.slice():[]; if(S.reviewed)autoG=[]; const pl=(n,w)=>n+' '+w+(n>1?'s':'');
+     const parts=[]; if(A.length)parts.push(pl(A.length,'démarche')+' déjà passée'+(A.length>1?'s':'')); if(autoP.length)parts.push(autoP.length>1?autoP.length+' anciens versements notés reçus':'1 ancien versement noté reçu');
+     if(parts.length)toast('On a coché pour toi '+parts.join(' et ')+'.',()=>{A.forEach(id=>{delete S.done[id]});autoP.forEach(id=>{delete S.received[id]});save();render()})}
   } else if(e.target.id==='matForm'){
     const tel=document.getElementById('mat-tel').value.trim(), name=document.getElementById('mat-name').value.trim();
     if(!telOk(tel)){document.getElementById('mat-msg').textContent='Indique un numéro à 10 chiffres.';document.getElementById('mat-tel').focus();return}

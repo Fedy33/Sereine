@@ -71,7 +71,7 @@ function vAccueil(){
   const VA={garde:'Chercher ›',manger:'Chercher ›',bonsplans:'Voir ›'};
   const T=[
     ['demarches','steps','Démarches',!todo.length?'Tout est fait':(od?od+' à faire maintenant. ':'')+'Prochaine : '+first.t,lateSteps?'late':od?'soon':''],
-    ['argent','money','Argent',latePay?pl(latePay,'versement')+' en retard':pend?pend+" : c'est arrivé ?":nextP?'Prochain : vers le '+fmt(nextP.d):'Aucun versement prévu',latePay?'late':pend?'soon':''],
+    ['argent','money','Argent',latePay?pl(latePay,'versement')+' en retard':pend?(pend>1?pend+' versements à vérifier':"1 versement : c'est arrivé ?"):nextP?'Prochain : vers le '+fmt(nextP.d):'Aucun versement prévu',latePay?'late':pend?'soon':''],
     ['garde','garde','Garde',nc?'Nounou en congé le '+fmt(parse(nc.from)):rel?pl(rel,'relance')+' à faire':acc?'Une place est obtenue':act===0?'Aucune garde suivie':act+' garde'+(act>1?'s':'')+' suivie'+(act>1?'s':''),nc||rel?'soon':''],
     ['manger','plate','Je peux ?','Manger, beauté : oui ou non ?',''],
     ['bonsplans','gift','Bons plans','Échantillons, coffrets et bons de réduction gratuits','']

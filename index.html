@@ -460,6 +460,9 @@ html{scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .choices.seg button[aria-pressed="true"]{background:#3A3129;box-shadow:inset 0 0 0 1px rgba(211,182,144,.35)}}
 :root[data-theme="dark"] .choices.seg button[aria-pressed="true"]{background:#3A3129;box-shadow:inset 0 0 0 1px rgba(211,182,144,.35)}
 .btn.ghost.wide{background:var(--accent-soft);box-shadow:none;color:var(--accent-ink)}
+/* Tour du 17/12 : l'onglet ouvert se voit bien (pastille brune pleine, en clair et en sombre) */
+nav.tabs button[aria-current="page"] .ic,:root[data-theme="dark"] nav.tabs button[aria-current="page"] .ic{background:var(--accent);color:var(--on-accent)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) nav.tabs button[aria-current="page"] .ic{background:var(--accent);color:var(--on-accent)}}
 </style>
 
 <div class="app" id="app">
@@ -858,7 +861,7 @@ window.addEventListener('hashchange',()=>{let h=location.hash.slice(1);if(h==='s
 /* ---------- Écran de démarrage ---------- */
 let onb={nb:1,dpa:'',birth:'',rank:0,born:false};
 function keepOnb(){const g=id=>document.getElementById(id);if(g('o-rank'))onb.rank=+g('o-rank').value;if(g('o-birth'))onb.birth2=g('o-birth').value;if(g('o-sa'))onb.sa=g('o-sa').value;if(g('o-dpa'))onb.dpa=g('o-dpa').value;if(g('o-ddr'))onb.ddr=g('o-ddr').value;if(g('o-unk'))onb.open=g('o-unk').open;if(g('o-ddr-d'))onb.ddrOpen=g('o-ddr-d').open;if(g('o-more'))onb.more=g('o-more').open}
-function saField(){return `<label class="field">Tu en es à combien de semaines ?${onb.nb>=2?'':' (facultatif)'}<input type="number" inputmode="numeric" id="o-sa" min="3" max="42" step="1" placeholder="Ex. 13" value="${esc(onb.sa||'')}">
+function saField(){return `<label class="field">Tu en es à combien de semaines ? (facultatif)<input type="number" inputmode="numeric" id="o-sa" min="3" max="42" step="1" placeholder="Ex. 13" value="${esc(onb.sa||'')}">
           <span class="hint">Le nombre de semaines donné par ta sage-femme ou ton médecin.${onb.nb>=2?' Avec des jumeaux, la date prévue est souvent plus tôt : ce chiffre rend le calcul juste.':''}</span></label>`}
 /* Tour du 11/12 (3) : « Agrandir le texte » à portée de doigt, dès le premier écran et en bas de l'accueil */
 const bigBtn=id=>`<button type="button" class="lnk bigbtn" id="${id}" data-bigtext="1" aria-pressed="${!!S.big}"><span class="bigic" aria-hidden="true">A</span>${S.big?'Revenir au texte normal':'Agrandir le texte'}</button>`;
@@ -871,16 +874,15 @@ function vOnboarding(){
       <div class="choices seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Ta situation"><button type="button" id="o-born-0" data-onb-born="0" aria-pressed="${!onb.born}">${onb.nb>=2?'J\'attends des bébés':'J\'attends un bébé'}</button><button type="button" id="o-born-1" data-onb-born="1" aria-pressed="${onb.born}">${onb.nb>=2?'Ils sont nés':'Mon bébé est né'}</button></div>
       <label class="field">${onb.born?'Date de naissance':'Date prévue d\'accouchement'}<input type="date" id="o-dpa" value="${onb.dpa}"${onb.born?` max="${iso(today)}"`:''}${onb.err?' aria-invalid="true" aria-describedby="o-err"':''}></label>
       ${!onb.born&&onb.nb>=2?saField():''}
-      ${onb.born?'':`<details class="more" id="o-unk" ${onb.open?'open':''}><summary>Je ne connais pas ma date</summary>
-        <div class="detail" style="gap:14px">
-          <div class="field" role="group" aria-labelledby="o-m-l"><span id="o-m-l">Tu es enceinte de combien de mois ?</span>
-            <div class="choices" style="grid-template-columns:repeat(5,1fr)">${[1,2,3,4,5,6,7,8,9].map(m=>`<button type="button" id="o-m-${m}" data-onb-m="${m}" aria-pressed="${onb.m===m}" style="min-height:48px">${m}</button>`).join('')}</div></div>
-          <details class="more" id="o-ddr-d" ${onb.ddrOpen||onb.ddr?'open':''}><summary>Je connais la date de mes dernières règles</summary>
-            <label class="field">Premier jour de tes dernières règles<input type="date" id="o-ddr" value="${onb.ddr||''}"></label></details>
-          <span class="hint">On calcule une date approximative. Tu pourras la corriger dans « Mes dates » après ta prochaine échographie.</span>
-        </div></details>`}
+      ${onb.born?'':`<div class="field" role="group" aria-labelledby="o-m-l"><span id="o-m-l">Tu ne connais pas ta date ? Touche ton mois de grossesse</span>
+            <div class="choices" style="grid-template-columns:repeat(5,1fr)">${[1,2,3,4,5,6,7,8,9].map(m=>`<button type="button" id="o-m-${m}" data-onb-m="${m}" aria-pressed="${onb.m===m}" aria-label="${m}${m>1?'e':'er'} mois" style="min-height:48px">${m}</button>`).join('')}</div>
+            ${onb.m?`<span class="hint">On calcule une date approximative. Tu pourras la corriger dans « Mes dates » après ta prochaine échographie.</span>`:''}</div>
+        <details class="more" id="o-unk" ${onb.open||onb.ddrOpen||onb.ddr?'open':''}><summary>Je connais la date de mes dernières règles</summary>
+          <div class="detail" style="gap:14px">
+            <label class="field">Premier jour de tes dernières règles<input type="date" id="o-ddr" value="${onb.ddr||''}"></label>
+          </div></details>`}
       ${onb.past?`<div class="note" role="alert"><b>Ta date est déjà passée</b><span>Le ${fmtL(parse(onb.past))}, c'est avant aujourd'hui. ${onb.nb>=2?'Tes bébés sont déjà nés\u00a0?':'Ton bébé est déjà né\u00a0?'}</span><div class="btns"><button class="btn sm" type="button" id="o-past-y" data-onb-past="y">${onb.nb>=2?'Oui, ils sont nés':'Oui, mon bébé est né'}</button><button class="btn ghost sm" type="button" id="o-past-n" data-onb-past="n">Non, ma date est bonne</button></div></div>`:''}
-      ${onb.err?`<p class="small" id="o-err" role="alert" style="margin:0;color:var(--late);font-weight:700">${onb.born?'Indique la date de naissance.':'Indique ta date, ou ouvre « Je ne connais pas ma date ».'}</p>`:''}
+      ${onb.err?`<p class="small" id="o-err" role="alert" style="margin:0;color:var(--late);font-weight:700">${onb.born?'Indique la date de naissance.':'Indique ta date, ou touche ton mois de grossesse.'}</p>`:''}
       <div class="field" role="group" aria-labelledby="o-nb-l"><span id="o-nb-l">Combien de bébés ?</span>
         <div class="choices">${[[1,'1 bébé'],[2,'Jumeaux'],[3,'Triplés ou plus']].map(([v,l])=>`<button type="button" id="o-nb-${v}" data-onb-nb="${v}" aria-pressed="${onb.nb===v}">${l}</button>`).join('')}</div></div>
       <details class="more" id="o-more" ${onb.more?'open':''}><summary>Plus de précisions (facultatif)</summary>
@@ -972,7 +974,7 @@ function vAccueil(){
   const VA={garde:'Chercher ›',manger:'Chercher ›',bonsplans:'Voir ›'};
   const T=[
     ['demarches','steps','Démarches',!todo.length?'Tout est fait':(od?od+' à faire maintenant. ':'')+'Prochaine : '+first.t,lateSteps?'late':od?'soon':''],
-    ['argent','money','Argent',latePay?pl(latePay,'versement')+' en retard':pend?pend+" : c'est arrivé ?":nextP?'Prochain : vers le '+fmt(nextP.d):'Aucun versement prévu',latePay?'late':pend?'soon':''],
+    ['argent','money','Argent',latePay?pl(latePay,'versement')+' en retard':pend?(pend>1?pend+' versements à vérifier':"1 versement : c'est arrivé ?"):nextP?'Prochain : vers le '+fmt(nextP.d):'Aucun versement prévu',latePay?'late':pend?'soon':''],
     ['garde','garde','Garde',nc?'Nounou en congé le '+fmt(parse(nc.from)):rel?pl(rel,'relance')+' à faire':acc?'Une place est obtenue':act===0?'Aucune garde suivie':act+' garde'+(act>1?'s':'')+' suivie'+(act>1?'s':''),nc||rel?'soon':''],
     ['manger','plate','Je peux ?','Manger, beauté : oui ou non ?',''],
     ['bonsplans','gift','Bons plans','Échantillons, coffrets et bons de réduction gratuits','']
@@ -1062,7 +1064,7 @@ async function fillNear(){
   loadLeaf();
   const dep=depOf(cp);
   if(!NEAR[dep]){box.innerHTML='<p class="small muted" style="margin:0">Je cherche les lieux autour de '+cp+'…</p>';
-    try{const r=await fetch('g/'+dep+'.json');if(!r.ok)throw 0;NEAR[dep]=await r.json()}catch(e){if(document.getElementById('near-list'))document.getElementById('near-list').innerHTML='<p class="small muted" style="margin:0">La liste n’a pas pu se charger. Utilise « Chercher aussi ailleurs » juste en dessous.</p>';return}}
+    try{const r=await fetch('g/'+dep+'.json');if(!r.ok)throw 0;NEAR[dep]=await r.json()}catch(e){if(document.getElementById('near-list'))document.getElementById('near-list').innerHTML='<p class="small muted" style="margin:0">La liste n’a pas pu se charger. Utilise « Chercher aussi ailleurs » juste en dessous. Tu as déjà fait une demande ? Touche « Ajouter une crèche ou une nounou » plus haut.</p>';return}}
   const b2=document.getElementById('near-list'); if(!b2||(S.cp||'')!==cp)return;
   const L=NEAR[dep].concat(LIVE[cp]||[]);
   const ctr=a=>a.length?[a.reduce((t,x)=>t+x[4],0)/a.length,a.reduce((t,x)=>t+x[5],0)/a.length]:null;
@@ -1268,7 +1270,7 @@ function vGarde(){
       <label class="field">Son nom<input id="g-name" required placeholder="${gType==='Assistante maternelle'||gType==='Garde à domicile'?'Ex. Sophie Martin':'Ex. Crèche Les Petits Pas'}"></label>
       <p class="small muted" style="margin:0">On te rappellera de relancer dans 2 semaines.</p>
       <div class="btns"><button class="btn" type="submit">Ajouter</button><button class="btn ghost" type="button" id="g-cancel" data-gcancel="1">Annuler</button></div>
-    </form>`:`<button class="btn ghost wide" type="button" id="g-add" data-gadd="1">+ J'ai fait une demande ? Note-la ici</button>`;
+    </form>`:`<button class="btn ghost wide" type="button" id="g-add" data-gadd="1">+ Ajouter une crèche ou une nounou</button>`;
   if(gView==='nounou')return vNounou();
   /* Tour du 12/12 : chercher une place d'abord, noter sa demande ensuite */
   const NEAR=`<section class="card" aria-labelledby="near-t">
@@ -1283,8 +1285,8 @@ function vGarde(){
   return `<div class="panel">
     ${phero('--c-sky','garde','Garde',acc?'Une place est trouvée':act?'Tu cherches, c\'est bien':'Trouvons une garde',summary,null)}
     ${gSeg()}
-    ${NEAR}
     ${form}
+    ${NEAR}
     ${multi()?`<div class="note"><b>${S.nb} places en même temps</b><span>Dis-le dans chaque demande. Une nounou agréée doit avoir le droit d'accueillir ${S.nb} bébés ensemble : demande-le-lui.</span></div>`:''}
     ${rows?`<section class="sect"><span class="label">Tes gardes</span><div class="list">${rows}</div></section>`:''}
     ${crecheHTML()}
@@ -2082,7 +2084,7 @@ view.addEventListener('click',e=>{
   else if(b.dataset.bigtext){keepOnb();S.big=!S.big;save();render();const x=document.getElementById(b.id);if(x)x.focus({preventScroll:true});say(S.big?'Texte plus grand':'Texte normal')}
   else if(b.dataset.jobskip){S.jobAsk=true;save();render();say('D\'accord. Tu pourras le dire plus tard dans Mes dates')}
   else if(b.dataset.onbNb){onb.nb=+b.dataset.onbNb;keepOnb();render()}
-  else if(b.dataset.onbM){onb.m=+b.dataset.onbM;keepOnb();render()}
+  else if(b.dataset.onbM){keepOnb();onb.m=+b.dataset.onbM;onb.dpa='';onb.err=false;render();const f=document.getElementById('o-m-'+onb.m);if(f)f.focus()}
   else if(b.dataset.jobfix){openSettings();document.getElementById('f-more').open=true;const f=document.getElementById('f-job');if(f)f.focus()}
   else if(b.dataset.fixsa){openSettings();const f=document.getElementById('f-sa');if(f){f.focus();f.select&&f.select()}}
   else if(b.dataset.onbPast){keepOnb();if(b.dataset.onbPast==='y'){onb.born=true;onb.dpa=onb.past}else onb.pastOk=true;onb.past=null;render();const f=document.getElementById('onbForm');if(f)f.requestSubmit()}
@@ -2174,9 +2176,13 @@ view.addEventListener('submit',e=>{
     onb.err=false; S.dpa=d; S.nb=onb.nb; S.rank=+document.getElementById('o-rank').value; S.job=onb.job||''; S.birth=onb.born?d:(ob&&ob.value||''); if(saOk)S.saRef={w:saV,on:iso(today)}; else delete S.saRef;
     /* Tour du 15/12 : plus de questionnaire au démarrage. Les démarches passées depuis plus de 4 semaines (ou de grossesse, bébé déjà né) sont cochées pour elle, avec « Annuler ». */
     autoG=[]; {const lim=add(today,-28);steps().filter(s=>!stillOpen(s)&&!S.done[s.id]&&((onb.born&&s.ph==='g'&&s.d<parse(d))||s.d<lim)).forEach(s=>{S.done[s.id]=true;autoG.push(s.id)})}
-    /* Seuls les versements passés peuvent encore être demandés (s'il y en a plus de 2) */
+    /* Tour du 17/12 : les versements prévus il y a plus de 4 semaines sont notés reçus pour elle, avec « Annuler » */
+    const autoP=[]; {const lim=add(today,-28);payments().filter(p=>!S.received[p.id]&&p.d<lim).forEach(p=>{S.received[p.id]=true;autoP.push(p.id)})}
+    /* Seuls les versements récents peuvent encore être demandés (s'il y en a plus de 2) */
     S.rvSeen={}; rvOpen=false; rvPayOnly=true; S.reviewed=newPays().length<=2; save(); tab='accueil'; render(); window.scrollTo(0,0);
-    if(S.reviewed){const A=autoG.slice(); autoG=[]; if(A.length)toast(A.length>1?'On a coché pour toi '+A.length+' démarches déjà passées.':'On a coché pour toi 1 démarche déjà passée.',()=>{A.forEach(id=>{delete S.done[id]});save();render()})}
+    {const A=S.reviewed?autoG.slice():[]; if(S.reviewed)autoG=[]; const pl=(n,w)=>n+' '+w+(n>1?'s':'');
+     const parts=[]; if(A.length)parts.push(pl(A.length,'démarche')+' déjà passée'+(A.length>1?'s':'')); if(autoP.length)parts.push(autoP.length>1?autoP.length+' anciens versements notés reçus':'1 ancien versement noté reçu');
+     if(parts.length)toast('On a coché pour toi '+parts.join(' et ')+'.',()=>{A.forEach(id=>{delete S.done[id]});autoP.forEach(id=>{delete S.received[id]});save();render()})}
   } else if(e.target.id==='matForm'){
     const tel=document.getElementById('mat-tel').value.trim(), name=document.getElementById('mat-name').value.trim();
     if(!telOk(tel)){document.getElementById('mat-msg').textContent='Indique un numéro à 10 chiffres.';document.getElementById('mat-tel').focus();return}
@@ -2243,6 +2249,7 @@ notifyDue();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifyDue()});
 })();
 </script>
+
 
 
 

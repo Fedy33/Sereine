@@ -12,7 +12,7 @@ async function fillNear(){
   loadLeaf();
   const dep=depOf(cp);
   if(!NEAR[dep]){box.innerHTML='<p class="small muted" style="margin:0">Je cherche les lieux autour de '+cp+'…</p>';
-    try{const r=await fetch('g/'+dep+'.json');if(!r.ok)throw 0;NEAR[dep]=await r.json()}catch(e){if(document.getElementById('near-list'))document.getElementById('near-list').innerHTML='<p class="small muted" style="margin:0">La liste n’a pas pu se charger. Utilise « Chercher aussi ailleurs » juste en dessous.</p>';return}}
+    try{const r=await fetch('g/'+dep+'.json');if(!r.ok)throw 0;NEAR[dep]=await r.json()}catch(e){if(document.getElementById('near-list'))document.getElementById('near-list').innerHTML='<p class="small muted" style="margin:0">La liste n’a pas pu se charger. Utilise « Chercher aussi ailleurs » juste en dessous. Tu as déjà fait une demande ? Touche « Ajouter une crèche ou une nounou » plus haut.</p>';return}}
   const b2=document.getElementById('near-list'); if(!b2||(S.cp||'')!==cp)return;
   const L=NEAR[dep].concat(LIVE[cp]||[]);
   const ctr=a=>a.length?[a.reduce((t,x)=>t+x[4],0)/a.length,a.reduce((t,x)=>t+x[5],0)/a.length]:null;
@@ -218,7 +218,7 @@ function vGarde(){
       <label class="field">Son nom<input id="g-name" required placeholder="${gType==='Assistante maternelle'||gType==='Garde à domicile'?'Ex. Sophie Martin':'Ex. Crèche Les Petits Pas'}"></label>
       <p class="small muted" style="margin:0">On te rappellera de relancer dans 2 semaines.</p>
       <div class="btns"><button class="btn" type="submit">Ajouter</button><button class="btn ghost" type="button" id="g-cancel" data-gcancel="1">Annuler</button></div>
-    </form>`:`<button class="btn ghost wide" type="button" id="g-add" data-gadd="1">+ J'ai fait une demande ? Note-la ici</button>`;
+    </form>`:`<button class="btn ghost wide" type="button" id="g-add" data-gadd="1">+ Ajouter une crèche ou une nounou</button>`;
   if(gView==='nounou')return vNounou();
   /* Tour du 12/12 : chercher une place d'abord, noter sa demande ensuite */
   const NEAR=`<section class="card" aria-labelledby="near-t">
@@ -233,8 +233,8 @@ function vGarde(){
   return `<div class="panel">
     ${phero('--c-sky','garde','Garde',acc?'Une place est trouvée':act?'Tu cherches, c\'est bien':'Trouvons une garde',summary,null)}
     ${gSeg()}
-    ${NEAR}
     ${form}
+    ${NEAR}
     ${multi()?`<div class="note"><b>${S.nb} places en même temps</b><span>Dis-le dans chaque demande. Une nounou agréée doit avoir le droit d'accueillir ${S.nb} bébés ensemble : demande-le-lui.</span></div>`:''}
     ${rows?`<section class="sect"><span class="label">Tes gardes</span><div class="list">${rows}</div></section>`:''}
     ${crecheHTML()}
