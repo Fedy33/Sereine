@@ -63,8 +63,11 @@ function steps(){
   ]);
 }
 const URG=['decl','decln'];
+/* Tour du 18/12 : avant la naissance, les démarches d'après la naissance attendent bébé (jamais « En retard » si le terme est dépassé) */
+const waitBirth=s=>s.ph==='n'&&!S.birth&&!S.done[s.id]&&diff(s.d,today)<=14;
 function stepState(s){
   if(S.done[s.id])return ['ok','Fait'];
+  if(waitBirth(s))return ['idle','Dès la naissance'];
   const n=diff(s.d,today);
   /* Date passée depuis plus d'un mois et jamais confirmée : on demande d'abord si c'est déjà fait, sans « En retard » (tour du 4/12) */
   if(n<0&&URG.includes(s.id)&&n<-30&&!S.pasEncore[s.id])return ['ask','À faire dès que tu peux'];

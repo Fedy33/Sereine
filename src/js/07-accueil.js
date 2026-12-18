@@ -1,14 +1,18 @@
 /* ---------- Accueil ---------- */
+/* Tour du 18/12 : carte « Bébé né ? » ouverte à la demande ; message d'accueil posé dans la page (il ne cache plus la première question) */
+let bornOpen=false, bornOther=false, welcome=null;
 function ring(pct,big,lab){
   const r=52, C=2*Math.PI*r;
   return `<svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="bgc" cx="60" cy="60" r="${r}"/><circle class="fg" cx="60" cy="60" r="${r}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-pct/100)).toFixed(1)}"/><text x="60" y="64">${big}</text><text class="rl" x="60" y="82">${lab}</text></svg>`;
 }
 function vAccueil(){
   const {dpa,start,born,B}=refs();
-  let pill, sub, big, pct, rN, rL, cgl='';
+  let pill, sub, big, pct, rN, rL, cgl='', earlyBorn=false;
   if(!born){
     const days=Math.max(0,diff(today,start)); const sa=Math.floor(days/7);
     const mois=Math.min(9,Math.max(1,Math.ceil(Math.max(1,days-14)/30.44)));
+    /* Tour du 18/12 : « Bébé déjà né ? » dès le 8e mois (dès 32 semaines pour des jumeaux ou plus) */
+    earlyBorn=multi()?sa>=32:mois>=8;
     const left=Math.max(0,diff(dpa,today));
     pill=(S.nb===2?'Jumeaux · ':S.nb>=3?'Triplés · ':'')+mois+'e mois · '+sa+' semaine'+(sa>1?'s':'');
     sub='Naissance prévue le '+fmtL(dpa);
@@ -26,7 +30,7 @@ function vAccueil(){
     big=pill; pill=S.nb>=2?'Tes bébés':'Ton bébé';
     pct=Math.min(100,d/365*100); rN=w||d; rL=w?'SEMAINES':'JOURS';
   }
-  const todo=steps().filter(s=>!S.done[s.id]).sort((a,b)=>(stepState(b)[0]==='late')-(stepState(a)[0]==='late')||a.d-b.d);
+  const todo=steps().filter(s=>!S.done[s.id]&&!waitBirth(s)).sort((a,b)=>(stepState(b)[0]==='late')-(stepState(a)[0]==='late')||a.d-b.d);
   const first=todo[0];
   const focus=first?(()=>{const [c,l]=stepState(first);
     /* Date passée : on demande d'abord si c'est déjà fait, sans affoler */
@@ -42,10 +46,15 @@ function vAccueil(){
       ${(L=>L?tplBox('f-'+first.id,L[0],null,L[1]):'')(stepLetter(first))}
       <button class="btn wide" type="button" id="done-${first.id}" data-done="${first.id}">C'est fait</button></div></section>`})()
     :`<section class="sect"><div class="focus"><h3>Tout est fait. Bravo.</h3><p class="muted" style="margin:0">Repose-toi, l'app te préviendra s'il y a du nouveau.</p></div></section>`;
-  const bornAsk=!born&&diff(today,dpa)>3?`<section class="sect"><form class="focus" id="bornForm"><h3>${S.nb>=2?'Tes bébés sont nés ?':'Ton bébé est né ?'}</h3>
-      <p class="muted" style="margin:0">Note la date : ton calendrier se met à jour.</p>
-      <label class="field">Date de naissance<input type="date" id="bf-date" max="${iso(today)}" value="${iso(dpa<=today?dpa:today)}"></label>
-      <button class="btn wide" type="submit">Oui, enregistrer</button></form></section>`:'';
+  /* Tour du 18/12 : la naissance en un geste (Aujourd'hui, Hier, Une autre date), et « Pas encore, j'attends » met la question en pause 2 jours */
+  const bornLater=S.bornLater&&diff(today,parse(S.bornLater))<2;
+  const showBorn=!born&&(bornOpen||(diff(today,dpa)>3&&!bornLater));
+  const bornAsk=showBorn?`<section class="sect"><form class="focus" id="bornForm"><h3>${S.nb>=2?'Tes bébés sont nés ?':'Ton bébé est né ?'}</h3>
+      <p class="muted" style="margin:0">Touche le jour de la naissance : ton calendrier se met à jour.</p>
+      <div class="choices" style="grid-template-columns:repeat(2,minmax(0,1fr))" role="group" aria-label="Jour de la naissance"><button type="button" id="bf-today" data-bornday="0">Aujourd'hui</button><button type="button" id="bf-yest" data-bornday="1">Hier</button><button type="button" id="bf-other" data-bornother="1" aria-pressed="${bornOther}" style="grid-column:1/-1;min-height:52px">Une autre date</button></div>
+      ${bornOther?`<label class="field">Date de naissance<input type="date" id="bf-date" max="${iso(today)}" value=""></label>
+      <button class="btn wide" type="submit">Enregistrer cette date</button>`:''}
+      <button class="btn ghost wide" type="button" id="bf-wait" data-bornwait="1">Pas encore, j'attends</button></form></section>`:'';
   /* Statut de travail demandé dès l'accueil, en une touche (tour du 5/12) */
   const jobCard=!jobK()&&!S.jobAsk?`<section class="sect"><div class="focus" id="job-card"><span class="label">Une seule question</span><h3>Tu travailles comment ?</h3>
       <span class="small muted">Tes congés, tes aides et tes démarches en dépendent. Une touche suffit.</span>
@@ -83,9 +92,10 @@ function vAccueil(){
   const csnCard=(!S.csnHide&&!S.done.csn&&today>=add(endMat,-60)&&diff(today,B)<270)?`<button type="button" class="newrow" id="csn-see" data-go="demarches"><span class="tagn">Nouveau</span><span class="wt"><b>Congé de naissance : 1 ou 2 mois en plus</b><span>À demander à ton employeur 1 mois avant</span></span><span class="chev muted" aria-hidden="true">›</span></button>`:'';
   return `<div class="panel">
     <section class="sect" style="gap:8px" aria-label="${born?'Ton bébé':'Ta grossesse'}">
-      <div class="heroH">${ring(pct,rN,rL)}<div class="txt"><span class="label">${pill}</span><h1>${big}</h1>${born?`<span class="muted small">${sub}</span>`:`<span class="sr">${sub}</span>${cgl?`<span class="muted small">${cgl}</span>`:''}`}${!born?'<button type="button" class="lnk" id="suivi-open" data-go="suivi" style="align-self:flex-start;padding:0">Voir mon suivi ›</button>':''}</div></div>
+      <div class="heroH">${ring(pct,rN,rL)}<div class="txt"><span class="label">${pill}</span><h1>${big}</h1>${born?`<span class="muted small">${sub}</span>`:`<span class="sr">${sub}</span>${cgl?`<span class="muted small">${cgl}</span>`:''}`}${!born?'<button type="button" class="lnk" id="suivi-open" data-go="suivi" style="align-self:flex-start;padding:0">Voir mon suivi ›</button>':''}${earlyBorn&&!showBorn?`<button type="button" class="lnk" id="born-open" data-bornopen="1" style="align-self:flex-start;padding:0">${S.nb>=2?'Bébés déjà nés ?':'Bébé déjà né ?'} ›</button>`:''}</div></div>
     </section>
-    ${askBlock}${bornAsk}${first?focus:''}${jobCard}
+    ${bornAsk}${askBlock}${first?focus:''}${jobCard}
+    ${welcome?`<section class="sect"><div class="note" role="status" id="welcome-note"><span>${esc(welcome.t)}</span><div class="btns"><button class="lnk" type="button" id="welcome-undo" data-welcomeundo="1">Annuler</button><button class="lnk" type="button" id="welcome-ok" data-welcomeok="1">D'accord</button></div></div></section>`:''}
     ${tiles}${csnCard}<button type="button" class="newrow" id="remb-see" data-go="rembourse"><span class="wt"><b>Ce qui est remboursé</b><span>Sage-femme, échographies, préparation, après la naissance</span></span><span class="chev muted" aria-hidden="true">›</span></button>${bigBtn('h-big')}</div>`;
 }
 

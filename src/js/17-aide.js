@@ -124,5 +124,7 @@ function toast(t,undo){const el=document.getElementById('toast');document.getEle
 document.getElementById('toast-undo').addEventListener('click',()=>{const u=toastUndo;document.getElementById('toast').hidden=true;clearTimeout(toastT);toastUndo=null;if(u){u();say('Annulé')}});
 /* Après « C'est fait » : on reste au même endroit de la liste (tour du 3/12) */
 function stayNear(sel,id,i){if(id&&document.getElementById(id))return;const M=[...view.querySelectorAll(sel)];const n=M[Math.min(Math.max(i,0),M.length-1)];if(n)n.focus({preventScroll:true})}
+/* Naissance notée : avec « Annuler » si on s'est trompée de jour */
+function setBirth(v){const was=S.birth||'';S.birth=v;delete S.bornLater;bornOpen=false;bornOther=false;welcome={t:'Noté : '+(S.nb>=2?'nés':'né')+' le '+fmtL(parse(v))+'. Ton calendrier est à jour.',undo:()=>{S.birth=was;save();render()}};save();render();window.scrollTo(0,0);say(welcome.t)}
 function say(t){const el=document.getElementById('sr-status');el.textContent='';setTimeout(()=>{el.textContent=t},50)}
 

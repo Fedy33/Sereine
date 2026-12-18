@@ -675,8 +675,11 @@ function steps(){
   ]);
 }
 const URG=['decl','decln'];
+/* Tour du 18/12 : avant la naissance, les démarches d'après la naissance attendent bébé (jamais « En retard » si le terme est dépassé) */
+const waitBirth=s=>s.ph==='n'&&!S.birth&&!S.done[s.id]&&diff(s.d,today)<=14;
 function stepState(s){
   if(S.done[s.id])return ['ok','Fait'];
+  if(waitBirth(s))return ['idle','Dès la naissance'];
   const n=diff(s.d,today);
   /* Date passée depuis plus d'un mois et jamais confirmée : on demande d'abord si c'est déjà fait, sans « En retard » (tour du 4/12) */
   if(n<0&&URG.includes(s.id)&&n<-30&&!S.pasEncore[s.id])return ['ask','À faire dès que tu peux'];
@@ -852,14 +855,14 @@ let stepFilter='todo', stepMore=false;
 
 function renderTabs(){
   const lateSteps=steps().filter(s=>stepState(s)[0]==='late').length;
-  const dueSteps=steps().filter(s=>!S.done[s.id]&&diff(s.d,today)<=0).length;
+  const dueSteps=steps().filter(s=>!S.done[s.id]&&!waitBirth(s)&&diff(s.d,today)<=0).length;
   const latePay=payments().filter(p=>payState(p)[0]==='late').length;
   const badges={accueil:toAsk().length,demarches:dueSteps,argent:latePay,garde:relanceDue().length};
   const soft={accueil:1,garde:1,demarches:lateSteps?0:1};
   document.getElementById('tabs').innerHTML=TABS.map(([id,lab,ic])=>
     `<button type="button" id="tab-${id}" data-tab="${id}" ${tab===id?'aria-current="page"':''}><span class="ic">${ICONS[ic]}${badges[id]?`<span class="pip${soft[id]?' soft':''}"></span>`:''}</span><span class="tlab">${lab}</span>${id==='manger'?'<span class="sr">, manger ou utiliser pendant la grossesse</span>':''}${badges[id]?`<span class="sr"> (${badges[id]} à voir)</span>`:''}</button>`).join('');
 }
-function go(t){scanStop();{const te=document.getElementById('toast');if(te&&!te.hidden){te.hidden=true;clearTimeout(toastT);toastUndo=null}}tab=t;try{history.replaceState(null,'','#'+tab)}catch(_){location.hash=tab}render();window.scrollTo(0,0);/* Le focus va au titre de l'écran : la lecture vocale commence par le contenu (tour du 4/12) */const hd=document.querySelector('#view h1,#view h2');if(hd){hd.tabIndex=-1;hd.focus({preventScroll:true})}else{const tb=document.getElementById('tab-'+t);if(tb)tb.focus({preventScroll:true})}say(t==='aide'?'Aide':t==='reglages'?'Mes réglages':t==='suivi'?'Mon suivi':t==='rembourse'?'Ce qui est remboursé':t==='bonsplans'?'Bons plans':(TABS.find(x=>x[0]===t)||[])[1]||'')}
+function go(t){scanStop();welcome=null;bornOpen=false;bornOther=false;{const te=document.getElementById('toast');if(te&&!te.hidden){te.hidden=true;clearTimeout(toastT);toastUndo=null}}tab=t;try{history.replaceState(null,'','#'+tab)}catch(_){location.hash=tab}render();window.scrollTo(0,0);/* Le focus va au titre de l'écran : la lecture vocale commence par le contenu (tour du 4/12) */const hd=document.querySelector('#view h1,#view h2');if(hd){hd.tabIndex=-1;hd.focus({preventScroll:true})}else{const tb=document.getElementById('tab-'+t);if(tb)tb.focus({preventScroll:true})}say(t==='aide'?'Aide':t==='reglages'?'Mes réglages':t==='suivi'?'Mon suivi':t==='rembourse'?'Ce qui est remboursé':t==='bonsplans'?'Bons plans':(TABS.find(x=>x[0]===t)||[])[1]||'')}
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)go(b.dataset.tab)});
 window.addEventListener('hashchange',()=>{let h=location.hash.slice(1);if(h==='soutien')h='aide';if((TABS.some(t=>t[0]===h)||h==='aide'||h==='suivi'||h==='rembourse'||h==='bonsplans'||h==='reglages')&&h!==tab){tab=h;render()}});
 
@@ -907,16 +910,20 @@ function vOnboarding(){
 }
 
 /* ---------- Accueil ---------- */
+/* Tour du 18/12 : carte « Bébé né ? » ouverte à la demande ; message d'accueil posé dans la page (il ne cache plus la première question) */
+let bornOpen=false, bornOther=false, welcome=null;
 function ring(pct,big,lab){
   const r=52, C=2*Math.PI*r;
   return `<svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle class="bgc" cx="60" cy="60" r="${r}"/><circle class="fg" cx="60" cy="60" r="${r}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-pct/100)).toFixed(1)}"/><text x="60" y="64">${big}</text><text class="rl" x="60" y="82">${lab}</text></svg>`;
 }
 function vAccueil(){
   const {dpa,start,born,B}=refs();
-  let pill, sub, big, pct, rN, rL, cgl='';
+  let pill, sub, big, pct, rN, rL, cgl='', earlyBorn=false;
   if(!born){
     const days=Math.max(0,diff(today,start)); const sa=Math.floor(days/7);
     const mois=Math.min(9,Math.max(1,Math.ceil(Math.max(1,days-14)/30.44)));
+    /* Tour du 18/12 : « Bébé déjà né ? » dès le 8e mois (dès 32 semaines pour des jumeaux ou plus) */
+    earlyBorn=multi()?sa>=32:mois>=8;
     const left=Math.max(0,diff(dpa,today));
     pill=(S.nb===2?'Jumeaux · ':S.nb>=3?'Triplés · ':'')+mois+'e mois · '+sa+' semaine'+(sa>1?'s':'');
     sub='Naissance prévue le '+fmtL(dpa);
@@ -934,7 +941,7 @@ function vAccueil(){
     big=pill; pill=S.nb>=2?'Tes bébés':'Ton bébé';
     pct=Math.min(100,d/365*100); rN=w||d; rL=w?'SEMAINES':'JOURS';
   }
-  const todo=steps().filter(s=>!S.done[s.id]).sort((a,b)=>(stepState(b)[0]==='late')-(stepState(a)[0]==='late')||a.d-b.d);
+  const todo=steps().filter(s=>!S.done[s.id]&&!waitBirth(s)).sort((a,b)=>(stepState(b)[0]==='late')-(stepState(a)[0]==='late')||a.d-b.d);
   const first=todo[0];
   const focus=first?(()=>{const [c,l]=stepState(first);
     /* Date passée : on demande d'abord si c'est déjà fait, sans affoler */
@@ -950,10 +957,15 @@ function vAccueil(){
       ${(L=>L?tplBox('f-'+first.id,L[0],null,L[1]):'')(stepLetter(first))}
       <button class="btn wide" type="button" id="done-${first.id}" data-done="${first.id}">C'est fait</button></div></section>`})()
     :`<section class="sect"><div class="focus"><h3>Tout est fait. Bravo.</h3><p class="muted" style="margin:0">Repose-toi, l'app te préviendra s'il y a du nouveau.</p></div></section>`;
-  const bornAsk=!born&&diff(today,dpa)>3?`<section class="sect"><form class="focus" id="bornForm"><h3>${S.nb>=2?'Tes bébés sont nés ?':'Ton bébé est né ?'}</h3>
-      <p class="muted" style="margin:0">Note la date : ton calendrier se met à jour.</p>
-      <label class="field">Date de naissance<input type="date" id="bf-date" max="${iso(today)}" value="${iso(dpa<=today?dpa:today)}"></label>
-      <button class="btn wide" type="submit">Oui, enregistrer</button></form></section>`:'';
+  /* Tour du 18/12 : la naissance en un geste (Aujourd'hui, Hier, Une autre date), et « Pas encore, j'attends » met la question en pause 2 jours */
+  const bornLater=S.bornLater&&diff(today,parse(S.bornLater))<2;
+  const showBorn=!born&&(bornOpen||(diff(today,dpa)>3&&!bornLater));
+  const bornAsk=showBorn?`<section class="sect"><form class="focus" id="bornForm"><h3>${S.nb>=2?'Tes bébés sont nés ?':'Ton bébé est né ?'}</h3>
+      <p class="muted" style="margin:0">Touche le jour de la naissance : ton calendrier se met à jour.</p>
+      <div class="choices" style="grid-template-columns:repeat(2,minmax(0,1fr))" role="group" aria-label="Jour de la naissance"><button type="button" id="bf-today" data-bornday="0">Aujourd'hui</button><button type="button" id="bf-yest" data-bornday="1">Hier</button><button type="button" id="bf-other" data-bornother="1" aria-pressed="${bornOther}" style="grid-column:1/-1;min-height:52px">Une autre date</button></div>
+      ${bornOther?`<label class="field">Date de naissance<input type="date" id="bf-date" max="${iso(today)}" value=""></label>
+      <button class="btn wide" type="submit">Enregistrer cette date</button>`:''}
+      <button class="btn ghost wide" type="button" id="bf-wait" data-bornwait="1">Pas encore, j'attends</button></form></section>`:'';
   /* Statut de travail demandé dès l'accueil, en une touche (tour du 5/12) */
   const jobCard=!jobK()&&!S.jobAsk?`<section class="sect"><div class="focus" id="job-card"><span class="label">Une seule question</span><h3>Tu travailles comment ?</h3>
       <span class="small muted">Tes congés, tes aides et tes démarches en dépendent. Une touche suffit.</span>
@@ -991,9 +1003,10 @@ function vAccueil(){
   const csnCard=(!S.csnHide&&!S.done.csn&&today>=add(endMat,-60)&&diff(today,B)<270)?`<button type="button" class="newrow" id="csn-see" data-go="demarches"><span class="tagn">Nouveau</span><span class="wt"><b>Congé de naissance : 1 ou 2 mois en plus</b><span>À demander à ton employeur 1 mois avant</span></span><span class="chev muted" aria-hidden="true">›</span></button>`:'';
   return `<div class="panel">
     <section class="sect" style="gap:8px" aria-label="${born?'Ton bébé':'Ta grossesse'}">
-      <div class="heroH">${ring(pct,rN,rL)}<div class="txt"><span class="label">${pill}</span><h1>${big}</h1>${born?`<span class="muted small">${sub}</span>`:`<span class="sr">${sub}</span>${cgl?`<span class="muted small">${cgl}</span>`:''}`}${!born?'<button type="button" class="lnk" id="suivi-open" data-go="suivi" style="align-self:flex-start;padding:0">Voir mon suivi ›</button>':''}</div></div>
+      <div class="heroH">${ring(pct,rN,rL)}<div class="txt"><span class="label">${pill}</span><h1>${big}</h1>${born?`<span class="muted small">${sub}</span>`:`<span class="sr">${sub}</span>${cgl?`<span class="muted small">${cgl}</span>`:''}`}${!born?'<button type="button" class="lnk" id="suivi-open" data-go="suivi" style="align-self:flex-start;padding:0">Voir mon suivi ›</button>':''}${earlyBorn&&!showBorn?`<button type="button" class="lnk" id="born-open" data-bornopen="1" style="align-self:flex-start;padding:0">${S.nb>=2?'Bébés déjà nés ?':'Bébé déjà né ?'} ›</button>`:''}</div></div>
     </section>
-    ${askBlock}${bornAsk}${first?focus:''}${jobCard}
+    ${bornAsk}${askBlock}${first?focus:''}${jobCard}
+    ${welcome?`<section class="sect"><div class="note" role="status" id="welcome-note"><span>${esc(welcome.t)}</span><div class="btns"><button class="lnk" type="button" id="welcome-undo" data-welcomeundo="1">Annuler</button><button class="lnk" type="button" id="welcome-ok" data-welcomeok="1">D'accord</button></div></div></section>`:''}
     ${tiles}${csnCard}<button type="button" class="newrow" id="remb-see" data-go="rembourse"><span class="wt"><b>Ce qui est remboursé</b><span>Sage-femme, échographies, préparation, après la naissance</span></span><span class="chev muted" aria-hidden="true">›</span></button>${bigBtn('h-big')}</div>`;
 }
 
@@ -1022,13 +1035,13 @@ function stepListHTML(){
 function stepGroupsHTML(all){
   let list=(stepFilter==='todo'?all.filter(s=>!S.done[s.id]):all).slice().sort((a,b)=>a.d-b.d);
   const todoAll=all.filter(s=>!S.done[s.id]).sort((a,b)=>a.d-b.d);
-  const dueN=todoAll.filter(s=>diff(s.d,today)<=0).length, showN=3; /* 3 à la fois, le reste derrière « Voir les autres » (tour du 4/12) */
+  const dueN=todoAll.filter(s=>!waitBirth(s)&&diff(s.d,today)<=0).length, showN=3; /* 3 à la fois, le reste derrière « Voir les autres » (tour du 4/12) */
   const short=stepFilter==='todo'&&!stepMore&&todoAll.length>showN;
   if(short)list=todoAll.slice(0,showN);
   const doneN=all.filter(s=>S.done[s.id]).length;
   const title=doneN===all.length?'Tout est fait. Bravo':doneN?'Tu avances bien':dueN>1?'Une chose à la fois':'On commence doucement';
   /* Chronologie : maintenant, cette semaine, ce mois-ci, puis mois par mois */
-  const grp=s=>{if(S.done[s.id])return ['zdone','Déjà fait'];const n=diff(s.d,today);if(n<0)return ['a','À faire maintenant'];if(n<=7)return ['b','Cette semaine'];
+  const grp=s=>{if(S.done[s.id])return ['zdone','Déjà fait'];if(waitBirth(s))return ['b2','Dès la naissance'];const n=diff(s.d,today);if(n<0)return ['a','À faire maintenant'];if(n<=7)return ['b','Cette semaine'];
     if(s.d.getMonth()===today.getMonth()&&s.d.getFullYear()===today.getFullYear())return ['c','Ce mois-ci'];
     return ['d'+iso(s.d).slice(0,7),'En '+s.d.toLocaleDateString('fr-FR',Object.assign({month:'long'},yr(s.d)))]};
   const G=[];list.forEach(s=>{const [k,l]=grp(s);let g=G.find(x=>x.k===k);if(!g){g={k,l,a:[]};G.push(g)}g.a.push(s)});
@@ -1039,7 +1052,7 @@ function stepGroupsHTML(all){
 function vDemarches(){
   const all=steps();
   const todoAll=all.filter(s=>!S.done[s.id]);
-  const dueN=todoAll.filter(s=>diff(s.d,today)<=0).length, showN=3;
+  const dueN=todoAll.filter(s=>!waitBirth(s)&&diff(s.d,today)<=0).length, showN=3;
   const short=stepFilter==='todo'&&!stepMore&&todoAll.length>showN;
   const doneN=all.filter(s=>S.done[s.id]).length;
   const title=doneN===all.length?'Tout est fait. Bravo':doneN?'Tu avances bien':dueN>1?'Une chose à la fois':'On commence doucement';
@@ -1382,11 +1395,13 @@ function aidesResults(){
   const bb=S.nb===2?'des jumeaux':S.nb>=3?'des triplés':'un bébé';
   const R=[];
   const need=t=>aCalc?'<span class="amt no">Choisis ta situation et indique tes revenus plus bas</span>':'<button type="button" class="lnk" data-acalc="1" style="align-self:flex-start;padding:0" aria-label="Voir mon montant : '+t+'">Voir mon montant <span aria-hidden="true">›</span></button>'; const known=!!A.sit&&rev!==null;
+  /* Tour du 18/12 : sans les revenus, le montant officiel s'affiche tout de suite (barème Caf au 1/4/2026), avec un lien pour vérifier */
+  const vlink=t=>aCalc?'':'<button type="button" class="lnk" data-acalc="1" style="align-self:flex-start;padding:0" aria-label="Vérifier avec mes revenus : '+t+'">Vérifier avec mes revenus <span aria-hidden="true">›</span></button>';
   /* Prime */
-  let a1=need('prime à la naissance'); if(known){const pp=plaf('partiel',n,maj);a1=rev<=pp?`<span class="amt">${eur(1093.08*S.nb)}</span>${S.nb>1?`<span class="small muted">${S.nb} primes de 1 093,08 €</span>`:''}`:rev<=pp*1.05?`<span class="amt no">Juste au-dessus du plafond (${eur0(pp)}) : vérifie avec le simulateur de la Caf</span>`:`<span class="amt no">Pas pour toi : plafond de ${eur0(pp)}</span>`}
+  let a1=`<span class="amt">${S.nb>1?eur(1093.08*S.nb):'1\u00a0093,08\u00a0€'}</span><span class="small muted">${S.nb>1?S.nb+' primes de 1\u00a0093,08\u00a0€, une par bébé, si tes':'Si tes'} revenus sont sous le plafond</span>${vlink('prime à la naissance')}`; if(known){const pp=plaf('partiel',n,maj);a1=rev<=pp?`<span class="amt">${eur(1093.08*S.nb)}</span>${S.nb>1?`<span class="small muted">${S.nb} primes de 1 093,08 €</span>`:''}`:rev<=pp*1.05?`<span class="amt no">Juste au-dessus du plafond (${eur0(pp)}) : vérifie avec le simulateur de la Caf</span>`:`<span class="amt no">Pas pour toi : plafond de ${eur0(pp)}</span>`}
   R.push(['Prime à la naissance',a1,'Versée au 7e mois de grossesse.',"Ton médecin ou ta sage-femme déclare ta grossesse avant la fin du 3e mois. Ensuite, sur caf.fr, demande la prestation d'accueil du jeune enfant et déclare tes revenus.",['caf.fr','https://www.caf.fr'],['caf',LT.prime()]]);
   /* Allocation de base */
-  let a2=need('allocation de base'); if(known){const ab1=rev<=plaf('plein',n,maj)?198.16:rev<=plaf('partiel',n,maj)?99.09:0;a2=ab1?`<span class="amt">${eur(ab1*S.nb)} par mois</span>${S.nb>1?`<span class="small muted">${S.nb} allocations de ${eur(ab1)}, une par bébé</span>`:''}`:'<span class="amt no">Pas pour toi : revenus au-dessus du plafond</span>'}
+  let a2=`<span class="amt">Jusqu'à ${eur(198.16*S.nb)} par mois</span><span class="small muted">${S.nb>1?'198,16\u00a0€ par bébé, s':'S'}elon tes revenus</span>${vlink('allocation de base')}`; if(known){const ab1=rev<=plaf('plein',n,maj)?198.16:rev<=plaf('partiel',n,maj)?99.09:0;a2=ab1?`<span class="amt">${eur(ab1*S.nb)} par mois</span>${S.nb>1?`<span class="small muted">${S.nb} allocations de ${eur(ab1)}, une par bébé</span>`:''}`:'<span class="amt no">Pas pour toi : revenus au-dessus du plafond</span>'}
   R.push(['Allocation de base',a2,'Chaque mois, du mois qui suit la naissance jusqu\'aux 3 ans de bébé.'+(multi()?' Pour des naissances multiples, une allocation par bébé.':''),"Rien de plus à faire : c'est la même demande que la prime. Envoie l'acte de naissance à la Caf.",null,null]);
   /* Allocations familiales */
   if(n>=2){let a3=need('allocations familiales'); if(known){const i=rev<=afPl('max',n)?0:rev<=afPl('med',n)?1:2;a3=`<span class="amt">${eur(afAmt(n,i))} par mois</span><span class="small muted">Pour ${n} enfants</span>`}
@@ -2031,6 +2046,8 @@ function toast(t,undo){const el=document.getElementById('toast');document.getEle
 document.getElementById('toast-undo').addEventListener('click',()=>{const u=toastUndo;document.getElementById('toast').hidden=true;clearTimeout(toastT);toastUndo=null;if(u){u();say('Annulé')}});
 /* Après « C'est fait » : on reste au même endroit de la liste (tour du 3/12) */
 function stayNear(sel,id,i){if(id&&document.getElementById(id))return;const M=[...view.querySelectorAll(sel)];const n=M[Math.min(Math.max(i,0),M.length-1)];if(n)n.focus({preventScroll:true})}
+/* Naissance notée : avec « Annuler » si on s'est trompée de jour */
+function setBirth(v){const was=S.birth||'';S.birth=v;delete S.bornLater;bornOpen=false;bornOther=false;welcome={t:'Noté : '+(S.nb>=2?'nés':'né')+' le '+fmtL(parse(v))+'. Ton calendrier est à jour.',undo:()=>{S.birth=was;save();render()}};save();render();window.scrollTo(0,0);say(welcome.t)}
 function say(t){const el=document.getElementById('sr-status');el.textContent='';setTimeout(()=>{el.textContent=t},50)}
 
 /* ---------- Événements ---------- */
@@ -2094,6 +2111,12 @@ view.addEventListener('click',e=>{
   else if(b.dataset.fixsa){openSettings();const f=document.getElementById('f-sa');if(f){f.focus();f.select&&f.select()}}
   else if(b.dataset.onbPast){keepOnb();if(b.dataset.onbPast==='y'){onb.born=true;onb.dpa=onb.past}else onb.pastOk=true;onb.past=null;render();const f=document.getElementById('onbForm');if(f)f.requestSubmit()}
   else if(b.dataset.onbBorn){keepOnb();onb.born=b.dataset.onbBorn==='1';onb.err=false;render()}
+  else if(b.dataset.bornopen){bornOpen=true;bornOther=false;render();const x=document.getElementById('bf-today');if(x)x.focus({preventScroll:true});const f=document.getElementById('bornForm');if(f)f.scrollIntoView({block:'center'})}
+  else if(b.dataset.bornday!==undefined){setBirth(iso(add(today,-(+b.dataset.bornday))))}
+  else if(b.dataset.bornother){bornOther=true;render();const x=document.getElementById('bf-date');if(x)x.focus({preventScroll:true})}
+  else if(b.dataset.bornwait){if(!bornOpen)S.bornLater=iso(today);bornOpen=false;bornOther=false;save();render();say('D\'accord. On te reposera la question dans 2 jours.')}
+  else if(b.dataset.welcomeundo){const u=welcome&&welcome.undo;welcome=null;if(u)u();else render();say('Annulé')}
+  else if(b.dataset.welcomeok){welcome=null;render();const h=document.querySelector('#view h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
   else if(b.dataset.gadd){gAdding=true;render();const i=document.getElementById('g-name');if(i)i.focus()}
   else if(b.dataset.gcancel){gAdding=false;render()}
   else if(b.dataset.gtype){gType=b.dataset.gtype;const v=document.getElementById('g-name').value;render();const i=document.getElementById('g-name');i.value=v;i.focus()}
@@ -2187,14 +2210,14 @@ view.addEventListener('submit',e=>{
     S.rvSeen={}; rvOpen=false; rvPayOnly=true; S.reviewed=newPays().length<=2; save(); tab='accueil'; render(); window.scrollTo(0,0);
     {const A=S.reviewed?autoG.slice():[]; if(S.reviewed)autoG=[]; const pl=(n,w)=>n+' '+w+(n>1?'s':'');
      const parts=[]; if(A.length)parts.push(pl(A.length,'démarche')+' déjà passée'+(A.length>1?'s':'')); if(autoP.length)parts.push(autoP.length>1?autoP.length+' anciens versements notés reçus':'1 ancien versement noté reçu');
-     if(parts.length)toast('On a coché pour toi '+parts.join(' et ')+'.',()=>{A.forEach(id=>{delete S.done[id]});autoP.forEach(id=>{delete S.received[id]});save();render()})}
+     if(parts.length){welcome={t:'On a coché pour toi '+parts.join(' et ')+'.',undo:()=>{A.forEach(id=>{delete S.done[id]});autoP.forEach(id=>{delete S.received[id]});save();render()}};render();window.scrollTo(0,0)}}
   } else if(e.target.id==='matForm'){
     const tel=document.getElementById('mat-tel').value.trim(), name=document.getElementById('mat-name').value.trim();
     if(!telOk(tel)){document.getElementById('mat-msg').textContent='Indique un numéro à 10 chiffres.';document.getElementById('mat-tel').focus();return}
     S.mat={tel,name};matEdit=false;save();render();say('Numéro de ta maternité enregistré');const c=document.querySelector('#view a.call[href^="tel:0"],#view a.call[href^="tel:+"]');if(c)c.focus({preventScroll:true});
   } else if(e.target.id==='bornForm'){
-    const v=document.getElementById('bf-date').value; if(!v)return;
-    S.birth=v; save(); render(); window.scrollTo(0,0); say('Date de naissance enregistrée');
+    const v=document.getElementById('bf-date').value; if(!v){document.getElementById('bf-date').focus();return}
+    setBirth(v);
   } else if(e.target.id==='rvForm'){
     const ps=rvStepsL(), pp=newPays();
     if(rvSteps==='all')ps.forEach(s=>{S.done[s.id]=true});
@@ -2254,6 +2277,7 @@ notifyDue();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifyDue()});
 })();
 </script>
+
 
 
 

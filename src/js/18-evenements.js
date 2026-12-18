@@ -59,6 +59,12 @@ view.addEventListener('click',e=>{
   else if(b.dataset.fixsa){openSettings();const f=document.getElementById('f-sa');if(f){f.focus();f.select&&f.select()}}
   else if(b.dataset.onbPast){keepOnb();if(b.dataset.onbPast==='y'){onb.born=true;onb.dpa=onb.past}else onb.pastOk=true;onb.past=null;render();const f=document.getElementById('onbForm');if(f)f.requestSubmit()}
   else if(b.dataset.onbBorn){keepOnb();onb.born=b.dataset.onbBorn==='1';onb.err=false;render()}
+  else if(b.dataset.bornopen){bornOpen=true;bornOther=false;render();const x=document.getElementById('bf-today');if(x)x.focus({preventScroll:true});const f=document.getElementById('bornForm');if(f)f.scrollIntoView({block:'center'})}
+  else if(b.dataset.bornday!==undefined){setBirth(iso(add(today,-(+b.dataset.bornday))))}
+  else if(b.dataset.bornother){bornOther=true;render();const x=document.getElementById('bf-date');if(x)x.focus({preventScroll:true})}
+  else if(b.dataset.bornwait){if(!bornOpen)S.bornLater=iso(today);bornOpen=false;bornOther=false;save();render();say('D\'accord. On te reposera la question dans 2 jours.')}
+  else if(b.dataset.welcomeundo){const u=welcome&&welcome.undo;welcome=null;if(u)u();else render();say('Annulé')}
+  else if(b.dataset.welcomeok){welcome=null;render();const h=document.querySelector('#view h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
   else if(b.dataset.gadd){gAdding=true;render();const i=document.getElementById('g-name');if(i)i.focus()}
   else if(b.dataset.gcancel){gAdding=false;render()}
   else if(b.dataset.gtype){gType=b.dataset.gtype;const v=document.getElementById('g-name').value;render();const i=document.getElementById('g-name');i.value=v;i.focus()}
@@ -152,14 +158,14 @@ view.addEventListener('submit',e=>{
     S.rvSeen={}; rvOpen=false; rvPayOnly=true; S.reviewed=newPays().length<=2; save(); tab='accueil'; render(); window.scrollTo(0,0);
     {const A=S.reviewed?autoG.slice():[]; if(S.reviewed)autoG=[]; const pl=(n,w)=>n+' '+w+(n>1?'s':'');
      const parts=[]; if(A.length)parts.push(pl(A.length,'démarche')+' déjà passée'+(A.length>1?'s':'')); if(autoP.length)parts.push(autoP.length>1?autoP.length+' anciens versements notés reçus':'1 ancien versement noté reçu');
-     if(parts.length)toast('On a coché pour toi '+parts.join(' et ')+'.',()=>{A.forEach(id=>{delete S.done[id]});autoP.forEach(id=>{delete S.received[id]});save();render()})}
+     if(parts.length){welcome={t:'On a coché pour toi '+parts.join(' et ')+'.',undo:()=>{A.forEach(id=>{delete S.done[id]});autoP.forEach(id=>{delete S.received[id]});save();render()}};render();window.scrollTo(0,0)}}
   } else if(e.target.id==='matForm'){
     const tel=document.getElementById('mat-tel').value.trim(), name=document.getElementById('mat-name').value.trim();
     if(!telOk(tel)){document.getElementById('mat-msg').textContent='Indique un numéro à 10 chiffres.';document.getElementById('mat-tel').focus();return}
     S.mat={tel,name};matEdit=false;save();render();say('Numéro de ta maternité enregistré');const c=document.querySelector('#view a.call[href^="tel:0"],#view a.call[href^="tel:+"]');if(c)c.focus({preventScroll:true});
   } else if(e.target.id==='bornForm'){
-    const v=document.getElementById('bf-date').value; if(!v)return;
-    S.birth=v; save(); render(); window.scrollTo(0,0); say('Date de naissance enregistrée');
+    const v=document.getElementById('bf-date').value; if(!v){document.getElementById('bf-date').focus();return}
+    setBirth(v);
   } else if(e.target.id==='rvForm'){
     const ps=rvStepsL(), pp=newPays();
     if(rvSteps==='all')ps.forEach(s=>{S.done[s.id]=true});

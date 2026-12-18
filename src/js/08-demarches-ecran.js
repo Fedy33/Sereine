@@ -23,13 +23,13 @@ function stepListHTML(){
 function stepGroupsHTML(all){
   let list=(stepFilter==='todo'?all.filter(s=>!S.done[s.id]):all).slice().sort((a,b)=>a.d-b.d);
   const todoAll=all.filter(s=>!S.done[s.id]).sort((a,b)=>a.d-b.d);
-  const dueN=todoAll.filter(s=>diff(s.d,today)<=0).length, showN=3; /* 3 à la fois, le reste derrière « Voir les autres » (tour du 4/12) */
+  const dueN=todoAll.filter(s=>!waitBirth(s)&&diff(s.d,today)<=0).length, showN=3; /* 3 à la fois, le reste derrière « Voir les autres » (tour du 4/12) */
   const short=stepFilter==='todo'&&!stepMore&&todoAll.length>showN;
   if(short)list=todoAll.slice(0,showN);
   const doneN=all.filter(s=>S.done[s.id]).length;
   const title=doneN===all.length?'Tout est fait. Bravo':doneN?'Tu avances bien':dueN>1?'Une chose à la fois':'On commence doucement';
   /* Chronologie : maintenant, cette semaine, ce mois-ci, puis mois par mois */
-  const grp=s=>{if(S.done[s.id])return ['zdone','Déjà fait'];const n=diff(s.d,today);if(n<0)return ['a','À faire maintenant'];if(n<=7)return ['b','Cette semaine'];
+  const grp=s=>{if(S.done[s.id])return ['zdone','Déjà fait'];if(waitBirth(s))return ['b2','Dès la naissance'];const n=diff(s.d,today);if(n<0)return ['a','À faire maintenant'];if(n<=7)return ['b','Cette semaine'];
     if(s.d.getMonth()===today.getMonth()&&s.d.getFullYear()===today.getFullYear())return ['c','Ce mois-ci'];
     return ['d'+iso(s.d).slice(0,7),'En '+s.d.toLocaleDateString('fr-FR',Object.assign({month:'long'},yr(s.d)))]};
   const G=[];list.forEach(s=>{const [k,l]=grp(s);let g=G.find(x=>x.k===k);if(!g){g={k,l,a:[]};G.push(g)}g.a.push(s)});
@@ -40,7 +40,7 @@ function stepGroupsHTML(all){
 function vDemarches(){
   const all=steps();
   const todoAll=all.filter(s=>!S.done[s.id]);
-  const dueN=todoAll.filter(s=>diff(s.d,today)<=0).length, showN=3;
+  const dueN=todoAll.filter(s=>!waitBirth(s)&&diff(s.d,today)<=0).length, showN=3;
   const short=stepFilter==='todo'&&!stepMore&&todoAll.length>showN;
   const doneN=all.filter(s=>S.done[s.id]).length;
   const title=doneN===all.length?'Tout est fait. Bravo':doneN?'Tu avances bien':dueN>1?'Une chose à la fois':'On commence doucement';
