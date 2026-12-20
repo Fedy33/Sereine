@@ -56,7 +56,8 @@ function vAccueil(){
       <button class="btn wide" type="submit">Enregistrer cette date</button>`:''}
       <button class="btn ghost wide" type="button" id="bf-wait" data-bornwait="1">Pas encore, j'attends</button></form></section>`:'';
   /* Statut de travail demandé dès l'accueil, en une touche (tour du 5/12) */
-  const jobCard=!jobK()&&!S.jobAsk?`<section class="sect"><div class="focus" id="job-card"><span class="label">Une seule question</span><h3>Tu travailles comment ?</h3>
+  /* Tour du 20/12 : une seule demande à la fois sur l'accueil (la question du travail attend que les autres soient réglées) */
+  const jobCard=!jobK()&&!S.jobAsk&&!welcome&&!showBorn&&!toAsk().length?`<section class="sect"><div class="focus" id="job-card"><span class="label">Une seule question</span><h3>Tu travailles comment ?</h3>
       <span class="small muted">Tes congés, tes aides et tes démarches en dépendent. Une touche suffit.</span>
       <div class="chips">${JOBS_SHORT.filter(([v])=>jobMore||JOB_MAIN.includes(v)).map(([v,l])=>v?`<button type="button" id="hj-${v}" data-setjob="${v}">${l}</button>`:`<button type="button" id="hj-ns" data-jobskip="1">${l}</button>`).join('')}${jobMore?'':'<button type="button" id="hj-more" data-jobmore="1" aria-expanded="false">Autre…</button>'}</div></div></section>`:'';
   const asks=toAsk();
@@ -94,8 +95,8 @@ function vAccueil(){
     <section class="sect" style="gap:8px" aria-label="${born?'Ton bébé':'Ta grossesse'}">
       <div class="heroH">${ring(pct,rN,rL)}<div class="txt"><span class="label">${pill}</span><h1>${big}</h1>${born?`<span class="muted small">${sub}</span>`:`<span class="sr">${sub}</span>${cgl?`<span class="muted small">${cgl}</span>`:''}`}${!born?'<button type="button" class="lnk" id="suivi-open" data-go="suivi" style="align-self:flex-start;padding:0">Voir mon suivi ›</button>':''}${earlyBorn&&!showBorn?`<button type="button" class="lnk" id="born-open" data-bornopen="1" style="align-self:flex-start;padding:0">${S.nb>=2?'Bébés déjà nés ?':'Bébé déjà né ?'} ›</button>`:''}</div></div>
     </section>
-    ${bornAsk}${askBlock}${first?focus:''}${jobCard}
-    ${welcome?`<section class="sect"><div class="note" role="status" id="welcome-note"><span>${esc(welcome.t)}</span><div class="btns"><button class="lnk" type="button" id="welcome-undo" data-welcomeundo="1">Annuler</button><button class="lnk" type="button" id="welcome-ok" data-welcomeok="1">D'accord</button></div></div></section>`:''}
+    ${bornAsk}${askBlock}${first?focus:''}
+    ${welcome?`<section class="sect"><div class="note" role="status" id="welcome-note"><span>${esc(welcome.t)}</span><div class="btns"><button class="lnk" type="button" id="welcome-undo" data-welcomeundo="1">Annuler</button><button class="lnk" type="button" id="welcome-ok" data-welcomeok="1">D'accord</button></div></div></section>`:''}${jobCard}
     ${tiles}${csnCard}<button type="button" class="newrow" id="remb-see" data-go="rembourse"><span class="wt"><b>Ce qui est remboursé</b><span>Sage-femme, échographies, préparation, après la naissance</span></span><span class="chev muted" aria-hidden="true">›</span></button>${bigBtn('h-big')}</div>`;
 }
 

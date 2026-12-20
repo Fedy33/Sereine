@@ -34,7 +34,7 @@ function vOnboarding(){
           ${!onb.born&&onb.nb<2?saField():''}
           ${onb.born?'':`<label class="field">Bébé déjà né ? Date de naissance<input type="date" id="o-birth" value="${esc(onb.birth2||'')}"></label>`}
         </div></details>
-      <button class="btn wide" type="submit">Commencer</button>
+      <div class="onb-go"><button class="btn wide" type="submit">Commencer</button></div>
       <p class="small muted" style="margin:0">Tes informations restent sur ton téléphone.</p>
       ${bigBtn('o-big')}
     </form>

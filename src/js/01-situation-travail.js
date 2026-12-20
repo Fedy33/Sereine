@@ -8,9 +8,10 @@ const JOBS_SHORT=[['sal','Salariée'],['fp','Fonctionnaire'],['ind','Indépendan
 /* Tour du 11/12 (3) : sur l'accueil, 3 statuts d'abord, les autres derrière « Autre… » */
 const JOB_MAIN=['sal','ind','sans']; let jobMore=false;
 const jobOpts=v=>`<option value="" ${v?'':'selected'}>Je ne sais pas encore</option>`+JOBL.map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('');
-const IJF=65.84, AFRM=4005;
 /* Plafond de la Sécurité sociale : 4 005 €/mois en 2026, 4 075 €/mois dès le 1/1/2027 (arrêté du 18/11/2026, JO du 28/11/2026, Légifrance). Indemnité maximale 104,02 €/jour gardée tant qu'ameli.fr n'a pas publié celle de 2027. */
 const PSS=today>=new Date(2027,0,1)?4075:4005;
+/* Indépendantes (ameli.fr, page du 1/12/2026) : allocation de repos = plafond mensuel de la Sécu, indemnité par jour = 1/730 du plafond annuel, 10 % de l'allocation si revenus faibles. Agricultrices : montant MSA inchangé. */
+const AFRM=PSS, IJF=Math.round(PSS*12/730*100)/100, IJF_MSA=65.84;
 const JOBL2={sal:'Salarié·e (CDI, CDD, intérim…)',fp:'Fonctionnaire ou contractuel·le du public',ind:'Indépendant·e (artisan, commerçant, libéral)',micro:'Micro-entrepreneur·se (auto-entrepreneur)',agri:'Agriculteur·rice (MSA)',cho:"Demandeur·se d'emploi (France Travail)",sans:'Sans emploi, étudiant·e ou au foyer'};
 const jobOpts2=v=>`<option value="" ${v?'':'selected'}>Je ne sais pas encore / pas de second parent</option>`+JOBL.map(([k])=>`<option value="${k}" ${v===k?'selected':''}>${JOBL2[k]}</option>`).join('');
 /* Second parent (service-public.fr F3156, F583, F23890 ; MSA ; vérifiées le 16/11/2026) */
@@ -26,7 +27,7 @@ const SEC={
     x:()=>"3 jours de congé de naissance, puis "+pat()+" jours. Son salaire complet est maintenu, primes comprises. Les 4 premiers jours se prennent tout de suite après les 3 jours. Le reste dans les 6 mois, en 1 ou 2 fois d'au moins 5 jours.",
     csn:"70 % de son traitement le 1er mois, puis 60 %. Demande écrite à son administration 1 mois avant.",l:"https://www.service-public.gouv.fr/particuliers/vosdroits/F583"},
   ind:{org:"Caisse d'assurance maladie du second parent",prev:"Il ou elle organise l'arrêt de son activité : au moins 7 jours d'arrêt pour être indemnisé·e.",
-    x:()=>"Jusqu'à "+pat()+" jours, payés 65,84 € par jour par sa caisse d'assurance maladie. Au moins 7 jours, en 3 fois au plus (d'au moins 5 jours), dans les 6 mois. Si ses revenus sont très faibles (moins de 4 582 € par an en moyenne), l'indemnité baisse à 10 %.",
+    x:()=>"Jusqu'à "+pat()+" jours, payés "+eur(IJF)+" par jour par sa caisse d'assurance maladie. Au moins 7 jours, en 3 fois au plus (d'au moins 5 jours), dans les 6 mois. Si ses revenus sont très faibles (moins de 4 582 € par an en moyenne), l'indemnité baisse à 10 %.",
     csn:"46,09 € bruts par jour le 1er mois, puis 39,50 €, en arrêtant complètement son activité. Demande en ligne à sa caisse, au plus tard la veille.",l:"https://entreprendre.service-public.gouv.fr/vosdroits/F23890"},
   micro:{org:"Caisse d'assurance maladie du second parent",prev:"Il ou elle organise l'arrêt de son activité et demande à sa caisse d'assurance maladie le montant auquel il ou elle a droit.",
     x:()=>"Jusqu'à "+pat()+" jours. Pour un micro-entrepreneur, le montant dépend de son revenu : sa caisse d'assurance maladie le lui dira.",

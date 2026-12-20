@@ -468,6 +468,8 @@ nav.tabs button[aria-current="page"] .ic,:root[data-theme="dark"] nav.tabs butto
 .choices.seg button[aria-pressed="false"]{font-weight:500}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .choices.seg button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}}
 :root[data-theme="dark"] .choices.seg button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
+/* Tour du 20/12 : « Commencer » toujours visible en bas de l'écran de démarrage */
+#onbForm .onb-go{position:sticky;bottom:0;z-index:2;margin:0 -20px;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);box-shadow:0 -10px 14px -12px rgba(46,40,34,.25)}
 </style>
 
 <div class="app" id="app">
@@ -575,9 +577,10 @@ const JOBS_SHORT=[['sal','Salariée'],['fp','Fonctionnaire'],['ind','Indépendan
 /* Tour du 11/12 (3) : sur l'accueil, 3 statuts d'abord, les autres derrière « Autre… » */
 const JOB_MAIN=['sal','ind','sans']; let jobMore=false;
 const jobOpts=v=>`<option value="" ${v?'':'selected'}>Je ne sais pas encore</option>`+JOBL.map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('');
-const IJF=65.84, AFRM=4005;
 /* Plafond de la Sécurité sociale : 4 005 €/mois en 2026, 4 075 €/mois dès le 1/1/2027 (arrêté du 18/11/2026, JO du 28/11/2026, Légifrance). Indemnité maximale 104,02 €/jour gardée tant qu'ameli.fr n'a pas publié celle de 2027. */
 const PSS=today>=new Date(2027,0,1)?4075:4005;
+/* Indépendantes (ameli.fr, page du 1/12/2026) : allocation de repos = plafond mensuel de la Sécu, indemnité par jour = 1/730 du plafond annuel, 10 % de l'allocation si revenus faibles. Agricultrices : montant MSA inchangé. */
+const AFRM=PSS, IJF=Math.round(PSS*12/730*100)/100, IJF_MSA=65.84;
 const JOBL2={sal:'Salarié·e (CDI, CDD, intérim…)',fp:'Fonctionnaire ou contractuel·le du public',ind:'Indépendant·e (artisan, commerçant, libéral)',micro:'Micro-entrepreneur·se (auto-entrepreneur)',agri:'Agriculteur·rice (MSA)',cho:"Demandeur·se d'emploi (France Travail)",sans:'Sans emploi, étudiant·e ou au foyer'};
 const jobOpts2=v=>`<option value="" ${v?'':'selected'}>Je ne sais pas encore / pas de second parent</option>`+JOBL.map(([k])=>`<option value="${k}" ${v===k?'selected':''}>${JOBL2[k]}</option>`).join('');
 /* Second parent (service-public.fr F3156, F583, F23890 ; MSA ; vérifiées le 16/11/2026) */
@@ -593,7 +596,7 @@ const SEC={
     x:()=>"3 jours de congé de naissance, puis "+pat()+" jours. Son salaire complet est maintenu, primes comprises. Les 4 premiers jours se prennent tout de suite après les 3 jours. Le reste dans les 6 mois, en 1 ou 2 fois d'au moins 5 jours.",
     csn:"70 % de son traitement le 1er mois, puis 60 %. Demande écrite à son administration 1 mois avant.",l:"https://www.service-public.gouv.fr/particuliers/vosdroits/F583"},
   ind:{org:"Caisse d'assurance maladie du second parent",prev:"Il ou elle organise l'arrêt de son activité : au moins 7 jours d'arrêt pour être indemnisé·e.",
-    x:()=>"Jusqu'à "+pat()+" jours, payés 65,84 € par jour par sa caisse d'assurance maladie. Au moins 7 jours, en 3 fois au plus (d'au moins 5 jours), dans les 6 mois. Si ses revenus sont très faibles (moins de 4 582 € par an en moyenne), l'indemnité baisse à 10 %.",
+    x:()=>"Jusqu'à "+pat()+" jours, payés "+eur(IJF)+" par jour par sa caisse d'assurance maladie. Au moins 7 jours, en 3 fois au plus (d'au moins 5 jours), dans les 6 mois. Si ses revenus sont très faibles (moins de 4 582 € par an en moyenne), l'indemnité baisse à 10 %.",
     csn:"46,09 € bruts par jour le 1er mois, puis 39,50 €, en arrêtant complètement son activité. Demande en ligne à sa caisse, au plus tard la veille.",l:"https://entreprendre.service-public.gouv.fr/vosdroits/F23890"},
   micro:{org:"Caisse d'assurance maladie du second parent",prev:"Il ou elle organise l'arrêt de son activité et demande à sa caisse d'assurance maladie le montant auquel il ou elle a droit.",
     x:()=>"Jusqu'à "+pat()+" jours. Pour un micro-entrepreneur, le montant dépend de son revenu : sa caisse d'assurance maladie le lui dira.",
@@ -902,7 +905,7 @@ function vOnboarding(){
           ${!onb.born&&onb.nb<2?saField():''}
           ${onb.born?'':`<label class="field">Bébé déjà né ? Date de naissance<input type="date" id="o-birth" value="${esc(onb.birth2||'')}"></label>`}
         </div></details>
-      <button class="btn wide" type="submit">Commencer</button>
+      <div class="onb-go"><button class="btn wide" type="submit">Commencer</button></div>
       <p class="small muted" style="margin:0">Tes informations restent sur ton téléphone.</p>
       ${bigBtn('o-big')}
     </form>
@@ -967,7 +970,8 @@ function vAccueil(){
       <button class="btn wide" type="submit">Enregistrer cette date</button>`:''}
       <button class="btn ghost wide" type="button" id="bf-wait" data-bornwait="1">Pas encore, j'attends</button></form></section>`:'';
   /* Statut de travail demandé dès l'accueil, en une touche (tour du 5/12) */
-  const jobCard=!jobK()&&!S.jobAsk?`<section class="sect"><div class="focus" id="job-card"><span class="label">Une seule question</span><h3>Tu travailles comment ?</h3>
+  /* Tour du 20/12 : une seule demande à la fois sur l'accueil (la question du travail attend que les autres soient réglées) */
+  const jobCard=!jobK()&&!S.jobAsk&&!welcome&&!showBorn&&!toAsk().length?`<section class="sect"><div class="focus" id="job-card"><span class="label">Une seule question</span><h3>Tu travailles comment ?</h3>
       <span class="small muted">Tes congés, tes aides et tes démarches en dépendent. Une touche suffit.</span>
       <div class="chips">${JOBS_SHORT.filter(([v])=>jobMore||JOB_MAIN.includes(v)).map(([v,l])=>v?`<button type="button" id="hj-${v}" data-setjob="${v}">${l}</button>`:`<button type="button" id="hj-ns" data-jobskip="1">${l}</button>`).join('')}${jobMore?'':'<button type="button" id="hj-more" data-jobmore="1" aria-expanded="false">Autre…</button>'}</div></div></section>`:'';
   const asks=toAsk();
@@ -1005,8 +1009,8 @@ function vAccueil(){
     <section class="sect" style="gap:8px" aria-label="${born?'Ton bébé':'Ta grossesse'}">
       <div class="heroH">${ring(pct,rN,rL)}<div class="txt"><span class="label">${pill}</span><h1>${big}</h1>${born?`<span class="muted small">${sub}</span>`:`<span class="sr">${sub}</span>${cgl?`<span class="muted small">${cgl}</span>`:''}`}${!born?'<button type="button" class="lnk" id="suivi-open" data-go="suivi" style="align-self:flex-start;padding:0">Voir mon suivi ›</button>':''}${earlyBorn&&!showBorn?`<button type="button" class="lnk" id="born-open" data-bornopen="1" style="align-self:flex-start;padding:0">${S.nb>=2?'Bébés déjà nés ?':'Bébé déjà né ?'} ›</button>`:''}</div></div>
     </section>
-    ${bornAsk}${askBlock}${first?focus:''}${jobCard}
-    ${welcome?`<section class="sect"><div class="note" role="status" id="welcome-note"><span>${esc(welcome.t)}</span><div class="btns"><button class="lnk" type="button" id="welcome-undo" data-welcomeundo="1">Annuler</button><button class="lnk" type="button" id="welcome-ok" data-welcomeok="1">D'accord</button></div></div></section>`:''}
+    ${bornAsk}${askBlock}${first?focus:''}
+    ${welcome?`<section class="sect"><div class="note" role="status" id="welcome-note"><span>${esc(welcome.t)}</span><div class="btns"><button class="lnk" type="button" id="welcome-undo" data-welcomeundo="1">Annuler</button><button class="lnk" type="button" id="welcome-ok" data-welcomeok="1">D'accord</button></div></div></section>`:''}${jobCard}
     ${tiles}${csnCard}<button type="button" class="newrow" id="remb-see" data-go="rembourse"><span class="wt"><b>Ce qui est remboursé</b><span>Sage-femme, échographies, préparation, après la naissance</span></span><span class="chev muted" aria-hidden="true">›</span></button>${bigBtn('h-big')}</div>`;
 }
 
@@ -1324,7 +1328,7 @@ function payRow(p){
   return `<div class="item ${got?'done':''}"><div class="body">
     <span class="title">${esc(p.t)}</span>
     <div class="meta"><span class="st ${c}">${l}</span><span>· ${p.org}${c!=='idle'?' · '+fmt(p.d):''}</span></div>${p.d>today&&!got?'':''}
-    ${!got&&p.d>add(today,3)?`<div class="btns" style="margin-top:6px"><button class="btn ghost sm" type="button" id="pr-${p.id}" data-pay="${p.id}" aria-label="C'est arrivé : ${esc(p.t)}">C'est arrivé</button></div>`:`<div class="btns" style="margin-top:6px">${got
+    ${!got&&p.d>add(today,3)?`<p class="small muted" style="margin:2px 0 0">Rien à faire d'ici là : le bouton « C'est arrivé » viendra quelques jours avant.</p><div class="btns"><button class="lnk" type="button" id="pr-${p.id}" data-pay="${p.id}" aria-label="Déjà reçu : ${esc(p.t)}">Déjà reçu ?</button></div>`:`<div class="btns" style="margin-top:6px">${got
       ?`<button class="btn ghost sm" type="button" id="pu-${p.id}" data-unpay="${p.id}" aria-label="Annuler : ${esc(p.t)}">Annuler</button>`
       :`<button class="btn ghost sm" type="button" id="pr-${p.id}" data-pay="${p.id}" aria-label="C'est arrivé : ${esc(p.t)}">C'est arrivé</button>${due&&!S.asked[p.id]?`<button class="btn ghost sm" type="button" id="pn-${p.id}" data-ans-no="${p.id}">Pas encore</button>`:''}`}</div>`}
     ${c==='late'?`<details class="more"><summary>Que faire ?</summary><div class="detail">
@@ -1379,9 +1383,9 @@ function stepLetter(s){const j=job(),j2=job2();
 function matCard(brut,c){
   const wk=c.pre+c.post, j=job();
   if(j==='fp')return ['Ton salaire pendant le congé maternité','<span class="amt">Ton salaire complet</span><span class="small muted">Traitement, indemnité de résidence et supplément familial versés en entier</span>','Pendant tout ton congé.',"Fonctionnaire : ton administration te paie, sans passer par l'Assurance maladie. Contractuelle : tu gardes aussi ton salaire en entier, ton administration récupère les indemnités. En CDD, le congé s'arrête à la fin du contrat.",['service-public.fr','https://www.service-public.gouv.fr/particuliers/vosdroits/F519'],null];
-  if(j==='ind')return ['Aides de congé maternité (indépendante)',`<span class="amt">${eur(AFRM)} + ${eur(IJF)} par jour</span><span class="small muted">Soit ≈ ${eur0(AFRM+IJF*wk*7)} pour tes ${wk} semaines, si tu arrêtes tout ce temps</span>`,"L'allocation est versée en 2 moitiés : au début du congé, puis après 8 semaines. Les indemnités, pour chaque jour d'arrêt.","Il faut avoir payé tes cotisations depuis au moins 6 mois et arrêter au moins 8 semaines, dont 6 après la naissance. Envoie ton arrêt à ta caisse d'assurance maladie. Revenus de moins de 4 582 € par an en moyenne : l'allocation baisse à 400,50 € et les indemnités aussi, demande le montant à ta caisse.",['service-public.fr','https://entreprendre.service-public.gouv.fr/vosdroits/F23890'],null];
+  if(j==='ind')return ['Aides de congé maternité (indépendante)',`<span class="amt">${eur(AFRM)} + ${eur(IJF)} par jour</span><span class="small muted">Soit ≈ ${eur0(AFRM+IJF*wk*7)} pour tes ${wk} semaines, si tu arrêtes tout ce temps</span>`,"L'allocation est versée en 2 moitiés : au début du congé, puis après 8 semaines. Les indemnités, pour chaque jour d'arrêt.","Il faut avoir payé tes cotisations depuis au moins 6 mois et arrêter au moins 8 semaines, dont 6 après la naissance. Envoie ton arrêt à ta caisse d'assurance maladie. Revenus de moins de 4 582 € par an en moyenne : l'allocation baisse à "+eur(AFRM/10)+" et les indemnités aussi, demande le montant à ta caisse.",['service-public.fr','https://entreprendre.service-public.gouv.fr/vosdroits/F23890'],null];
   if(j==='micro')return ['Aides de congé maternité (micro-entreprise)','<span class="amt">Jusqu\'à '+eur(AFRM)+' + '+eur(IJF)+' par jour</span><span class="small muted">Le montant dépend de ton revenu : demande-le à ta caisse d\'assurance maladie</span>',"Une allocation de repos, puis des indemnités pour chaque jour d'arrêt.","Il faut avoir payé tes cotisations depuis au moins 6 mois et arrêter au moins 8 semaines, dont 6 après la naissance. Si ton revenu est faible, les montants baissent beaucoup : ta caisse te dira combien tu touches.",['service-public.fr','https://entreprendre.service-public.gouv.fr/vosdroits/F36708'],null];
-  if(j==='agri')return ['Remplacement pendant ton congé (MSA)','<span class="amt no">La MSA paie ton remplacement</span><span class="small muted">Sinon, '+eur(IJF)+' bruts par jour si personne ne peut te remplacer</span>','Pendant ton congé, au moins 8 semaines.',"Demande-le à la MSA au moins 20 jours avant ton arrêt. Le service de remplacement est payé directement. Si tu embauches toi-même, la MSA rembourse le salaire.",['msa.fr','https://www.msa.fr'],null];
+  if(j==='agri')return ['Remplacement pendant ton congé (MSA)','<span class="amt no">La MSA paie ton remplacement</span><span class="small muted">Sinon, '+eur(IJF_MSA)+' bruts par jour si personne ne peut te remplacer</span>','Pendant ton congé, au moins 8 semaines.',"Demande-le à la MSA au moins 20 jours avant ton arrêt. Le service de remplacement est payé directement. Si tu embauches toi-même, la MSA rembourse le salaire.",['msa.fr','https://www.msa.fr'],null];
   if(j==='sans')return ['Indemnités de congé maternité','<span class="amt no">Pas pour toi, sans emploi</span><span class="small muted">Sauf si ton dernier emploi salarié s\'est arrêté il y a moins de 12 mois</span>','—',"Dans ce cas, choisis « Demandeuse d'emploi » dans ta situation. Si tu touches le RSA, il continue pendant le congé. La prime de naissance et l'allocation de base ne dépendent pas du travail.",['service-public.fr','https://www.service-public.gouv.fr/particuliers/vosdroits/F2265'],null];
   let a4='<span class="amt">Jusqu\'à 104,02 € par jour</span><span class="small muted">Indique ton salaire brut pour une estimation</span>';
   if(brut){const d=Math.min(104.02,Math.max(11.12,Math.min(brut,PSS)*3/91.25*0.79));a4=`<span class="amt">≈ ${eur(d)} par jour</span><span class="small muted">Soit ≈ ${eur0(d*wk*7)} pour tes ${wk} semaines</span>`}
@@ -2277,6 +2281,7 @@ notifyDue();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifyDue()});
 })();
 </script>
+
 
 
 
