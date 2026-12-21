@@ -170,7 +170,7 @@ function vManger(){
       <h3 id="bc-t">Un aliment du magasin ?</h3>
       <p class="small muted" style="margin:0">Vise son code-barres avec la caméra : l'app lit ses ingrédients et te signale ceux à éviter.</p>
       <button type="button" class="btn wide" id="bc-scan" data-bcscan="1">Scanner le code-barres</button>
-      <button type="button" class="lnk" id="bc-snap" data-bcphoto="1" style="align-self:center">Ou prendre une photo</button><input type="file" accept="image/*" capture="environment" id="bc-photo" class="photo-in" tabindex="-1">
+      <button type="button" class="lnk" id="bc-snap" data-bcphoto="1" style="align-self:center">Ou prendre une photo</button><input type="file" accept="image/*" capture="environment" id="bc-photo" class="photo-in" tabindex="-1" aria-hidden="true">
       <div class="grid2" style="align-items:end;grid-template-columns:minmax(0,1fr) auto"><label class="field">Ou tape ses chiffres<input type="text" inputmode="numeric" id="bc-code" autocomplete="off" placeholder="Ex. 3017620422003"></label><button type="button" class="btn ghost" id="bc-go" data-bcgo="1">Chercher</button></div>
       <div class="fres" id="bc-res" aria-live="polite">${bcHTML}</div>
       <p class="small muted" style="margin:0">La photo reste sur ton téléphone. Seuls les chiffres du code-barres sont envoyés à Open Food Facts, une base de produits libre.</p>

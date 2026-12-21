@@ -43,7 +43,7 @@ function vAccueil(){
     <div class="focus"><span class="label">${first.d<=today?"Aujourd'hui, une seule chose":"Ta prochaine démarche"}</span><h3>${esc(first.t)}</h3>
       <div class="meta"><span class="st ${c}">${l}</span>${c!=='idle'&&first.d>today?`<span>· ${fmt(first.d)}</span>`:''}<span>· ${esc(first.org)}</span></div>
       <details class="more"><summary>Comment faire<span class="sr"> : ${esc(first.t)}</span></summary><div class="detail"><span>${esc(first.x)}</span>${first.l?`<a href="${first.l[1]}" target="_blank" rel="noopener">Aller sur ${first.l[0]} <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>`:''}</div></details>
-      ${(L=>L?tplBox('f-'+first.id,L[0],null,L[1]):'')(stepLetter(first))}
+      ${(L=>L?tplBox('f-'+first.id,L[0],null,L[1],first.t):'')(stepLetter(first))}
       <button class="btn wide" type="button" id="done-${first.id}" data-done="${first.id}">C'est fait</button></div></section>`})()
     :`<section class="sect"><div class="focus"><h3>Tout est fait. Bravo.</h3><p class="muted" style="margin:0">Repose-toi, l'app te préviendra s'il y a du nouveau.</p></div></section>`;
   /* Tour du 18/12 : la naissance en un geste (Aujourd'hui, Hier, Une autre date), et « Pas encore, j'attends » met la question en pause 2 jours */

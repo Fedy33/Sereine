@@ -152,8 +152,8 @@ view.addEventListener('submit',e=>{
     onb.err=false; S.dpa=d; S.nb=onb.nb; S.rank=+document.getElementById('o-rank').value; S.job=onb.job||''; S.birth=onb.born?d:(ob&&ob.value||''); if(saOk)S.saRef={w:saV,on:iso(today)}; else delete S.saRef;
     /* Tour du 15/12 : plus de questionnaire au démarrage. Les démarches passées depuis plus de 4 semaines (ou de grossesse, bébé déjà né) sont cochées pour elle, avec « Annuler ». */
     autoG=[]; {const lim=add(today,-28);steps().filter(s=>!stillOpen(s)&&!S.done[s.id]&&((onb.born&&s.ph==='g'&&s.d<parse(d))||s.d<lim)).forEach(s=>{S.done[s.id]=true;autoG.push(s.id)})}
-    /* Tour du 17/12 : les versements prévus il y a plus de 4 semaines sont notés reçus pour elle, avec « Annuler » */
-    const autoP=[]; {const lim=add(today,-28);payments().filter(p=>!S.received[p.id]&&p.d<lim).forEach(p=>{S.received[p.id]=true;autoP.push(p.id)})}
+    /* Tour du 21/12 : les anciens versements ne sont plus notés reçus à sa place : on lui demande (écran « Qu'as-tu déjà fait ? » ou carte « C'est arrivé ? ») */
+    const autoP=[];
     /* Seuls les versements récents peuvent encore être demandés (s'il y en a plus de 2) */
     S.rvSeen={}; rvOpen=false; rvPayOnly=true; S.reviewed=newPays().length<=2; save(); tab='accueil'; render(); window.scrollTo(0,0);
     {const A=S.reviewed?autoG.slice():[]; if(S.reviewed)autoG=[]; const pl=(n,w)=>n+' '+w+(n>1?'s':'');
