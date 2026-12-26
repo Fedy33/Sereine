@@ -65,11 +65,11 @@ view.addEventListener('click',e=>{
   else if(b.dataset.bornwait){if(!bornOpen)S.bornLater=iso(today);bornOpen=false;bornOther=false;save();render();say('D\'accord. On te reposera la question dans 2 jours.')}
   else if(b.dataset.welcomeundo){const u=welcome&&welcome.undo;welcome=null;if(u)u();else render();say('Annulé')}
   else if(b.dataset.welcomeok){welcome=null;render();const h=document.querySelector('#view h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
-  else if(b.dataset.gadd){gAdding=true;gSent=true;render();const i=document.getElementById('g-name');if(i)i.focus()}
+  else if(b.dataset.gadd){gAdding=true;gSent=false;render();const fb=document.querySelector('#gForm .btns');const i0=document.getElementById('g-name');if(i0)i0.addEventListener('focus',()=>setTimeout(()=>{const a=document.querySelector('#gForm [type=submit]');if(a)a.scrollIntoView({block:'center',behavior:'smooth'})},300),{once:true});const i=document.getElementById('g-name');if(i)i.focus()}
   else if(b.dataset.gcancel){gAdding=false;render()}
   else if(b.dataset.gsent){gSent=b.dataset.gsent==='1';const v=document.getElementById('g-name').value;render();const i=document.getElementById('g-name');i.value=v;document.getElementById(gSent?'gs-oui':'gs-non').focus()}
   else if(b.dataset.gtype){gType=b.dataset.gtype;const v=document.getElementById('g-name').value;render();const i=document.getElementById('g-name');i.value=v;i.focus()}
-  else if(b.dataset.pasencore){S.pasEncore[b.dataset.pasencore]=iso(today);save();render();say('D\'accord, on garde cette démarche');const h=document.querySelector('.focus h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+  else if(b.dataset.pasencore){S.pasEncore[b.dataset.pasencore]=iso(today);save();justPas=b.dataset.pasencore;render();justPas=null;say('D\'accord, on la garde. Voici comment faire');const h=document.querySelector('.focus h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
   else if(b.dataset.done){const id=b.dataset.done;S.done[id]=true;save();render();const n=view.querySelector('[data-done]')||view.querySelector('.focus h3');if(n){if(n.tagName==='H3')n.tabIndex=-1;n.focus({preventScroll:true})}toast('Noté : c\'est fait.',()=>{delete S.done[id];save();render()})}
   else if(b.dataset.sf){stepFilter=b.dataset.sf;stepMore=false;render()}
   else if(b.dataset.stmore){stepMore=true;render();const h=document.querySelector('#view h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
@@ -139,7 +139,7 @@ view.addEventListener('submit',e=>{
     /* Tour du 15/12 (2) : une demande notée est un dossier envoyé, la relance dans 2 semaines arrive bien */
     /* Tour du 26/12 : « Pas encore » donne le statut « À contacter » */
     S.garde.push({id:'g'+Date.now(),name,type:gType,status:gSent?'Dossier envoyé':'À contacter',relance:iso(add(today,14))});
-    gAdding=false;gSent=true;save();render();
+    gAdding=false;gSent=false;save();render();
   } else if(e.target.id==='onbForm'){
     keepOnb(); let d=onb.dpa;
     if(!d&&!onb.born&&onb.ddr)d=iso(add(parse(onb.ddr),287));

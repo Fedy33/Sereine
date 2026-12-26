@@ -265,6 +265,7 @@ select.inl{border-radius:999px;background-color:var(--accent-soft);border-color:
 .fcard .fh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .fcard b{font-size:17px}
 .fv{flex:none;font-size:14px;font-weight:700;border-radius:999px;padding:4px 12px;white-space:nowrap}
+.fcard .fh{flex-wrap:wrap}.fcard .fv{white-space:normal;max-width:100%}
 .fv.ok{background:var(--ok-soft);color:var(--ok)} .fv.prec{background:var(--soon-soft);color:var(--soon)} .fv.non{background:var(--late-soft);color:var(--late)} .fv.info{background:var(--accent-soft);color:var(--accent-ink)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{min-height:44px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:0 16px;font-size:15px;cursor:pointer}
@@ -297,7 +298,10 @@ header.top .iconbtn{white-space:nowrap}
 .choices:not(.seg) button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);box-shadow:none;font-weight:700}
 .choices.jobs{display:flex;flex-wrap:wrap;gap:8px}
 .choices.jobs button{min-height:44px;border-radius:999px;padding:0 16px}
-.choices.seg button{white-space:nowrap}
+.choices.seg button{white-space:normal;min-width:0;line-height:1.2;overflow-wrap:anywhere;hyphens:auto}
+/* Tour du 26/12 (2) : pas de mot seul en bout de ligne, pas de « ? » orphelin */
+.tile .tx,.tile b,.note,.card p,.item .title,.focus p,.muted,.small{text-wrap:pretty}
+.pasok{margin:0;font-weight:600;color:var(--accent-ink)}
 .choices.seg button[aria-pressed="true"]{box-shadow:0 1px 2px rgba(46,40,34,.10);font-weight:700}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .choices.seg button[aria-pressed="true"]{box-shadow:none}}
 :root[data-theme="dark"] .choices.seg button[aria-pressed="true"]{box-shadow:none}
@@ -416,13 +420,14 @@ nav.tabs .pip{top:-2px;right:-4px}
 @media (max-width:359px){nav.tabs{left:8px;right:8px}nav.tabs button[aria-current="page"]{padding:0 12px}}
 /* Tour du 11/12 : le nom de chaque onglet visible sous son icône ; menu bien visible en mode sombre */
 nav.tabs .in{height:68px}
-nav.tabs button,nav.tabs button[aria-current="page"]{flex:1 1 0;flex-direction:column;gap:2px;height:60px;padding:0;border-radius:16px;background:transparent;font-size:13px;letter-spacing:-.01em;min-width:0}
+nav.tabs button,nav.tabs button[aria-current="page"]{flex:1 1 0;flex-direction:column;gap:2px;height:60px;padding:0;border-radius:16px;background:transparent;font-size:14px;letter-spacing:-.01em;min-width:0}
 nav.tabs button .tlab,nav.tabs button[aria-current="page"] .tlab{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:nowrap;line-height:1.2}
 nav.tabs .ic{width:52px;height:30px;border-radius:15px;display:grid;place-items:center}
 nav.tabs button[aria-current="page"] .ic{width:52px;height:30px;background:var(--accent-soft);color:var(--accent-ink)}
 nav.tabs button[aria-current="page"]{color:var(--accent-ink);font-weight:700}
 nav.tabs .pip{top:0;right:8px}
 nav.tabs #tab-demarches{flex-grow:1.4}
+nav.tabs #tab-manger{flex-grow:1.2}
 @media (max-width:359px){nav.tabs{padding:0 4px}nav.tabs .in{gap:0}}
 @media (max-width:359px){nav.tabs button,nav.tabs button[aria-current="page"]{font-size:12px;padding:0}nav.tabs .ic,nav.tabs button[aria-current="page"] .ic{width:44px}}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) nav.tabs{background:color-mix(in srgb,#2A241F 96%,transparent);box-shadow:0 0 0 1px var(--line),0 12px 30px rgba(0,0,0,.5)}:root:not([data-theme="light"]) nav.tabs button[aria-current="page"] .ic{background:#3A3129}}
@@ -454,7 +459,7 @@ nav.tabs button.fabhelp svg{width:20px;height:20px}
 .app.onb{padding-block-end:32px}
 html{scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 .moods{grid-template-columns:repeat(auto-fit,minmax(56px,1fr))}
-@media (max-width:359px){html.big nav.tabs button,html.big nav.tabs button[aria-current="page"]{font-size:13px}}
+
 /* Tour du 15/12 (2) : boutons plus doux. Choix actif en trait fin, grands boutons secondaires en beige plein */
 .choices.seg button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent),0 1px 2px rgba(46,40,34,.08)}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .choices.seg button[aria-pressed="true"]{background:#3A3129;box-shadow:inset 0 0 0 1px rgba(211,182,144,.35)}}
@@ -748,7 +753,8 @@ const TYPES=['Crèche','Micro-crèche','Assistante maternelle','Garde à domicil
 const activeGarde=()=>S.garde.filter(g=>g.status!=='Refusée'&&g.status!=='Acceptée');
 let crOpen=false;
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='cr-det')crOpen=e.target.open},true);
-let gAdding=false, gType='Crèche', gView='find', gSent=true;
+let justPas=null;
+let gAdding=false, gType='Crèche', gView='find', gSent=false;
 const gSeg=()=>`<div class="choices seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Section"><button type="button" id="gv-find" data-gv="find" aria-pressed="${gView==='find'}">Trouver une garde</button><button type="button" id="gv-nounou" data-gv="nounou" aria-pressed="${gView==='nounou'}">Ma nounou</button></div>`;
 const ckRow=(key,id,t,x)=>`<div class="item ${S[key][id]?'done':''}"><input type="checkbox" class="check" id="${key}-${id}" data-ck="${key}" data-ckid="${id}" ${S[key][id]?'checked':''}><div class="body"><label class="title" for="${key}-${id}">${t}</label>${x?`<span class="small muted">${x}</span>`:''}</div></div>`;
 /* Aide de la Caf (CMG) depuis le 1er sept. 2025 : coût × (1 − revenus mensuels × taux d'effort ÷ 4,91 €), coût horaire retenu jusqu'à 8 €, revenus entre 814,02 € et 8 500 € par mois. Frais d'entretien minimum au 1er juin 2026 : 0,435 € par heure, au moins 2,65 € par jour. */
@@ -880,9 +886,14 @@ function renderTabs(){
   document.getElementById('tabs').innerHTML=TABS.map(([id,lab,ic])=>
     `<button type="button" id="tab-${id}" data-tab="${id}" ${tab===id?'aria-current="page"':''}><span class="ic">${ICONS[ic]}${badges[id]?`<span class="pip${soft[id]?' soft':''}"></span>`:''}</span><span class="tlab">${lab}</span>${id==='manger'?'<span class="sr">, manger ou utiliser pendant la grossesse</span>':''}${badges[id]?`<span class="sr"> (${badges[id]} à voir)</span>`:''}</button>`).join('');
 }
-function go(t){scanStop();welcome=null;bornOpen=false;bornOther=false;{const te=document.getElementById('toast');if(te&&!te.hidden){te.hidden=true;clearTimeout(toastT);toastUndo=null}}tab=t;try{history.replaceState(null,'','#'+tab)}catch(_){location.hash=tab}render();window.scrollTo(0,0);/* Le focus va au titre de l'écran : la lecture vocale commence par le contenu (tour du 4/12) */const hd=document.querySelector('#view h1,#view h2');if(hd){hd.tabIndex=-1;hd.focus({preventScroll:true})}else{const tb=document.getElementById('tab-'+t);if(tb)tb.focus({preventScroll:true})}say(t==='aide'?'Aide':t==='reglages'?'Mes réglages':t==='suivi'?'Mon suivi':t==='rembourse'?'Ce qui est remboursé':t==='bonsplans'?'Bons plans':(TABS.find(x=>x[0]===t)||[])[1]||'')}
+/* Tour du 26/12 (2) : le geste Retour du téléphone revient à l'écran d'avant au lieu de quitter l'app */
+const SUBT=['aide','suivi','rembourse','bonsplans','reglages'];
+function go(t){if(pendingBack){afterBack=()=>go(t);return}scanStop();welcome=null;bornOpen=false;bornOther=false;{const te=document.getElementById('toast');if(te&&!te.hidden){te.hidden=true;clearTimeout(toastT);toastUndo=null}}{const prev=tab,st=history.state||{};tab=t;try{if(SUBT.includes(t)&&!SUBT.includes(prev))history.pushState({sub:1,from:prev},'','#'+t);else if(SUBT.includes(t))history.replaceState(st,'','#'+t);else if(st.sub&&st.from===t)history.back();else history.replaceState(null,'','#'+t)}catch(_){location.hash=t}}render();window.scrollTo(0,0);/* Le focus va au titre de l'écran : la lecture vocale commence par le contenu (tour du 4/12) */const hd=document.querySelector('#view h1,#view h2');if(hd){hd.tabIndex=-1;hd.focus({preventScroll:true})}else{const tb=document.getElementById('tab-'+t);if(tb)tb.focus({preventScroll:true})}say(t==='aide'?'Aide':t==='reglages'?'Mes réglages':t==='suivi'?'Mon suivi':t==='rembourse'?'Ce qui est remboursé':t==='bonsplans'?'Bons plans':(TABS.find(x=>x[0]===t)||[])[1]||'')}
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)go(b.dataset.tab)});
-window.addEventListener('hashchange',()=>{let h=location.hash.slice(1);if(h==='soutien')h='aide';if((TABS.some(t=>t[0]===h)||h==='aide'||h==='suivi'||h==='rembourse'||h==='bonsplans'||h==='reglages')&&h!==tab){tab=h;render()}});
+window.addEventListener('hashchange',()=>{let h=location.hash.slice(1);if(h==='soutien')h='aide';if((TABS.some(t=>t[0]===h)||h==='aide'||h==='suivi'||h==='rembourse'||h==='bonsplans'||h==='reglages')&&h!==tab){tab=h;welcome=null;render();window.scrollTo(0,0)}});
+let pendingBack=false,afterBack=null;
+const endBack=()=>{if(!pendingBack)return;pendingBack=false;const f=afterBack;afterBack=null;if(f)f()};
+window.addEventListener('popstate',()=>{if(pendingBack){setTimeout(endBack,0);return}if(typeof sheet!=='undefined'&&!sheet.hidden&&!(history.state&&history.state.sheet))closeSettings(true)});
 
 /* ---------- Écran de démarrage ---------- */
 let onb={nb:1,dpa:'',birth:'',rank:0,born:false};
@@ -967,11 +978,12 @@ function vAccueil(){
     <div class="focus"><span class="label">${first.d<=today?"Aujourd'hui, une seule chose":"Ta prochaine démarche"}</span><h3>${esc(first.t)}</h3>
       <div class="meta"><span class="st ${c}">${l}</span><span>· ${esc(first.org)}</span></div>
       <details class="more"><summary>Comment faire<span class="sr"> : ${esc(first.t)}</span></summary><div class="detail"><span>${esc(first.x)}</span>${first.l?`<a href="${first.l[1]}" target="_blank" rel="noopener">Aller sur ${first.l[0]} <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>`:''}</div></details>
+      ${(L=>L?tplBox('f-'+first.id,L[0],null,L[1],first.t):'')(stepLetter(first))}
       <div class="btns"><button class="btn" type="button" id="done-${first.id}" data-done="${first.id}" style="flex:1" aria-label="C'est fait : ${esc(first.t)}">C'est fait</button><button class="btn ghost" type="button" data-pasencore="${first.id}" style="flex:1" aria-label="Pas encore : ${esc(first.t)}">Pas encore</button></div></div></section>`;
     return `<section class="sect">
     <div class="focus"><span class="label">${first.d<=today?"Aujourd'hui, une seule chose":"Ta prochaine démarche"}</span><h3>${esc(first.t)}</h3>
       <div class="meta"><span class="st ${c}">${l}</span>${c!=='idle'&&first.d>today?`<span>· ${fmt(first.d)}</span>`:''}<span>· ${esc(first.org)}</span></div>
-      <details class="more"><summary>Comment faire<span class="sr"> : ${esc(first.t)}</span></summary><div class="detail"><span>${esc(first.x)}</span>${first.l?`<a href="${first.l[1]}" target="_blank" rel="noopener">Aller sur ${first.l[0]} <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>`:''}</div></details>
+      ${justPas===first.id?`<p class="pasok" role="status">D'accord, on la garde. Voici comment faire :</p>`:''}<details class="more"${justPas===first.id?' open':''}><summary>Comment faire<span class="sr"> : ${esc(first.t)}</span></summary><div class="detail"><span>${esc(first.x)}</span>${first.l?`<a href="${first.l[1]}" target="_blank" rel="noopener">Aller sur ${first.l[0]} <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>`:''}</div></details>
       ${(L=>L?tplBox('f-'+first.id,L[0],null,L[1],first.t):'')(stepLetter(first))}
       <button class="btn wide" type="button" id="done-${first.id}" data-done="${first.id}">C'est fait</button></div></section>`})()
     :`<section class="sect"><div class="focus"><h3>Tout est fait. Bravo.</h3><p class="muted" style="margin:0">Repose-toi, l'app te préviendra s'il y a du nouveau.</p></div></section>`;
@@ -1016,7 +1028,7 @@ function vAccueil(){
     ['bonsplans','gift','Bons plans','Échantillons, coffrets et bons de réduction gratuits','']
   ];
   const TBG={demarches:'--surface',argent:'--surface',garde:'--surface',manger:'--surface',bonsplans:'--accent-soft'};
-  const TX={demarches:!todo.length?'Tout est fait':od?'À faire maintenant':'Prochaine : '+first.t,argent:latePay?(latePay>1?'Versements en retard':'Versement en retard'):pend?"C'est arrivé ?":nextP?'Prochain versement':'Aucun versement prévu',garde:nc?'Nounou en congé le '+fmt(parse(nc.from)):rel?pl(rel,'relance')+' à faire':acc?'Une place est obtenue':act>1?'Gardes suivies':act?'Garde suivie':'Trouve une crèche près de chez toi',manger:'Je peux manger ça ?',bonsplans:'Échantillons gratuits'};
+  const TX={demarches:!todo.length?'Tout est fait':od?'À faire maintenant':'Prochaine : '+first.t,argent:latePay?(latePay>1?'Versements en retard':'Versement en retard'):pend?"C'est arrivé\u00a0?":nextP?'Prochain versement':'Aucun versement prévu',garde:nc?'Nounou en congé le '+fmt(parse(nc.from)):rel?pl(rel,'relance')+' à faire':acc?'Une place est obtenue':act>1?'Gardes suivies':act?'Garde suivie':'Trouve une crèche près de chez toi',manger:'Je peux manger ça\u00a0?',bonsplans:'Échantillons gratuits'};
   const tiles=`<section class="sect" aria-label="Tout ton dossier"><div class="tiles big">${T.map(([g,ic,t,x,dot])=>`<button type="button" class="tile" id="tile-${g}" data-go="${g}"${g==='garde'&&!V.garde?' data-empty="1"':''} style="background:var(${TBG[g]})"><span class="ic">${ICONS[ic]}</span><b>${t}</b><span class="tx">${dot?`<i class="${dot}" aria-hidden="true"></i>`:''}${esc(TX[g])}</span><span class="tv${V[g]?'':' tva'}" aria-hidden="true">${esc(V[g]||VA[g]||'')}</span><span class="sr">${esc(x)}</span></button>`).join('')}</div></section>`;
   const endMat=add(B,conge().post*7);
   const csnCard=(!S.csnHide&&!S.done.csn&&today>=add(endMat,-60)&&diff(today,B)<270)?`<button type="button" class="newrow" id="csn-see" data-go="demarches"><span class="tagn">Nouveau</span><span class="wt"><b>Congé de naissance : 1 ou 2 mois en plus</b><span>À demander à ton employeur 1 mois avant</span></span><span class="chev muted" aria-hidden="true">›</span></button>`:'';
@@ -2151,11 +2163,11 @@ view.addEventListener('click',e=>{
   else if(b.dataset.bornwait){if(!bornOpen)S.bornLater=iso(today);bornOpen=false;bornOther=false;save();render();say('D\'accord. On te reposera la question dans 2 jours.')}
   else if(b.dataset.welcomeundo){const u=welcome&&welcome.undo;welcome=null;if(u)u();else render();say('Annulé')}
   else if(b.dataset.welcomeok){welcome=null;render();const h=document.querySelector('#view h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
-  else if(b.dataset.gadd){gAdding=true;gSent=true;render();const i=document.getElementById('g-name');if(i)i.focus()}
+  else if(b.dataset.gadd){gAdding=true;gSent=false;render();const fb=document.querySelector('#gForm .btns');const i0=document.getElementById('g-name');if(i0)i0.addEventListener('focus',()=>setTimeout(()=>{const a=document.querySelector('#gForm [type=submit]');if(a)a.scrollIntoView({block:'center',behavior:'smooth'})},300),{once:true});const i=document.getElementById('g-name');if(i)i.focus()}
   else if(b.dataset.gcancel){gAdding=false;render()}
   else if(b.dataset.gsent){gSent=b.dataset.gsent==='1';const v=document.getElementById('g-name').value;render();const i=document.getElementById('g-name');i.value=v;document.getElementById(gSent?'gs-oui':'gs-non').focus()}
   else if(b.dataset.gtype){gType=b.dataset.gtype;const v=document.getElementById('g-name').value;render();const i=document.getElementById('g-name');i.value=v;i.focus()}
-  else if(b.dataset.pasencore){S.pasEncore[b.dataset.pasencore]=iso(today);save();render();say('D\'accord, on garde cette démarche');const h=document.querySelector('.focus h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+  else if(b.dataset.pasencore){S.pasEncore[b.dataset.pasencore]=iso(today);save();justPas=b.dataset.pasencore;render();justPas=null;say('D\'accord, on la garde. Voici comment faire');const h=document.querySelector('.focus h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
   else if(b.dataset.done){const id=b.dataset.done;S.done[id]=true;save();render();const n=view.querySelector('[data-done]')||view.querySelector('.focus h3');if(n){if(n.tagName==='H3')n.tabIndex=-1;n.focus({preventScroll:true})}toast('Noté : c\'est fait.',()=>{delete S.done[id];save();render()})}
   else if(b.dataset.sf){stepFilter=b.dataset.sf;stepMore=false;render()}
   else if(b.dataset.stmore){stepMore=true;render();const h=document.querySelector('#view h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
@@ -2225,7 +2237,7 @@ view.addEventListener('submit',e=>{
     /* Tour du 15/12 (2) : une demande notée est un dossier envoyé, la relance dans 2 semaines arrive bien */
     /* Tour du 26/12 : « Pas encore » donne le statut « À contacter » */
     S.garde.push({id:'g'+Date.now(),name,type:gType,status:gSent?'Dossier envoyé':'À contacter',relance:iso(add(today,14))});
-    gAdding=false;gSent=true;save();render();
+    gAdding=false;gSent=false;save();render();
   } else if(e.target.id==='onbForm'){
     keepOnb(); let d=onb.dpa;
     if(!d&&!onb.born&&onb.ddr)d=iso(add(parse(onb.ddr),287));
@@ -2269,11 +2281,11 @@ view.addEventListener('submit',e=>{
 /* ---------- Mes dates ---------- */
 const sheet=document.getElementById('settings');
 const opener=document.getElementById('openSettings');
-function openSettings(){document.getElementById('f-nb').value=String(S.nb);document.getElementById('f-rank').value=String(S.rank);document.getElementById('f-dpa').value=S.dpa;document.getElementById('f-birth').value=S.birth||'';document.getElementById('f-job').innerHTML=jobOpts(jobK());document.getElementById('f-job2').innerHTML=jobOpts2(job2K());document.getElementById('f-sa-l').hidden=!!S.birth;document.getElementById('f-sa').value=S.birth?'':String(saNow());document.getElementById('f-sa').dataset.was=document.getElementById('f-sa').value;delete document.getElementById('f-sa').dataset.auto;document.getElementById('f-sa-h').textContent='';document.getElementById('resetMsg').textContent='';document.getElementById('f-more').open=false;setBornLayout(!!S.birth);sheet.hidden=false;document.getElementById('app').inert=true;document.getElementById('tabbar').inert=true;document.getElementById('settingsTitle').focus()}
+function openSettings(){document.getElementById('f-nb').value=String(S.nb);document.getElementById('f-rank').value=String(S.rank);document.getElementById('f-dpa').value=S.dpa;document.getElementById('f-birth').value=S.birth||'';document.getElementById('f-job').innerHTML=jobOpts(jobK());document.getElementById('f-job2').innerHTML=jobOpts2(job2K());document.getElementById('f-sa-l').hidden=!!S.birth;document.getElementById('f-sa').value=S.birth?'':String(saNow());document.getElementById('f-sa').dataset.was=document.getElementById('f-sa').value;delete document.getElementById('f-sa').dataset.auto;document.getElementById('f-sa-h').textContent='';document.getElementById('resetMsg').textContent='';document.getElementById('f-more').open=false;setBornLayout(!!S.birth);if(sheet.hidden){try{history.pushState({sheet:1},'',location.href)}catch(_){}}sheet.hidden=false;document.getElementById('app').inert=true;document.getElementById('tabbar').inert=true;document.getElementById('settingsTitle').focus()}
 /* Bébé né : sa date de naissance passe en premier, la date prévue va dans « Plus de précisions » (tour du 3/12) */
 function setBornLayout(born){const a=document.getElementById('f-dpa-l'),b=document.getElementById('f-birth-l');if((sheet.dataset.born==='1')!==born){const pa=a.parentNode,na=a.nextSibling;b.parentNode.insertBefore(a,b);pa.insertBefore(b,na);sheet.dataset.born=born?'1':''}
   document.getElementById('f-birth-t').textContent=born?'Date de naissance de ton bébé':'Ton bébé est déjà né ? Sa date de naissance';document.getElementById('f-dpa-t').textContent=born?'Date prévue d\'accouchement (au départ)':'Date prévue d\'accouchement'}
-function closeSettings(){if(sheet.hidden)return;sheet.hidden=true;document.getElementById('app').inert=false;document.getElementById('tabbar').inert=false;resetArmed=false;document.getElementById('resetAll').textContent='Tout effacer';if(!opener.hidden)opener.focus()}
+function closeSettings(fromPop){if(sheet.hidden)return;sheet.hidden=true;if(fromPop!==true&&history.state&&history.state.sheet){pendingBack=true;try{history.back()}catch(_){pendingBack=false}setTimeout(endBack,500)}document.getElementById('app').inert=false;document.getElementById('tabbar').inert=false;resetArmed=false;document.getElementById('resetAll').textContent='Tout effacer';if(!opener.hidden)opener.focus()}
 opener.addEventListener('click',openSettings);
 const tsSync=()=>document.querySelectorAll('#settingsForm [data-tsize]').forEach(x=>x.setAttribute('aria-pressed',String((x.dataset.tsize==='1')===!!S.big)));
 document.getElementById('settingsForm').addEventListener('click',e=>{const b=e.target.closest('[data-tsize]');if(!b)return;S.big=b.dataset.tsize==='1';save();document.documentElement.classList.toggle('big',S.big);tsSync();say(S.big?'Texte plus grand':'Texte normal')});
@@ -2313,6 +2325,8 @@ notifyDue();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifyDue()});
 })();
 </script>
+
+
 
 
 
