@@ -24,11 +24,20 @@ function payState(p){
   if(n>=-14)return ['soon','Bientôt'];
   return ['idle','Vers le '+fmt(p.d)];
 }
+/* Tour du 26/12 : montant attendu, pour savoir quoi chercher sur le relevé */
+function payAmt(p){
+  const A=S.aides, rev=(A.rev===''||A.rev==='ns')?null:+A.rev, brut=A.brut===''?null:+A.brut;
+  if(p.id==='p-prime')return eur(1093.08*S.nb);
+  if(p.id.startsWith('p-ab')){if(rev!==null){const kids=A.kids===''?S.rank:+A.kids||0;return eur((rev<=plaf0('plein',kids+S.nb,A.sit!=='couple1')?198.16:99.09)*S.nb)}return eur(198.16*S.nb)+' ou '+eur(99.09*S.nb)+' selon tes revenus'}
+  if(p.kind==='cpam'&&brut)return 'environ '+eur0(ijSal(brut)*14);
+  if(p.kind==='ind')return "jusqu'à "+eur0(AFRM/2);
+  return null;
+}
 function askCard(p){
   const n=diff(today,p.d);
   return `<div class="focus"><span class="label">Rappel · ${p.org}</span>
     <h3>${esc(p.t)} : c'est arrivé ?</h3>
-    <span class="small muted">${n===0?"Prévu aujourd'hui":"Prévu le "+fmtL(p.d)}. Regarde ton compte bancaire.</span>
+    ${payAmt(p)?`<span class="amt">${payAmt(p)}</span>`:''}<span class="small muted">${n===0?"Prévu aujourd'hui":"Prévu le "+fmtL(p.d)}. Versé par : ${p.org}. Regarde ton compte bancaire.</span>
     <div class="btns"><button class="btn" type="button" id="ay-${p.id}" data-ans-yes="${p.id}">C'est arrivé</button><button class="btn ghost" type="button" id="an-${p.id}" data-ans-no="${p.id}">Pas encore</button></div>
     ${toAsk().length>1?`<button class="lnk" type="button" id="ans-all" data-ans-all="1" style="align-self:flex-start">Tout est arrivé (${toAsk().length} versements)</button>`:''}</div>`;
 }

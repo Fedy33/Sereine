@@ -150,13 +150,14 @@ function nearLinks(){
     <a class="btn ghost sm" href="${m('relais petite enfance')}" target="_blank" rel="noopener">Relais Petite Enfance <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
   </div><p class="small muted" style="margin:8px 0 0">Sur monenfant.fr, tape ${esc(cp)} dans la recherche.</p>`;
 }
-/* Prix d'une crèche : barème national de la Caf 2026 (crèches publiques et associatives). Taux d'effort par heure selon les enfants à charge, ressources entre 814,62 € et 8 500 € par mois. Source : Caf, barème PSU 2026 (11/12/2025). */
+/* Prix d'une crèche : barème national de la Caf 2026 (crèches publiques et associatives). Taux d'effort par heure selon les enfants à charge, ressources entre 814,62 € et 8 500 € par mois. Source : Caf, barème PSU 2026 (11/12/2025). Au 1/1/2027 : plancher 821,13 €, plafond et taux d'effort inchangés (caf.fr, documents des Caf 31 et 66, barème 2027 ; tour du 26/12). */
+const PSU_MIN=today>=new Date(2027,0,1)?821.13:814.62;
 const PSU=n=>n>=8?0.000206:n>=4?0.00031:n===3?0.000413:n===2?0.000516:0.000619;
 function crCalc(){
   const A=S.aides, rev=(A.rev===''||A.rev==='ns')?null:+A.rev; if(rev===null)return null;
   const C=Object.assign({h:40,w:45},S.creche||{}), h=+C.h||0, w=Math.min(52,+C.w||0), k=S.nb;
   const kids=(A.kids===''?S.rank:+A.kids||0)+S.nb;
-  const revM=Math.min(8500,Math.max(814.62,rev/12));
+  const revM=Math.min(8500,Math.max(PSU_MIN,rev/12));
   const th=Math.round(revM*PSU(kids)*100)/100;
   const mois=th*h*w/12*k;
   const credit=Math.min(0.5*mois*12,1750*k)/12;
@@ -216,7 +217,9 @@ function vGarde(){
       <div class="field" role="group" aria-labelledby="g-type-l"><span id="g-type-l">C'est quoi ?</span>
         <div class="choices" style="grid-template-columns:1fr 1fr">${GT.map(([v,l])=>`<button type="button" id="gt-${v.replace(/\W+/g,'')}" data-gtype="${v}" aria-pressed="${gType===v}" style="min-height:52px">${l}</button>`).join('')}</div></div>
       <label class="field">Son nom<input id="g-name" required placeholder="${gType==='Assistante maternelle'||gType==='Garde à domicile'?'Ex. Sophie Martin':'Ex. Crèche Les Petits Pas'}"></label>
-      <p class="small muted" style="margin:0">On te rappellera de relancer dans 2 semaines.</p>
+      <div class="field" role="group" aria-labelledby="g-sent-l"><span id="g-sent-l">Tu as déjà envoyé ta demande ?</span>
+        <div class="choices" style="grid-template-columns:1fr 1fr"><button type="button" id="gs-oui" data-gsent="1" aria-pressed="${gSent}" style="min-height:52px">Oui</button><button type="button" id="gs-non" data-gsent="0" aria-pressed="${!gSent}" style="min-height:52px">Pas encore</button></div></div>
+      <p class="small muted" style="margin:0">${gSent?'On te rappellera de relancer dans 2 semaines.':'Elle sera notée « À contacter ».'}</p>
       <div class="btns"><button class="btn" type="submit">Ajouter</button><button class="btn ghost" type="button" id="g-cancel" data-gcancel="1">Annuler</button></div>
     </form>`:`<button class="btn ghost wide" type="button" id="g-add" data-gadd="1">+ Ajouter une crèche ou une nounou</button>`;
   if(gView==='nounou')return vNounou();

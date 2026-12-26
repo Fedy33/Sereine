@@ -1,4 +1,6 @@
 /* ---------- Aide ---------- */
+/* Tour du 26/12 : une réponse visible juste sous l'humeur choisie */
+const MOODMSG={fatigue:"Merci de l'avoir dit. Repose-toi dès que tu peux : le reste peut attendre.",deborde:"Merci de l'avoir dit. La Caf peut t'aider à la maison, et la PMI peut venir chez toi, gratuitement.",triste:"Merci de l'avoir dit. Si ça dure plusieurs jours, parles-en à ta sage-femme, ton médecin ou la PMI."};
 const MOODS=[['bien','Ça va','var(--m-ok)'],['fatigue','Fatiguée','var(--m-tired)'],['deborde','Débordée','var(--m-over)'],['triste','Triste','var(--m-sad)'],['bout','À bout','var(--m-out)']];
 const PH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
 const callRow=(t,num,tel,s)=>`<a class="call" href="tel:${tel}" aria-label="Appeler le ${num}, ${t}"><span class="body"><span class="title" style="font-weight:700">${t}</span><span class="num">${num}</span><span class="small muted">${s}</span></span><span class="callbtn" aria-hidden="true">${PH}</span></a>`;
@@ -24,7 +26,6 @@ function vAide(){
   return `<div class="panel">
     ${helpPre&&!isFull()?'<button type="button" class="lnk" id="help-back" data-helpback="1" style="align-self:flex-start">‹ Retour</button>':''}
     ${phero('--c-rose','care','Aide','Tu n\'es pas seule','Des personnes sont là pour t\'écouter et t\'aider.',null)}
-    ${m==='bout'?`<div class="note bad"><b>Tu n'as pas à tenir seule.</b><span>Si tu as des idées noires, appelle le 3114, jour et nuit, gratuit. En danger immédiat : le 15.</span></div>`:''}
     <section class="sect"><span class="label">Urgence</span><div class="list">
       ${callRow('Urgence médicale','15','15','ou 112 depuis un portable')}
       ${callRow('Prévention du suicide','3114','3114','24 h/24, 7 j/7, gratuit')}
@@ -38,6 +39,7 @@ function vAide(){
     </div></section>
     <section class="sect"><span class="label">Et toi, comment ça va aujourd'hui ?</span>
       <div class="moods" role="group" aria-label="Mon humeur du jour">${MOODS.map(([id,l,c])=>`<button type="button" id="mood-${id}" data-mood="${id}" aria-pressed="${m===id}"><span class="dot" style="background:${c}"></span>${l}</button>`).join('')}</div>
+      ${m==='bout'?`<div class="note bad" id="mood-note" tabindex="-1"><b>Tu n'as pas à tenir seule.</b><span>Si tu as des idées noires, appelle le 3114, jour et nuit, gratuit. En danger immédiat : le 15.</span><div class="btns"><a class="btn" id="mood-call" href="tel:3114">Appeler le 3114</a></div></div>`:MOODMSG[m]?`<div class="note" id="mood-note" tabindex="-1"><span>${MOODMSG[m]}</span></div>`:''}
       ${heavy>=2&&m!=='bout'?`<div class="note"><b>Plusieurs jours difficiles</b><span>Parles-en cette semaine à ta sage-femme, ton médecin ou la PMI. Après une naissance, c'est fréquent et ça se soigne.</span></div>`:''}
     </section>
     <section class="sect"><span class="label">Près de chez toi</span><div class="list">

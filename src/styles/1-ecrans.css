@@ -105,7 +105,7 @@ details.more summary::-webkit-details-marker{display:none}
 .focus .meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--muted)}
 
 .note{border-radius:var(--r-card);padding:16px;font-size:15px;display:flex;flex-direction:column;gap:6px;background:var(--accent-soft)}
-.note.bad{background:var(--late-soft)}
+.note.bad{background:var(--late-soft)}.note a.btn{color:var(--on-accent);align-self:flex-start}
 .note b{font-family:var(--display);font-weight:600;font-size:17px}
 .note a{color:var(--accent-ink)}
 

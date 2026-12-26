@@ -10,7 +10,7 @@ function payRow(p){
   const [c,l]=payState(p); const got=!!S.received[p.id]; const due=p.d<=today&&!got;
   return `<div class="item ${got?'done':''}"><div class="body">
     <span class="title">${esc(p.t)}</span>
-    <div class="meta"><span class="st ${c}">${l}</span><span>· ${p.org}${c!=='idle'?' · '+fmt(p.d):''}</span></div>${p.d>today&&!got?'':''}
+    <div class="meta"><span class="st ${c}">${l}</span><span>· ${p.org}${c!=='idle'?' · '+fmt(p.d):''}</span>${payAmt(p)?`<span>· ${payAmt(p)}</span>`:''}</div>${p.d>today&&!got?'':''}
     ${!got&&p.d>add(today,3)?`<p class="small muted" style="margin:2px 0 0">Rien à faire d'ici là : le bouton « C'est arrivé » viendra quelques jours avant.</p><div class="btns"><button class="lnk" type="button" id="pr-${p.id}" data-pay="${p.id}" aria-label="Déjà reçu : ${esc(p.t)}">Déjà reçu ?</button></div>`:`<div class="btns" style="margin-top:6px">${got
       ?`<button class="btn ghost sm" type="button" id="pu-${p.id}" data-unpay="${p.id}" aria-label="Annuler : ${esc(p.t)}">Annuler</button>`
       :`<button class="btn ghost sm" type="button" id="pr-${p.id}" data-pay="${p.id}" aria-label="C'est arrivé : ${esc(p.t)}">C'est arrivé</button>${due&&!S.asked[p.id]?`<button class="btn ghost sm" type="button" id="pn-${p.id}" data-ans-no="${p.id}">Pas encore</button>`:''}`}</div>`}

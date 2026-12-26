@@ -128,7 +128,7 @@ details.more summary::-webkit-details-marker{display:none}
 .focus .meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--muted)}
 
 .note{border-radius:var(--r-card);padding:16px;font-size:15px;display:flex;flex-direction:column;gap:6px;background:var(--accent-soft)}
-.note.bad{background:var(--late-soft)}
+.note.bad{background:var(--late-soft)}.note a.btn{color:var(--on-accent);align-self:flex-start}
 .note b{font-family:var(--display);font-weight:600;font-size:17px}
 .note a{color:var(--accent-ink)}
 
@@ -724,11 +724,20 @@ function payState(p){
   if(n>=-14)return ['soon','Bientôt'];
   return ['idle','Vers le '+fmt(p.d)];
 }
+/* Tour du 26/12 : montant attendu, pour savoir quoi chercher sur le relevé */
+function payAmt(p){
+  const A=S.aides, rev=(A.rev===''||A.rev==='ns')?null:+A.rev, brut=A.brut===''?null:+A.brut;
+  if(p.id==='p-prime')return eur(1093.08*S.nb);
+  if(p.id.startsWith('p-ab')){if(rev!==null){const kids=A.kids===''?S.rank:+A.kids||0;return eur((rev<=plaf0('plein',kids+S.nb,A.sit!=='couple1')?198.16:99.09)*S.nb)}return eur(198.16*S.nb)+' ou '+eur(99.09*S.nb)+' selon tes revenus'}
+  if(p.kind==='cpam'&&brut)return 'environ '+eur0(ijSal(brut)*14);
+  if(p.kind==='ind')return "jusqu'à "+eur0(AFRM/2);
+  return null;
+}
 function askCard(p){
   const n=diff(today,p.d);
   return `<div class="focus"><span class="label">Rappel · ${p.org}</span>
     <h3>${esc(p.t)} : c'est arrivé ?</h3>
-    <span class="small muted">${n===0?"Prévu aujourd'hui":"Prévu le "+fmtL(p.d)}. Regarde ton compte bancaire.</span>
+    ${payAmt(p)?`<span class="amt">${payAmt(p)}</span>`:''}<span class="small muted">${n===0?"Prévu aujourd'hui":"Prévu le "+fmtL(p.d)}. Versé par : ${p.org}. Regarde ton compte bancaire.</span>
     <div class="btns"><button class="btn" type="button" id="ay-${p.id}" data-ans-yes="${p.id}">C'est arrivé</button><button class="btn ghost" type="button" id="an-${p.id}" data-ans-no="${p.id}">Pas encore</button></div>
     ${toAsk().length>1?`<button class="lnk" type="button" id="ans-all" data-ans-all="1" style="align-self:flex-start">Tout est arrivé (${toAsk().length} versements)</button>`:''}</div>`;
 }
@@ -739,7 +748,7 @@ const TYPES=['Crèche','Micro-crèche','Assistante maternelle','Garde à domicil
 const activeGarde=()=>S.garde.filter(g=>g.status!=='Refusée'&&g.status!=='Acceptée');
 let crOpen=false;
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='cr-det')crOpen=e.target.open},true);
-let gAdding=false, gType='Crèche', gView='find';
+let gAdding=false, gType='Crèche', gView='find', gSent=true;
 const gSeg=()=>`<div class="choices seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Section"><button type="button" id="gv-find" data-gv="find" aria-pressed="${gView==='find'}">Trouver une garde</button><button type="button" id="gv-nounou" data-gv="nounou" aria-pressed="${gView==='nounou'}">Ma nounou</button></div>`;
 const ckRow=(key,id,t,x)=>`<div class="item ${S[key][id]?'done':''}"><input type="checkbox" class="check" id="${key}-${id}" data-ck="${key}" data-ckid="${id}" ${S[key][id]?'checked':''}><div class="body"><label class="title" for="${key}-${id}">${t}</label>${x?`<span class="small muted">${x}</span>`:''}</div></div>`;
 /* Aide de la Caf (CMG) depuis le 1er sept. 2025 : coût × (1 − revenus mensuels × taux d'effort ÷ 4,91 €), coût horaire retenu jusqu'à 8 €, revenus entre 814,02 € et 8 500 € par mois. Frais d'entretien minimum au 1er juin 2026 : 0,435 € par heure, au moins 2,65 € par jour. */
@@ -1230,13 +1239,14 @@ function nearLinks(){
     <a class="btn ghost sm" href="${m('relais petite enfance')}" target="_blank" rel="noopener">Relais Petite Enfance <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
   </div><p class="small muted" style="margin:8px 0 0">Sur monenfant.fr, tape ${esc(cp)} dans la recherche.</p>`;
 }
-/* Prix d'une crèche : barème national de la Caf 2026 (crèches publiques et associatives). Taux d'effort par heure selon les enfants à charge, ressources entre 814,62 € et 8 500 € par mois. Source : Caf, barème PSU 2026 (11/12/2025). */
+/* Prix d'une crèche : barème national de la Caf 2026 (crèches publiques et associatives). Taux d'effort par heure selon les enfants à charge, ressources entre 814,62 € et 8 500 € par mois. Source : Caf, barème PSU 2026 (11/12/2025). Au 1/1/2027 : plancher 821,13 €, plafond et taux d'effort inchangés (caf.fr, documents des Caf 31 et 66, barème 2027 ; tour du 26/12). */
+const PSU_MIN=today>=new Date(2027,0,1)?821.13:814.62;
 const PSU=n=>n>=8?0.000206:n>=4?0.00031:n===3?0.000413:n===2?0.000516:0.000619;
 function crCalc(){
   const A=S.aides, rev=(A.rev===''||A.rev==='ns')?null:+A.rev; if(rev===null)return null;
   const C=Object.assign({h:40,w:45},S.creche||{}), h=+C.h||0, w=Math.min(52,+C.w||0), k=S.nb;
   const kids=(A.kids===''?S.rank:+A.kids||0)+S.nb;
-  const revM=Math.min(8500,Math.max(814.62,rev/12));
+  const revM=Math.min(8500,Math.max(PSU_MIN,rev/12));
   const th=Math.round(revM*PSU(kids)*100)/100;
   const mois=th*h*w/12*k;
   const credit=Math.min(0.5*mois*12,1750*k)/12;
@@ -1296,7 +1306,9 @@ function vGarde(){
       <div class="field" role="group" aria-labelledby="g-type-l"><span id="g-type-l">C'est quoi ?</span>
         <div class="choices" style="grid-template-columns:1fr 1fr">${GT.map(([v,l])=>`<button type="button" id="gt-${v.replace(/\W+/g,'')}" data-gtype="${v}" aria-pressed="${gType===v}" style="min-height:52px">${l}</button>`).join('')}</div></div>
       <label class="field">Son nom<input id="g-name" required placeholder="${gType==='Assistante maternelle'||gType==='Garde à domicile'?'Ex. Sophie Martin':'Ex. Crèche Les Petits Pas'}"></label>
-      <p class="small muted" style="margin:0">On te rappellera de relancer dans 2 semaines.</p>
+      <div class="field" role="group" aria-labelledby="g-sent-l"><span id="g-sent-l">Tu as déjà envoyé ta demande ?</span>
+        <div class="choices" style="grid-template-columns:1fr 1fr"><button type="button" id="gs-oui" data-gsent="1" aria-pressed="${gSent}" style="min-height:52px">Oui</button><button type="button" id="gs-non" data-gsent="0" aria-pressed="${!gSent}" style="min-height:52px">Pas encore</button></div></div>
+      <p class="small muted" style="margin:0">${gSent?'On te rappellera de relancer dans 2 semaines.':'Elle sera notée « À contacter ».'}</p>
       <div class="btns"><button class="btn" type="submit">Ajouter</button><button class="btn ghost" type="button" id="g-cancel" data-gcancel="1">Annuler</button></div>
     </form>`:`<button class="btn ghost wide" type="button" id="g-add" data-gadd="1">+ Ajouter une crèche ou une nounou</button>`;
   if(gView==='nounou')return vNounou();
@@ -1333,7 +1345,7 @@ function payRow(p){
   const [c,l]=payState(p); const got=!!S.received[p.id]; const due=p.d<=today&&!got;
   return `<div class="item ${got?'done':''}"><div class="body">
     <span class="title">${esc(p.t)}</span>
-    <div class="meta"><span class="st ${c}">${l}</span><span>· ${p.org}${c!=='idle'?' · '+fmt(p.d):''}</span></div>${p.d>today&&!got?'':''}
+    <div class="meta"><span class="st ${c}">${l}</span><span>· ${p.org}${c!=='idle'?' · '+fmt(p.d):''}</span>${payAmt(p)?`<span>· ${payAmt(p)}</span>`:''}</div>${p.d>today&&!got?'':''}
     ${!got&&p.d>add(today,3)?`<p class="small muted" style="margin:2px 0 0">Rien à faire d'ici là : le bouton « C'est arrivé » viendra quelques jours avant.</p><div class="btns"><button class="lnk" type="button" id="pr-${p.id}" data-pay="${p.id}" aria-label="Déjà reçu : ${esc(p.t)}">Déjà reçu ?</button></div>`:`<div class="btns" style="margin-top:6px">${got
       ?`<button class="btn ghost sm" type="button" id="pu-${p.id}" data-unpay="${p.id}" aria-label="Annuler : ${esc(p.t)}">Annuler</button>`
       :`<button class="btn ghost sm" type="button" id="pr-${p.id}" data-pay="${p.id}" aria-label="C'est arrivé : ${esc(p.t)}">C'est arrivé</button>${due&&!S.asked[p.id]?`<button class="btn ghost sm" type="button" id="pn-${p.id}" data-ans-no="${p.id}">Pas encore</button>`:''}`}</div>`}
@@ -1941,6 +1953,8 @@ function vRembourse(){
 }
 
 /* ---------- Aide ---------- */
+/* Tour du 26/12 : une réponse visible juste sous l'humeur choisie */
+const MOODMSG={fatigue:"Merci de l'avoir dit. Repose-toi dès que tu peux : le reste peut attendre.",deborde:"Merci de l'avoir dit. La Caf peut t'aider à la maison, et la PMI peut venir chez toi, gratuitement.",triste:"Merci de l'avoir dit. Si ça dure plusieurs jours, parles-en à ta sage-femme, ton médecin ou la PMI."};
 const MOODS=[['bien','Ça va','var(--m-ok)'],['fatigue','Fatiguée','var(--m-tired)'],['deborde','Débordée','var(--m-over)'],['triste','Triste','var(--m-sad)'],['bout','À bout','var(--m-out)']];
 const PH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
 const callRow=(t,num,tel,s)=>`<a class="call" href="tel:${tel}" aria-label="Appeler le ${num}, ${t}"><span class="body"><span class="title" style="font-weight:700">${t}</span><span class="num">${num}</span><span class="small muted">${s}</span></span><span class="callbtn" aria-hidden="true">${PH}</span></a>`;
@@ -1966,7 +1980,6 @@ function vAide(){
   return `<div class="panel">
     ${helpPre&&!isFull()?'<button type="button" class="lnk" id="help-back" data-helpback="1" style="align-self:flex-start">‹ Retour</button>':''}
     ${phero('--c-rose','care','Aide','Tu n\'es pas seule','Des personnes sont là pour t\'écouter et t\'aider.',null)}
-    ${m==='bout'?`<div class="note bad"><b>Tu n'as pas à tenir seule.</b><span>Si tu as des idées noires, appelle le 3114, jour et nuit, gratuit. En danger immédiat : le 15.</span></div>`:''}
     <section class="sect"><span class="label">Urgence</span><div class="list">
       ${callRow('Urgence médicale','15','15','ou 112 depuis un portable')}
       ${callRow('Prévention du suicide','3114','3114','24 h/24, 7 j/7, gratuit')}
@@ -1980,6 +1993,7 @@ function vAide(){
     </div></section>
     <section class="sect"><span class="label">Et toi, comment ça va aujourd'hui ?</span>
       <div class="moods" role="group" aria-label="Mon humeur du jour">${MOODS.map(([id,l,c])=>`<button type="button" id="mood-${id}" data-mood="${id}" aria-pressed="${m===id}"><span class="dot" style="background:${c}"></span>${l}</button>`).join('')}</div>
+      ${m==='bout'?`<div class="note bad" id="mood-note" tabindex="-1"><b>Tu n'as pas à tenir seule.</b><span>Si tu as des idées noires, appelle le 3114, jour et nuit, gratuit. En danger immédiat : le 15.</span><div class="btns"><a class="btn" id="mood-call" href="tel:3114">Appeler le 3114</a></div></div>`:MOODMSG[m]?`<div class="note" id="mood-note" tabindex="-1"><span>${MOODMSG[m]}</span></div>`:''}
       ${heavy>=2&&m!=='bout'?`<div class="note"><b>Plusieurs jours difficiles</b><span>Parles-en cette semaine à ta sage-femme, ton médecin ou la PMI. Après une naissance, c'est fréquent et ça se soigne.</span></div>`:''}
     </section>
     <section class="sect"><span class="label">Près de chez toi</span><div class="list">
@@ -2137,8 +2151,9 @@ view.addEventListener('click',e=>{
   else if(b.dataset.bornwait){if(!bornOpen)S.bornLater=iso(today);bornOpen=false;bornOther=false;save();render();say('D\'accord. On te reposera la question dans 2 jours.')}
   else if(b.dataset.welcomeundo){const u=welcome&&welcome.undo;welcome=null;if(u)u();else render();say('Annulé')}
   else if(b.dataset.welcomeok){welcome=null;render();const h=document.querySelector('#view h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
-  else if(b.dataset.gadd){gAdding=true;render();const i=document.getElementById('g-name');if(i)i.focus()}
+  else if(b.dataset.gadd){gAdding=true;gSent=true;render();const i=document.getElementById('g-name');if(i)i.focus()}
   else if(b.dataset.gcancel){gAdding=false;render()}
+  else if(b.dataset.gsent){gSent=b.dataset.gsent==='1';const v=document.getElementById('g-name').value;render();const i=document.getElementById('g-name');i.value=v;document.getElementById(gSent?'gs-oui':'gs-non').focus()}
   else if(b.dataset.gtype){gType=b.dataset.gtype;const v=document.getElementById('g-name').value;render();const i=document.getElementById('g-name');i.value=v;i.focus()}
   else if(b.dataset.pasencore){S.pasEncore[b.dataset.pasencore]=iso(today);save();render();say('D\'accord, on garde cette démarche');const h=document.querySelector('.focus h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
   else if(b.dataset.done){const id=b.dataset.done;S.done[id]=true;save();render();const n=view.querySelector('[data-done]')||view.querySelector('.focus h3');if(n){if(n.tagName==='H3')n.tabIndex=-1;n.focus({preventScroll:true})}toast('Noté : c\'est fait.',()=>{delete S.done[id];save();render()})}
@@ -2188,7 +2203,7 @@ view.addEventListener('click',e=>{
     else toast(late?"Noté. Pour le réclamer : onglet Argent, puis Mes versements.":"D'accord, il reste dans ta liste. On t'en reparle dans quelques jours.")}
   else if(b.dataset.matedit){matEdit=true;render();const i=document.getElementById('mat-tel');if(i)i.focus()}
   else if(b.dataset.matcancel){matEdit=false;render()}
-  else if(b.dataset.mood){S.mood[iso(today)]=b.dataset.mood;save();render()}
+  else if(b.dataset.mood){S.mood[iso(today)]=b.dataset.mood;save();render();const mn=document.getElementById('mood-note');if(mn){mn.scrollIntoView({block:'center'});mn.focus({preventScroll:true})}}
   else if(b.dataset.nftoggle){
     if(S.notif.on){S.notif.on=false;notifMsg='Rappels coupés.';save();render();return}
     S.notif.on=true;save();
@@ -2208,8 +2223,9 @@ view.addEventListener('submit',e=>{
   if(e.target.id==='gForm'){
     const name=document.getElementById('g-name').value.trim(); if(!name)return;
     /* Tour du 15/12 (2) : une demande notée est un dossier envoyé, la relance dans 2 semaines arrive bien */
-    S.garde.push({id:'g'+Date.now(),name,type:gType,status:'Dossier envoyé',relance:iso(add(today,14))});
-    gAdding=false;save();render();
+    /* Tour du 26/12 : « Pas encore » donne le statut « À contacter » */
+    S.garde.push({id:'g'+Date.now(),name,type:gType,status:gSent?'Dossier envoyé':'À contacter',relance:iso(add(today,14))});
+    gAdding=false;gSent=true;save();render();
   } else if(e.target.id==='onbForm'){
     keepOnb(); let d=onb.dpa;
     if(!d&&!onb.born&&onb.ddr)d=iso(add(parse(onb.ddr),287));
