@@ -493,11 +493,18 @@ html.photo{background:var(--bg)}
 html.photo body{background:transparent}
 #bgph{display:none}
 html.photo #bgph{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none}
-html.photo #bgph::before{content:"";position:absolute;inset:0;background:var(--photo) center/cover no-repeat;filter:saturate(.6) sepia(.15)}
-html.photo #bgph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 15%,transparent),color-mix(in srgb,var(--bg) 40%,transparent) 35%,color-mix(in srgb,var(--bg) 60%,transparent) 75%)}
-html.photo .heroH{background:color-mix(in srgb,var(--banner) 70%,transparent)}
-@media (prefers-color-scheme:dark){html.photo #bgph::before{filter:saturate(.5) sepia(.15) brightness(.55)}}
-:root[data-theme="dark"].photo #bgph::before{filter:saturate(.5) sepia(.15) brightness(.55)}
+html.photo #bgph::before{content:"";position:absolute;inset:env(safe-area-inset-top,0px) 0 0;background:var(--photo) center top/cover no-repeat;filter:saturate(.85)}
+html.photo #bgph::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 88%,transparent)}
+html.photo .lnk,html.photo .more summary{color:var(--accent-ink)}
+html.photo #topbar{box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax)}
+html.photo body.is-home #topbar{box-shadow:0 0 0 100vmax var(--banner)}
+/* Accueil : le haut laisse voir les bébés, le compteur passe juste en dessous sur un fond beige fondu */
+/* Téléphone seulement : sur grand écran la photo reste en fond léger */
+@media (max-width:599px){html.photo.phtop body.is-home #bgph::after{background:linear-gradient(180deg,transparent 0,transparent 230px,color-mix(in srgb,var(--bg) 70%,transparent) 480px)}
+html.photo body.is-home .heroH{padding-top:180px;background:linear-gradient(180deg,transparent 60px,color-mix(in srgb,var(--banner) 90%,transparent) 190px)}}
+html.photo .heroH::before,html.photo body.is-home .heroH::after{display:none}
+@media (prefers-color-scheme:dark){html.photo #bgph::before{filter:saturate(.8) brightness(.7)}}
+:root[data-theme="dark"].photo #bgph::before{filter:saturate(.8) brightness(.7)}
 </style>
 
 <div class="app" id="app">
@@ -1345,7 +1352,7 @@ function vGarde(){
   if(gView==='nounou')return vNounou();
   /* Tour du 12/12 : chercher une place d'abord, noter sa demande ensuite */
   const NEAR=`<section class="card" aria-labelledby="near-t">
-      <h3 id="near-t" class="mo">Près de chez toi</h3>
+      <h3 id="near-t">Près de chez toi</h3>
       <label class="field">Ton code postal<input type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" id="cp" placeholder="Ex. 33000" value="${esc(S.cp||'')}"></label>
       <a class="btn wide" id="mef-go" href="https://monenfant.fr/que-recherchez-vous" target="_blank" rel="noopener">Voir les places libres sur monenfant.fr <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
       <p class="small muted" style="margin:-6px 0 0" id="mef-hint">Le site officiel de la Caf. Les nounous agréées y indiquent elles-mêmes leurs places libres. ${/^\d{5}$/.test(S.cp||'')?'Tape '+esc(S.cp)+' dans la recherche.':'Tape ton code postal dans la recherche.'}</p>
@@ -2087,16 +2094,18 @@ function vReglages(){
   </div>`;
 }
 const VIEWS={rembourse:vRembourse,reglages:vReglages,bonsplans:vBonsPlans,suivi:vSuivi,accueil:vAccueil,demarches:vDemarches,garde:vGarde,argent:vArgent,aide:vAide,manger:vManger};
-/* Tour du 27/12 (2) : la photo ne s'affiche qu'une fois chargée ; si la première adresse échoue, on essaie le lien de téléchargement d'Unsplash */
-const PHOTOS={1:['photo-1618847473137-501eed5f88a7','EODSxO5P5TI'],2:['photo-1744424705158-b1612369bbcb','KO3UD4PDt6Y'],3:['photo-1569974641446-22542de88536','Cbe9I1QDxJo']};
+/* Tour du 27/12 (3) : photos choisies par le fondateur (Unsplash : Olivia Anne Snyder, Liviu Boldis), rangées avec l'app dans photos/. La photo ne s'affiche qu'une fois chargée. Triplés : fond beige, en attendant une photo choisie */
+const PHOTOS={1:['photos/bebe-1.jpg'],2:['photos/jumeaux-panier.jpg']};
 let phKey=null;
-function setPhoto(n){if(phKey===n)return;phKey=n;const k=PHOTOS[n],r=document.documentElement;
-  const tries=['https://images.unsplash.com/'+k[0]+'?w=900&h=1600&fit=crop&crop=entropy&q=65&auto=format','https://unsplash.com/photos/'+k[1]+'/download?w=1080'];let i=0;
-  const t=()=>{if(phKey!==n)return;if(i>=tries.length){r.classList.remove('photo');return}const u=tries[i++],im=new Image();im.onload=()=>{if(phKey!==n)return;if(!document.getElementById('bgph'))document.body.insertAdjacentHTML('afterbegin','<div id="bgph" aria-hidden="true"></div>');r.style.setProperty('--photo','url("'+u+'")');r.classList.add('photo')};im.onerror=t;im.src=u};t()}
+/* En haut de l'accueil la photo est nette ; dès qu'on descend, le voile revient pour garder le texte lisible */
+const phTop=()=>document.documentElement.classList.toggle('phtop',window.scrollY<90);phTop();window.addEventListener('scroll',phTop,{passive:true});
+function setPhoto(n){if(phKey===n)return;phKey=n;const r=document.documentElement;
+  const tries=PHOTOS[n];let i=0;
+  const t=()=>{if(phKey!==n)return;if(i>=tries.length){r.classList.remove('photo');return}const u=tries[i++],im=new Image();im.onload=()=>{if(phKey!==n)return;if(!document.getElementById('bgph'))document.body.insertAdjacentHTML('afterbegin','<div id="bgph" aria-hidden="true"></div>');r.style.setProperty('--photo','url("'+new URL(u,document.baseURI).href+'")');r.classList.add('photo')};im.onerror=t;im.src=u};t()}
 function render(){
   document.documentElement.classList.toggle('big',!!S.big);
   /* Photo de fond selon le nombre de bébés (Unsplash, libres de droits). Seulement sur le site : le prototype n'affiche pas les images externes. */
-  if(window.SEREINE_SITE&&ready())setPhoto(Math.min(3,S.nb||1));else{document.documentElement.classList.remove('photo');phKey=null}
+  if(ready()&&PHOTOS[S.nb||1])setPhoto(S.nb||1);else{document.documentElement.classList.remove('photo');phKey=null}
   tsSync();
   const a=document.activeElement; const inView=!!(a&&a!==document.body&&document.getElementById('view').contains(a)); const fid=inView&&a.id?a.id:null;
   const on=ready(); const rv=on&&needsReview(); const full=on&&!rv;

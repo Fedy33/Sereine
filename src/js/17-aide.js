@@ -101,16 +101,18 @@ function vReglages(){
   </div>`;
 }
 const VIEWS={rembourse:vRembourse,reglages:vReglages,bonsplans:vBonsPlans,suivi:vSuivi,accueil:vAccueil,demarches:vDemarches,garde:vGarde,argent:vArgent,aide:vAide,manger:vManger};
-/* Tour du 27/12 (2) : la photo ne s'affiche qu'une fois chargée ; si la première adresse échoue, on essaie le lien de téléchargement d'Unsplash */
-const PHOTOS={1:['photo-1618847473137-501eed5f88a7','EODSxO5P5TI'],2:['photo-1744424705158-b1612369bbcb','KO3UD4PDt6Y'],3:['photo-1569974641446-22542de88536','Cbe9I1QDxJo']};
+/* Tour du 27/12 (3) : photos choisies par le fondateur (Unsplash : Olivia Anne Snyder, Liviu Boldis), rangées avec l'app dans photos/. La photo ne s'affiche qu'une fois chargée. Triplés : fond beige, en attendant une photo choisie */
+const PHOTOS={1:['photos/bebe-1.jpg'],2:['photos/jumeaux-panier.jpg']};
 let phKey=null;
-function setPhoto(n){if(phKey===n)return;phKey=n;const k=PHOTOS[n],r=document.documentElement;
-  const tries=['https://images.unsplash.com/'+k[0]+'?w=900&h=1600&fit=crop&crop=entropy&q=65&auto=format','https://unsplash.com/photos/'+k[1]+'/download?w=1080'];let i=0;
-  const t=()=>{if(phKey!==n)return;if(i>=tries.length){r.classList.remove('photo');return}const u=tries[i++],im=new Image();im.onload=()=>{if(phKey!==n)return;if(!document.getElementById('bgph'))document.body.insertAdjacentHTML('afterbegin','<div id="bgph" aria-hidden="true"></div>');r.style.setProperty('--photo','url("'+u+'")');r.classList.add('photo')};im.onerror=t;im.src=u};t()}
+/* En haut de l'accueil la photo est nette ; dès qu'on descend, le voile revient pour garder le texte lisible */
+const phTop=()=>document.documentElement.classList.toggle('phtop',window.scrollY<90);phTop();window.addEventListener('scroll',phTop,{passive:true});
+function setPhoto(n){if(phKey===n)return;phKey=n;const r=document.documentElement;
+  const tries=PHOTOS[n];let i=0;
+  const t=()=>{if(phKey!==n)return;if(i>=tries.length){r.classList.remove('photo');return}const u=tries[i++],im=new Image();im.onload=()=>{if(phKey!==n)return;if(!document.getElementById('bgph'))document.body.insertAdjacentHTML('afterbegin','<div id="bgph" aria-hidden="true"></div>');r.style.setProperty('--photo','url("'+new URL(u,document.baseURI).href+'")');r.classList.add('photo')};im.onerror=t;im.src=u};t()}
 function render(){
   document.documentElement.classList.toggle('big',!!S.big);
   /* Photo de fond selon le nombre de bébés (Unsplash, libres de droits). Seulement sur le site : le prototype n'affiche pas les images externes. */
-  if(window.SEREINE_SITE&&ready())setPhoto(Math.min(3,S.nb||1));else{document.documentElement.classList.remove('photo');phKey=null}
+  if(ready()&&PHOTOS[S.nb||1])setPhoto(S.nb||1);else{document.documentElement.classList.remove('photo');phKey=null}
   tsSync();
   const a=document.activeElement; const inView=!!(a&&a!==document.body&&document.getElementById('view').contains(a)); const fid=inView&&a.id?a.id:null;
   const on=ready(); const rv=on&&needsReview(); const full=on&&!rv;

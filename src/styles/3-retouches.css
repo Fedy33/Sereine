@@ -244,8 +244,15 @@ html.photo{background:var(--bg)}
 html.photo body{background:transparent}
 #bgph{display:none}
 html.photo #bgph{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none}
-html.photo #bgph::before{content:"";position:absolute;inset:0;background:var(--photo) center/cover no-repeat;filter:saturate(.6) sepia(.15)}
-html.photo #bgph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 15%,transparent),color-mix(in srgb,var(--bg) 40%,transparent) 35%,color-mix(in srgb,var(--bg) 60%,transparent) 75%)}
-html.photo .heroH{background:color-mix(in srgb,var(--banner) 70%,transparent)}
-@media (prefers-color-scheme:dark){html.photo #bgph::before{filter:saturate(.5) sepia(.15) brightness(.55)}}
-:root[data-theme="dark"].photo #bgph::before{filter:saturate(.5) sepia(.15) brightness(.55)}
+html.photo #bgph::before{content:"";position:absolute;inset:env(safe-area-inset-top,0px) 0 0;background:var(--photo) center top/cover no-repeat;filter:saturate(.85)}
+html.photo #bgph::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 88%,transparent)}
+html.photo .lnk,html.photo .more summary{color:var(--accent-ink)}
+html.photo #topbar{box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax)}
+html.photo body.is-home #topbar{box-shadow:0 0 0 100vmax var(--banner)}
+/* Accueil : le haut laisse voir les bébés, le compteur passe juste en dessous sur un fond beige fondu */
+/* Téléphone seulement : sur grand écran la photo reste en fond léger */
+@media (max-width:599px){html.photo.phtop body.is-home #bgph::after{background:linear-gradient(180deg,transparent 0,transparent 230px,color-mix(in srgb,var(--bg) 70%,transparent) 480px)}
+html.photo body.is-home .heroH{padding-top:180px;background:linear-gradient(180deg,transparent 60px,color-mix(in srgb,var(--banner) 90%,transparent) 190px)}}
+html.photo .heroH::before,html.photo body.is-home .heroH::after{display:none}
+@media (prefers-color-scheme:dark){html.photo #bgph::before{filter:saturate(.8) brightness(.7)}}
+:root[data-theme="dark"].photo #bgph::before{filter:saturate(.8) brightness(.7)}
