@@ -2094,8 +2094,8 @@ function vReglages(){
   </div>`;
 }
 const VIEWS={rembourse:vRembourse,reglages:vReglages,bonsplans:vBonsPlans,suivi:vSuivi,accueil:vAccueil,demarches:vDemarches,garde:vGarde,argent:vArgent,aide:vAide,manger:vManger};
-/* Tour du 27/12 (3) : photos choisies par le fondateur (Unsplash : Olivia Anne Snyder, Liviu Boldis), rangées avec l'app dans photos/. La photo ne s'affiche qu'une fois chargée. Triplés : fond beige, en attendant une photo choisie */
-const PHOTOS={1:['photos/bebe-1.jpg'],2:['photos/jumeaux-panier.jpg']};
+/* Tour du 27/12 (3) : photos choisies par le fondateur (Unsplash : Olivia Anne Snyder, Arabella Futcher), rangées avec l'app dans photos/. La photo ne s'affiche qu'une fois chargée. Triplés : fond beige, en attendant une photo choisie */
+const PHOTOS={1:['photos/bebe-1.jpg'],2:['photos/jumeaux-couverture.jpg']};
 let phKey=null;
 /* En haut de l'accueil la photo est nette ; dès qu'on descend, le voile revient pour garder le texte lisible */
 const phTop=()=>document.documentElement.classList.toggle('phtop',window.scrollY<90);phTop();window.addEventListener('scroll',phTop,{passive:true});
