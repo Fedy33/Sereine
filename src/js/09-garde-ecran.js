@@ -225,7 +225,7 @@ function vGarde(){
   if(gView==='nounou')return vNounou();
   /* Tour du 12/12 : chercher une place d'abord, noter sa demande ensuite */
   const NEAR=`<section class="card" aria-labelledby="near-t">
-      <h3 id="near-t">Près de chez toi</h3>
+      <h3 id="near-t" class="mo">Près de chez toi</h3>
       <label class="field">Ton code postal<input type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" id="cp" placeholder="Ex. 33000" value="${esc(S.cp||'')}"></label>
       <a class="btn wide" id="mef-go" href="https://monenfant.fr/que-recherchez-vous" target="_blank" rel="noopener">Voir les places libres sur monenfant.fr <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
       <p class="small muted" style="margin:-6px 0 0" id="mef-hint">Le site officiel de la Caf. Les nounous agréées y indiquent elles-mêmes leurs places libres. ${/^\d{5}$/.test(S.cp||'')?'Tape '+esc(S.cp)+' dans la recherche.':'Tape ton code postal dans la recherche.'}</p>

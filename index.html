@@ -18,6 +18,7 @@
 <script>window.SEREINE_SITE=true;</script>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head><body>
+<meta name="claude:search" content="Application pour futures et jeunes mamans en France : compte des semaines, démarches à faire, aides et montants, recherche de garde, rappels de versements et numéros d'aide. Interface douce blanc et beige, pensée pour le téléphone, avec jumeaux et triplés. Aussi appelée suivi de grossesse et aides naissance.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
@@ -481,6 +482,22 @@ nav.tabs button[aria-current="page"] .ic,:root[data-theme="dark"] nav.tabs butto
 .item > .body > label.title::after{content:"";position:absolute;inset:0;cursor:pointer}
 .item > .body :is(a,button,summary,select,input,textarea,details){position:relative;z-index:1}
 #onbForm .onb-go{position:sticky;bottom:0;z-index:2;margin:0 -20px;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);box-shadow:0 -10px 14px -12px rgba(46,40,34,.25)}
+
+/* Tour du 27/12 : boutons tous arrondis, titres de partie dans le même style, flèches détachées du texte */
+.btn{border-radius:999px}
+.more>summary.ttl{font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.lnk>span[aria-hidden="true"]:last-child,.more summary>span[aria-hidden="true"]:last-child{margin-inline-start:.25em}
+.helpfoot{margin-top:24px;min-height:52px}
+/* Tour du 27/12 : photo de bébé(s) en fond de l'app (site seulement), sous un voile pour garder le texte lisible */
+html.photo{background:var(--bg)}
+html.photo body{background:transparent}
+#bgph{display:none}
+html.photo #bgph{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none}
+html.photo #bgph::before{content:"";position:absolute;inset:0;background:var(--photo) center/cover no-repeat;filter:saturate(.6) sepia(.15)}
+html.photo #bgph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 45%,transparent),color-mix(in srgb,var(--bg) 72%,transparent) 45%)}
+html.photo .heroH{background:color-mix(in srgb,var(--banner) 86%,transparent)}
+@media (prefers-color-scheme:dark){html.photo #bgph::before{filter:saturate(.5) sepia(.15) brightness(.55)}}
+:root[data-theme="dark"].photo #bgph::before{filter:saturate(.5) sepia(.15) brightness(.55)}
 </style>
 
 <div class="app" id="app">
@@ -716,6 +733,8 @@ function payments(){
   if(EL.ab!==false)for(let k=0;k<3;k++){const d=new Date(B.getFullYear(),B.getMonth()+2+k,5);out.push({id:'p-ab'+k,t:'Allocation de base'+xN()+' · '+d.toLocaleDateString('fr-FR',{month:'long'}),org:'Caf',d,grace:7,kind:'caf'})}
   return out.sort((a,b)=>a.d-b.d);
 }
+/* Tour du 27/12 : un versement en retard passe avant les démarches sur l'accueil, même après « Je verrai plus tard » (une question à la fois, la prime d'abord) */
+function lateAsk(){return payments().filter(p=>!S.received[p.id]&&diff(today,p.d)>p.grace&&!(S.asked[p.id]&&diff(today,parse(S.asked[p.id]))<3)).sort((a,b)=>(b.id==='p-prime')-(a.id==='p-prime')||a.d-b.d)}
 function toAsk(){return payments().filter(p=>!S.received[p.id]&&p.d<=today&&!(S.asked[p.id]&&diff(today,parse(S.asked[p.id]))<3)&&!(S.rvLater&&S.rvLater[p.id]&&diff(today,parse(S.rvLater[p.id]))<7))}
 function payState(p){
   if(S.received[p.id])return ['ok','Reçu'];
@@ -1001,8 +1020,8 @@ function vAccueil(){
   const jobCard=!jobK()&&!S.jobAsk&&!welcome&&!showBorn&&!toAsk().length?`<section class="sect"><div class="focus" id="job-card"><span class="label">Une seule question</span><h3>Tu travailles comment ?</h3>
       <span class="small muted">Tes congés, tes aides et tes démarches en dépendent. Une touche suffit.</span>
       <div class="chips">${JOBS_SHORT.filter(([v])=>jobMore||JOB_MAIN.includes(v)).map(([v,l])=>v?`<button type="button" id="hj-${v}" data-setjob="${v}">${l}</button>`:`<button type="button" id="hj-ns" data-jobskip="1">${l}</button>`).join('')}${jobMore?'':'<button type="button" id="hj-more" data-jobmore="1" aria-expanded="false">Autre…</button>'}</div></div></section>`:'';
-  const asks=toAsk();
-  const askBlock=asks.length?`<section class="sect">${askCard(asks[0])}</section>`:'';
+  const asks=toAsk(); const ask1=asks[0]||(!showBorn?lateAsk()[0]:null);
+  const askBlock=ask1?`<section class="sect">${askCard(ask1)}</section>`:'';
   /* La phrase du haut : combien de choses à faire aujourd'hui */
   const od=todo.filter(s=>diff(s.d,today)<=0).length;
   const nowN=od+asks.length;
@@ -1326,7 +1345,7 @@ function vGarde(){
   if(gView==='nounou')return vNounou();
   /* Tour du 12/12 : chercher une place d'abord, noter sa demande ensuite */
   const NEAR=`<section class="card" aria-labelledby="near-t">
-      <h3 id="near-t">Près de chez toi</h3>
+      <h3 id="near-t" class="mo">Près de chez toi</h3>
       <label class="field">Ton code postal<input type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" id="cp" placeholder="Ex. 33000" value="${esc(S.cp||'')}"></label>
       <a class="btn wide" id="mef-go" href="https://monenfant.fr/que-recherchez-vous" target="_blank" rel="noopener">Voir les places libres sur monenfant.fr <span aria-hidden="true">↗</span><span class="sr"> (nouvel onglet)</span></a>
       <p class="small muted" style="margin:-6px 0 0" id="mef-hint">Le site officiel de la Caf. Les nounous agréées y indiquent elles-mêmes leurs places libres. ${/^\d{5}$/.test(S.cp||'')?'Tape '+esc(S.cp)+' dans la recherche.':'Tape ton code postal dans la recherche.'}</p>
@@ -1418,7 +1437,8 @@ function matCard(brut,c){
   if(j==='micro')return ['Aides de congé maternité (micro-entreprise)','<span class="amt">Jusqu\'à '+eur(AFRM)+' + '+eur(IJF)+' par jour</span><span class="small muted">Le montant dépend de ton revenu : demande-le à ta caisse d\'assurance maladie</span>',"Une allocation de repos, puis des indemnités pour chaque jour d'arrêt.","Il faut avoir payé tes cotisations depuis au moins 6 mois et arrêter au moins 8 semaines, dont 6 après la naissance. Si ton revenu est faible, les montants baissent beaucoup : ta caisse te dira combien tu touches.",['service-public.fr','https://entreprendre.service-public.gouv.fr/vosdroits/F36708'],null];
   if(j==='agri')return ['Remplacement pendant ton congé (MSA)','<span class="amt no">La MSA paie ton remplacement</span><span class="small muted">Sinon, '+eur(IJF_MSA)+' bruts par jour si personne ne peut te remplacer</span>','Pendant ton congé, au moins 8 semaines.',"Demande-le à la MSA au moins 20 jours avant ton arrêt. Le service de remplacement est payé directement. Si tu embauches toi-même, la MSA rembourse le salaire.",['msa.fr','https://www.msa.fr'],null];
   if(j==='sans')return ['Indemnités de congé maternité','<span class="amt no">Pas pour toi, sans emploi</span><span class="small muted">Sauf si ton dernier emploi salarié s\'est arrêté il y a moins de 12 mois</span>','—',"Dans ce cas, choisis « Demandeuse d'emploi » dans ta situation. Si tu touches le RSA, il continue pendant le congé. La prime de naissance et l'allocation de base ne dépendent pas du travail.",['service-public.fr','https://www.service-public.gouv.fr/particuliers/vosdroits/F2265'],null];
-  let a4='<span class="amt">Jusqu\'à environ 104 € par jour</span><span class="small muted">Indique ton salaire brut pour une estimation</span>';
+  /* Tour du 27/12 : le salaire se donne depuis la carte (bouton qui ouvre la case et y met le curseur) */
+  let a4='<span class="amt">Jusqu\'à environ 104 € par jour</span><button type="button" class="lnk" id="brut-go" data-brutgo="1" style="align-self:flex-start;padding:0">Calculer avec mon salaire <span aria-hidden="true">›</span></button>';
   if(brut){const d=Math.min(104.02,Math.max(11.12,Math.min(brut,PSS)*3/91.25*0.79));a4=`<span class="amt">≈ ${eur(d)} par jour</span><span class="small muted">Soit ≈ ${eur0(d*wk*7)} pour tes ${wk} semaines</span>`}
   if(j==='cho')return ['Indemnités de congé maternité',a4,'Tous les 14 jours, pendant ton congé.',"Tu y as droit si tu touches l'allocation chômage, si tu l'as touchée dans les 12 derniers mois, ou si ton dernier emploi salarié s'est arrêté il y a moins de 12 mois. Elles sont calculées sur tes salaires d'avant le chômage. Ton allocation chômage est mise en pause, sans être perdue.",['francetravail.fr','https://www.francetravail.fr/candidat/vos-droits-et-demarches/vos-changements-de-situation/declarer-un-conge-maternite-a-po.html'],null];
   return ['Indemnités de congé maternité',a4,'Tous les 14 jours, pendant ton congé.',"Ton employeur envoie ton attestation de salaire à l'Assurance maladie. Tu n'as rien à demander, mais rappelle-le-lui.",['ameli.fr','https://www.ameli.fr'],null];
@@ -1508,7 +1528,7 @@ function aidesResults(){
     ${tp?tplBox('a-'+tp[0],tp[1],null,null,t):''}
     </div></details>
   </div></div>`;
-  return sum+`<details class="more"${listOpen?' open':''}><summary>${listOpen?'Les aides utiles maintenant':'Toutes les aides et comment les demander ('+R.length+')'}</summary><div class="list">${RT.map(aRow).join('')}</div>${RO.length?`<details class="more"><summary>Voir les ${RO.length} autres aides</summary><div class="list">${RO.map(aRow).join('')}</div></details>`:''}</details>`;
+  return sum+`<details class="more"${listOpen?' open':''}><summary class="ttl">${listOpen?'Les aides utiles maintenant':'Toutes les aides et comment les demander ('+R.length+')'}</summary><div class="list">${RT.map(aRow).join('')}</div>${RO.length?`<details class="more"><summary>Voir les ${RO.length} autres aides</summary><div class="list">${RO.map(aRow).join('')}</div></details>`:''}</details>`;
 }
 let aT=0;
 function toAides(){if(!S.aides.sit||S.aides.rev==='')return;setTimeout(()=>{const r=document.getElementById('a-res');if(r){r.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});say('Tes aides sont affichées en haut')}},120)}
@@ -2067,8 +2087,11 @@ function vReglages(){
   </div>`;
 }
 const VIEWS={rembourse:vRembourse,reglages:vReglages,bonsplans:vBonsPlans,suivi:vSuivi,accueil:vAccueil,demarches:vDemarches,garde:vGarde,argent:vArgent,aide:vAide,manger:vManger};
+const PHOTOS={1:'photo-1618847473137-501eed5f88a7',2:'photo-1744424705158-b1612369bbcb',3:'photo-1569974641446-22542de88536'};
 function render(){
   document.documentElement.classList.toggle('big',!!S.big);
+  /* Photo de fond selon le nombre de bébés (Unsplash, libres de droits). Seulement sur le site : le prototype n'affiche pas les images externes. */
+  {const ph=window.SEREINE_SITE&&ready()?PHOTOS[Math.min(3,S.nb||1)]:null;document.documentElement.classList.toggle('photo',!!ph);if(ph&&!document.getElementById('bgph'))document.body.insertAdjacentHTML('afterbegin','<div id="bgph" aria-hidden="true"></div>');if(ph)document.documentElement.style.setProperty('--photo','url("https://images.unsplash.com/'+ph+'?w=900&h=1600&fit=crop&crop=entropy&q=65&auto=format")')}
   tsSync();
   const a=document.activeElement; const inView=!!(a&&a!==document.body&&document.getElementById('view').contains(a)); const fid=inView&&a.id?a.id:null;
   const on=ready(); const rv=on&&needsReview(); const full=on&&!rv;
@@ -2081,6 +2104,8 @@ function render(){
   const srT={reglages:'Mes réglages',aide:'Aide et numéros d\'urgence',suivi:'Mon suivi',rembourse:'Ce qui est remboursé',bonsplans:'Bons plans'};
   document.getElementById('view').innerHTML=helpPre&&!full?'<h1 class="sr">'+srT.aide+'</h1>'+vAide():!on?vOnboarding():rv?vReview():(tab!=='accueil'&&tab!=='aide'&&tab!=='suivi'&&tab!=='rembourse'&&tab!=='bonsplans'&&tab!=='reglages'?`<h1 class="sr">${(TABS.find(x=>x[0]===tab)||[])[1]||''}</h1>`:srT[tab]?`<h1 class="sr">${srT[tab]}</h1>`:'')+VIEWS[tab]();
   if(full)renderTabs();
+  /* Tour du 27/12 : « Besoin d'aide ? » en bas de chaque écran, à portée du pouce (le bouton du haut reste) */
+  if(full&&tab!=='aide')document.getElementById('view').insertAdjacentHTML('beforeend','<button type="button" class="btn ghost wide helpfoot" id="helpFoot" data-go="aide"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4h3l1.5 4-2 1.2a10 10 0 0 0 5.8 5.8L16 13l4 1.5v3A2 2 0 0 1 18 19.5 15.5 15.5 0 0 1 4.5 6 2 2 0 0 1 6.5 4z"/></svg>Besoin d\'aide ? Numéros utiles</button>');
   /* Tour du 15/12 : un seul bouton Aide, celui du haut (toujours visible). La bulle du bas cachait du contenu. */document.getElementById('fabHelp').hidden=true;
   if(full&&tab==='garde'&&gView==='find')fillNear();
   if(fid||inView){const el=fid&&document.getElementById(fid);if(el)el.focus({preventScroll:true});else{const h=document.querySelector('#view h1,#view h2,#view h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
@@ -2172,6 +2197,7 @@ view.addEventListener('click',e=>{
   else if(b.dataset.sf){stepFilter=b.dataset.sf;stepMore=false;render()}
   else if(b.dataset.stmore){stepMore=true;render();const h=document.querySelector('#view h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
   else if(b.dataset.av){argView=b.dataset.av;render()}
+  else if(b.dataset.brutgo){aCalc=true;render();const d=document.getElementById('a-brut');if(d){const det=d.closest('details');if(det)det.open=true;d.scrollIntoView({behavior:'auto',block:'center'});d.focus({preventScroll:true})}say('Tape ton salaire brut par mois')}
   else if(b.dataset.acalc){aCalc=true;render();const f=document.getElementById('as-couple2');if(f)f.focus({preventScroll:false});say('Deux questions : ta situation, puis tes revenus')}
   else if(b.dataset.asit){S.aides.sit=b.dataset.asit;save();view.querySelectorAll('[data-asit]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.asit===S.aides.sit)));updAides();say('Situation enregistrée');toAides()}
   else if(b.dataset.scroll){const el=document.getElementById(b.dataset.scroll);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});if(b.dataset.scroll==='a-res')say('Tes aides sont affichées en haut')}}
@@ -2325,6 +2351,7 @@ notifyDue();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifyDue()});
 })();
 </script>
+
 
 
 

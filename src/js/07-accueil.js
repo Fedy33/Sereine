@@ -61,8 +61,8 @@ function vAccueil(){
   const jobCard=!jobK()&&!S.jobAsk&&!welcome&&!showBorn&&!toAsk().length?`<section class="sect"><div class="focus" id="job-card"><span class="label">Une seule question</span><h3>Tu travailles comment ?</h3>
       <span class="small muted">Tes congés, tes aides et tes démarches en dépendent. Une touche suffit.</span>
       <div class="chips">${JOBS_SHORT.filter(([v])=>jobMore||JOB_MAIN.includes(v)).map(([v,l])=>v?`<button type="button" id="hj-${v}" data-setjob="${v}">${l}</button>`:`<button type="button" id="hj-ns" data-jobskip="1">${l}</button>`).join('')}${jobMore?'':'<button type="button" id="hj-more" data-jobmore="1" aria-expanded="false">Autre…</button>'}</div></div></section>`:'';
-  const asks=toAsk();
-  const askBlock=asks.length?`<section class="sect">${askCard(asks[0])}</section>`:'';
+  const asks=toAsk(); const ask1=asks[0]||(!showBorn?lateAsk()[0]:null);
+  const askBlock=ask1?`<section class="sect">${askCard(ask1)}</section>`:'';
   /* La phrase du haut : combien de choses à faire aujourd'hui */
   const od=todo.filter(s=>diff(s.d,today)<=0).length;
   const nowN=od+asks.length;

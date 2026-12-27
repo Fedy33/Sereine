@@ -233,3 +233,19 @@ nav.tabs button[aria-current="page"] .ic,:root[data-theme="dark"] nav.tabs butto
 .item > .body > label.title::after{content:"";position:absolute;inset:0;cursor:pointer}
 .item > .body :is(a,button,summary,select,input,textarea,details){position:relative;z-index:1}
 #onbForm .onb-go{position:sticky;bottom:0;z-index:2;margin:0 -20px;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);box-shadow:0 -10px 14px -12px rgba(46,40,34,.25)}
+
+/* Tour du 27/12 : boutons tous arrondis, titres de partie dans le même style, flèches détachées du texte */
+.btn{border-radius:999px}
+.more>summary.ttl{font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.lnk>span[aria-hidden="true"]:last-child,.more summary>span[aria-hidden="true"]:last-child{margin-inline-start:.25em}
+.helpfoot{margin-top:24px;min-height:52px}
+/* Tour du 27/12 : photo de bébé(s) en fond de l'app (site seulement), sous un voile pour garder le texte lisible */
+html.photo{background:var(--bg)}
+html.photo body{background:transparent}
+#bgph{display:none}
+html.photo #bgph{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none}
+html.photo #bgph::before{content:"";position:absolute;inset:0;background:var(--photo) center/cover no-repeat;filter:saturate(.6) sepia(.15)}
+html.photo #bgph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 45%,transparent),color-mix(in srgb,var(--bg) 72%,transparent) 45%)}
+html.photo .heroH{background:color-mix(in srgb,var(--banner) 86%,transparent)}
+@media (prefers-color-scheme:dark){html.photo #bgph::before{filter:saturate(.5) sepia(.15) brightness(.55)}}
+:root[data-theme="dark"].photo #bgph::before{filter:saturate(.5) sepia(.15) brightness(.55)}

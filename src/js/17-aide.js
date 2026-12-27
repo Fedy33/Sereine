@@ -101,8 +101,11 @@ function vReglages(){
   </div>`;
 }
 const VIEWS={rembourse:vRembourse,reglages:vReglages,bonsplans:vBonsPlans,suivi:vSuivi,accueil:vAccueil,demarches:vDemarches,garde:vGarde,argent:vArgent,aide:vAide,manger:vManger};
+const PHOTOS={1:'photo-1618847473137-501eed5f88a7',2:'photo-1744424705158-b1612369bbcb',3:'photo-1569974641446-22542de88536'};
 function render(){
   document.documentElement.classList.toggle('big',!!S.big);
+  /* Photo de fond selon le nombre de bébés (Unsplash, libres de droits). Seulement sur le site : le prototype n'affiche pas les images externes. */
+  {const ph=window.SEREINE_SITE&&ready()?PHOTOS[Math.min(3,S.nb||1)]:null;document.documentElement.classList.toggle('photo',!!ph);if(ph&&!document.getElementById('bgph'))document.body.insertAdjacentHTML('afterbegin','<div id="bgph" aria-hidden="true"></div>');if(ph)document.documentElement.style.setProperty('--photo','url("https://images.unsplash.com/'+ph+'?w=900&h=1600&fit=crop&crop=entropy&q=65&auto=format")')}
   tsSync();
   const a=document.activeElement; const inView=!!(a&&a!==document.body&&document.getElementById('view').contains(a)); const fid=inView&&a.id?a.id:null;
   const on=ready(); const rv=on&&needsReview(); const full=on&&!rv;
@@ -115,6 +118,8 @@ function render(){
   const srT={reglages:'Mes réglages',aide:'Aide et numéros d\'urgence',suivi:'Mon suivi',rembourse:'Ce qui est remboursé',bonsplans:'Bons plans'};
   document.getElementById('view').innerHTML=helpPre&&!full?'<h1 class="sr">'+srT.aide+'</h1>'+vAide():!on?vOnboarding():rv?vReview():(tab!=='accueil'&&tab!=='aide'&&tab!=='suivi'&&tab!=='rembourse'&&tab!=='bonsplans'&&tab!=='reglages'?`<h1 class="sr">${(TABS.find(x=>x[0]===tab)||[])[1]||''}</h1>`:srT[tab]?`<h1 class="sr">${srT[tab]}</h1>`:'')+VIEWS[tab]();
   if(full)renderTabs();
+  /* Tour du 27/12 : « Besoin d'aide ? » en bas de chaque écran, à portée du pouce (le bouton du haut reste) */
+  if(full&&tab!=='aide')document.getElementById('view').insertAdjacentHTML('beforeend','<button type="button" class="btn ghost wide helpfoot" id="helpFoot" data-go="aide"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4h3l1.5 4-2 1.2a10 10 0 0 0 5.8 5.8L16 13l4 1.5v3A2 2 0 0 1 18 19.5 15.5 15.5 0 0 1 4.5 6 2 2 0 0 1 6.5 4z"/></svg>Besoin d\'aide ? Numéros utiles</button>');
   /* Tour du 15/12 : un seul bouton Aide, celui du haut (toujours visible). La bulle du bas cachait du contenu. */document.getElementById('fabHelp').hidden=true;
   if(full&&tab==='garde'&&gView==='find')fillNear();
   if(fid||inView){const el=fid&&document.getElementById(fid);if(el)el.focus({preventScroll:true});else{const h=document.querySelector('#view h1,#view h2,#view h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}

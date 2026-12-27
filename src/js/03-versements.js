@@ -11,6 +11,8 @@ function payments(){
   if(EL.ab!==false)for(let k=0;k<3;k++){const d=new Date(B.getFullYear(),B.getMonth()+2+k,5);out.push({id:'p-ab'+k,t:'Allocation de base'+xN()+' · '+d.toLocaleDateString('fr-FR',{month:'long'}),org:'Caf',d,grace:7,kind:'caf'})}
   return out.sort((a,b)=>a.d-b.d);
 }
+/* Tour du 27/12 : un versement en retard passe avant les démarches sur l'accueil, même après « Je verrai plus tard » (une question à la fois, la prime d'abord) */
+function lateAsk(){return payments().filter(p=>!S.received[p.id]&&diff(today,p.d)>p.grace&&!(S.asked[p.id]&&diff(today,parse(S.asked[p.id]))<3)).sort((a,b)=>(b.id==='p-prime')-(a.id==='p-prime')||a.d-b.d)}
 function toAsk(){return payments().filter(p=>!S.received[p.id]&&p.d<=today&&!(S.asked[p.id]&&diff(today,parse(S.asked[p.id]))<3)&&!(S.rvLater&&S.rvLater[p.id]&&diff(today,parse(S.rvLater[p.id]))<7))}
 function payState(p){
   if(S.received[p.id])return ['ok','Reçu'];
