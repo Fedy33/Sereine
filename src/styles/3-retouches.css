@@ -245,7 +245,7 @@ html.photo body{background:transparent}
 #bgph{display:none}
 html.photo #bgph{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none}
 html.photo #bgph::before{content:"";position:absolute;inset:0;background:var(--photo) center/cover no-repeat;filter:saturate(.6) sepia(.15)}
-html.photo #bgph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 45%,transparent),color-mix(in srgb,var(--bg) 72%,transparent) 45%)}
-html.photo .heroH{background:color-mix(in srgb,var(--banner) 86%,transparent)}
+html.photo #bgph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 15%,transparent),color-mix(in srgb,var(--bg) 40%,transparent) 35%,color-mix(in srgb,var(--bg) 60%,transparent) 75%)}
+html.photo .heroH{background:color-mix(in srgb,var(--banner) 70%,transparent)}
 @media (prefers-color-scheme:dark){html.photo #bgph::before{filter:saturate(.5) sepia(.15) brightness(.55)}}
 :root[data-theme="dark"].photo #bgph::before{filter:saturate(.5) sepia(.15) brightness(.55)}
