@@ -529,12 +529,14 @@ html.photo .heroH::before,html.photo body.is-home .heroH::after{display:none}
     <p class="muted small" style="margin:0">Tout le calendrier se calcule à partir de ces informations. Elles restent sur ton téléphone.</p>
     <label class="field" id="f-dpa-l"><span id="f-dpa-t">Date prévue d'accouchement</span>
       <input type="date" id="f-dpa" required></label>
+    <div class="field" role="group" aria-labelledby="f-m-l" id="f-m-g"><span id="f-m-l">Tu ne connais pas ta date ? Touche ton mois de grossesse</span>
+      <div class="choices" style="grid-template-columns:repeat(5,1fr)"><button type="button" id="f-m-1" data-fm="1" aria-pressed="false" aria-label="1er mois" style="min-height:48px">1</button><button type="button" id="f-m-2" data-fm="2" aria-pressed="false" aria-label="2e mois" style="min-height:48px">2</button><button type="button" id="f-m-3" data-fm="3" aria-pressed="false" aria-label="3e mois" style="min-height:48px">3</button><button type="button" id="f-m-4" data-fm="4" aria-pressed="false" aria-label="4e mois" style="min-height:48px">4</button><button type="button" id="f-m-5" data-fm="5" aria-pressed="false" aria-label="5e mois" style="min-height:48px">5</button><button type="button" id="f-m-6" data-fm="6" aria-pressed="false" aria-label="6e mois" style="min-height:48px">6</button><button type="button" id="f-m-7" data-fm="7" aria-pressed="false" aria-label="7e mois" style="min-height:48px">7</button><button type="button" id="f-m-8" data-fm="8" aria-pressed="false" aria-label="8e mois" style="min-height:48px">8</button><button type="button" id="f-m-9" data-fm="9" aria-pressed="false" aria-label="9e mois" style="min-height:48px">9</button></div></div>
     <label class="field" id="f-sa-l">Tu en es à combien de semaines ?
       <input type="number" inputmode="numeric" id="f-sa" min="3" max="42" step="1">
       <span class="hint">Le chiffre noté sur ton échographie, ou donné par ta sage-femme. La date prévue se met à jour toute seule.</span>
       <span class="small" id="f-sa-h" aria-live="polite" style="font-weight:700;color:var(--accent-ink)"></span></label>
-    <label class="field">Bébés attendus
-      <select id="f-nb"><option value="1">1 bébé</option><option value="2">Jumeaux</option><option value="3">Triplés ou plus</option></select></label>
+    <div class="field" role="group" aria-labelledby="f-nb-l"><span id="f-nb-l">Bébés attendus</span><input type="hidden" id="f-nb" value="1">
+      <div class="choices"><button type="button" id="f-nb-1" data-fnb="1" aria-pressed="false">1 bébé</button><button type="button" id="f-nb-2" data-fnb="2" aria-pressed="false">Jumeaux</button><button type="button" id="f-nb-3" data-fnb="3" aria-pressed="false">Triplés ou plus</button></div></div>
     <div class="field" role="group" aria-labelledby="f-ts-l"><span id="f-ts-l">Taille du texte</span>
       <div class="choices seg" style="grid-template-columns:1fr 1fr"><button type="button" id="f-ts-n" data-tsize="0" aria-pressed="true">Normal</button><button type="button" id="f-ts-g" data-tsize="1" aria-pressed="false">Plus grand</button></div></div>
     <div class="btns two">
@@ -899,7 +901,7 @@ const ICONS={
   care:sv('<path d="M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z"/>'),
   gift:sv('<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3.5 9h17M12 9v11M12 9c-1.5-3.5-5.5-4-5.5-1.5S10 9 12 9zm0 0c1.5-3.5 5.5-4 5.5-1.5S14 9 12 9z"/>')
 };
-const TABS=[['accueil','Accueil','home'],['demarches','Démarches','steps'],['garde','Garde','garde'],['argent','Argent','money'],['manger','Je peux ?','plate']];
+const TABS=[['accueil','Accueil','home'],['demarches','Démarches','steps'],['garde','Garde','garde'],['argent','Argent','money'],['manger','Manger ?','plate']];
 let tab=(location.hash||'').slice(1); if(tab==='soutien')tab='aide'; if(!TABS.some(t=>t[0]===tab)&&tab!=='aide'&&tab!=='suivi'&&tab!=='rembourse'&&tab!=='bonsplans'&&tab!=='reglages')tab='accueil';
 let stepFilter='todo', stepMore=false;
 
@@ -910,7 +912,7 @@ function renderTabs(){
   const badges={accueil:toAsk().length,demarches:dueSteps,argent:latePay,garde:relanceDue().length};
   const soft={accueil:1,garde:1,demarches:lateSteps?0:1};
   document.getElementById('tabs').innerHTML=TABS.map(([id,lab,ic])=>
-    `<button type="button" id="tab-${id}" data-tab="${id}" ${tab===id?'aria-current="page"':''}><span class="ic">${ICONS[ic]}${badges[id]?`<span class="pip${soft[id]?' soft':''}"></span>`:''}</span><span class="tlab">${lab}</span>${id==='manger'?'<span class="sr">, manger ou utiliser pendant la grossesse</span>':''}${badges[id]?`<span class="sr"> (${badges[id]} à voir)</span>`:''}</button>`).join('');
+    `<button type="button" id="tab-${id}" data-tab="${id}" ${tab===id?'aria-current="page"':''}><span class="ic">${ICONS[ic]}${badges[id]?`<span class="pip${soft[id]?' soft':''}"></span>`:''}</span><span class="tlab">${lab}</span>${id==='manger'?'<span class="sr"> : ce que je peux manger ou utiliser enceinte</span>':''}${badges[id]?`<span class="sr"> (${badges[id]} à voir)</span>`:''}</button>`).join('');
 }
 /* Tour du 26/12 (2) : le geste Retour du téléphone revient à l'écran d'avant au lieu de quitter l'app */
 const SUBT=['aide','suivi','rembourse','bonsplans','reglages'];
@@ -1050,7 +1052,7 @@ function vAccueil(){
     ['demarches','steps','Démarches',!todo.length?'Tout est fait':(od?od+' à faire maintenant. ':'')+'Prochaine : '+first.t,lateSteps?'late':od?'soon':''],
     ['argent','money','Argent',latePay?pl(latePay,'versement')+' en retard':pend?(pend>1?pend+' versements à vérifier':"1 versement : c'est arrivé ?"):nextP?'Prochain : vers le '+fmt(nextP.d):'Aucun versement prévu',latePay?'late':pend?'soon':''],
     ['garde','garde','Garde',nc?'Nounou en congé le '+fmt(parse(nc.from)):rel?pl(rel,'relance')+' à faire':acc?'Une place est obtenue':act===0?'Aucune garde suivie':act+' garde'+(act>1?'s':'')+' suivie'+(act>1?'s':''),nc||rel?'soon':''],
-    ['manger','plate','Je peux ?','Manger, beauté : oui ou non ?',''],
+    ['manger','plate','Manger ?','Manger, beauté : oui ou non ?',''],
     ['bonsplans','gift','Bons plans','Échantillons, coffrets et bons de réduction gratuits','']
   ];
   const TBG={demarches:'--surface',argent:'--surface',garde:'--surface',manger:'--surface',bonsplans:'--accent-soft'};
@@ -1062,8 +1064,8 @@ function vAccueil(){
     <section class="sect" style="gap:8px" aria-label="${born?'Ton bébé':'Ta grossesse'}">
       <div class="heroH">${ring(pct,rN,rL)}<div class="txt"><span class="label">${pill}</span><h1>${big}</h1>${born?`<span class="muted small">${sub}</span>`:`<span class="sr">${sub}</span>${cgl?`<span class="muted small">${cgl}</span>`:''}`}${!born?'<button type="button" class="lnk" id="suivi-open" data-go="suivi" style="align-self:flex-start;padding:0">Voir mon suivi ›</button>':''}${earlyBorn&&!showBorn?`<button type="button" class="lnk" id="born-open" data-bornopen="1" style="align-self:flex-start;padding:0">${S.nb>=2?'Bébés déjà nés ?':'Bébé déjà né ?'} ›</button>`:''}</div></div>
     </section>
-    ${bornAsk}${askBlock}${first?focus:''}
-    ${welcome?`<section class="sect"><div class="note" role="status" id="welcome-note"><span>${esc(welcome.t)}</span><div class="btns"><button class="lnk" type="button" id="welcome-undo" data-welcomeundo="1">Annuler</button><button class="lnk" type="button" id="welcome-ok" data-welcomeok="1">D'accord</button></div></div></section>`:''}${jobCard}
+    ${bornAsk}${askBlock}${first?(ask1?focus.replace(/<span class="label">[^<]*<\/span>/,'<span class="label">Ensuite</span>'):focus):''}
+    ${welcome&&!ask1?`<section class="sect"><div class="note" role="status" id="welcome-note"><span>${esc(welcome.t)}</span><div class="btns"><button class="lnk" type="button" id="welcome-undo" data-welcomeundo="1">${esc(welcome.undoL||'Annuler')}</button><button class="lnk" type="button" id="welcome-ok" data-welcomeok="1">D'accord</button></div></div></section>`:''}${jobCard}
     ${tiles}${csnCard}<button type="button" class="newrow" id="remb-see" data-go="rembourse"><span class="wt"><b>Ce qui est remboursé</b><span>Sage-femme, échographies, préparation, après la naissance</span></span><span class="chev muted" aria-hidden="true">›</span></button>${bigBtn('h-big')}</div>`;
 }
 
@@ -1866,12 +1868,12 @@ function vManger(){
   return `<div class="panel">
     ${phero('--c-rose','plate','Au quotidien','Je peux manger ou utiliser ça ?','Tape un aliment, un plat ou un produit de beauté. Réponses tirées des conseils officiels de Santé publique France et de l\'Assurance Maladie.',null)}
     <label class="sr" for="food-q">Aliment, plat ou produit de beauté</label>
-    <input type="search" class="fq" id="food-q" placeholder="Ex. sushi, café, coloration" autocomplete="off" enterkeyhint="search" value="${esc(foodQ)}">
+    <input type="search" class="fq" id="food-q" placeholder="Ex. sushi, café…" autocomplete="off" enterkeyhint="search" value="${esc(foodQ)}">
+    <button type="button" class="btn ghost wide" id="bc-scan" data-bcscan="1">Scanner un produit du magasin</button>
     <div class="fres" id="food-res" aria-live="polite">${foodResHTML()}</div>
     <section class="card" aria-labelledby="bc-t" style="gap:12px">
       <h3 id="bc-t">Un aliment du magasin ?</h3>
       <p class="small muted" style="margin:0">Vise son code-barres avec la caméra : l'app lit ses ingrédients et te signale ceux à éviter.</p>
-      <button type="button" class="btn wide" id="bc-scan" data-bcscan="1">Scanner le code-barres</button>
       <button type="button" class="lnk" id="bc-snap" data-bcphoto="1" style="align-self:center">Ou prendre une photo</button><input type="file" accept="image/*" capture="environment" id="bc-photo" class="photo-in" tabindex="-1" aria-hidden="true">
       <div class="grid2" style="align-items:end;grid-template-columns:minmax(0,1fr) auto"><label class="field">Ou tape ses chiffres<input type="text" inputmode="numeric" id="bc-code" autocomplete="off" placeholder="Ex. 3017620422003"></label><button type="button" class="btn ghost" id="bc-go" data-bcgo="1">Chercher</button></div>
       <div class="fres" id="bc-res" aria-live="polite">${bcHTML}</div>
@@ -2291,14 +2293,14 @@ view.addEventListener('submit',e=>{
     const ob=document.getElementById('o-birth');
     onb.err=false; S.dpa=d; S.nb=onb.nb; S.rank=+document.getElementById('o-rank').value; S.job=onb.job||''; S.birth=onb.born?d:(ob&&ob.value||''); if(saOk)S.saRef={w:saV,on:iso(today)}; else delete S.saRef;
     /* Tour du 15/12 : plus de questionnaire au démarrage. Les démarches passées depuis plus de 4 semaines (ou de grossesse, bébé déjà né) sont cochées pour elle, avec « Annuler ». */
-    autoG=[]; {const lim=add(today,-28);steps().filter(s=>!stillOpen(s)&&!S.done[s.id]&&((onb.born&&s.ph==='g'&&s.d<parse(d))||s.d<lim)).forEach(s=>{S.done[s.id]=true;autoG.push(s.id)})}
+    autoG=[]; {const lim=add(today,-28);/* Tour du 27/12 (3) : la crèche (et, pendant la grossesse, la Caf et l'entretien prénatal) ne sont jamais cochées à sa place */const keepOpen=s=>s.id==='creche'||(!onb.born&&(s.id==='caf'||s.id==='epp'));steps().filter(s=>!stillOpen(s)&&!keepOpen(s)&&!S.done[s.id]&&((onb.born&&s.ph==='g'&&s.d<parse(d))||s.d<lim)).forEach(s=>{S.done[s.id]=true;autoG.push(s.id)})}
     /* Tour du 21/12 : les anciens versements ne sont plus notés reçus à sa place : on lui demande (écran « Qu'as-tu déjà fait ? » ou carte « C'est arrivé ? ») */
     const autoP=[];
     /* Seuls les versements récents peuvent encore être demandés (s'il y en a plus de 2) */
     S.rvSeen={}; rvOpen=false; rvPayOnly=true; S.reviewed=newPays().length<=2; save(); tab='accueil'; render(); window.scrollTo(0,0);
     {const A=S.reviewed?autoG.slice():[]; if(S.reviewed)autoG=[]; const pl=(n,w)=>n+' '+w+(n>1?'s':'');
      const parts=[]; if(A.length)parts.push(pl(A.length,'démarche')+' déjà passée'+(A.length>1?'s':'')); if(autoP.length)parts.push(autoP.length>1?autoP.length+' anciens versements notés reçus':'1 ancien versement noté reçu');
-     if(parts.length){welcome={t:'On a coché pour toi '+parts.join(' et ')+'.',undo:()=>{A.forEach(id=>{delete S.done[id]});autoP.forEach(id=>{delete S.received[id]});save();render()}};render();window.scrollTo(0,0)}}
+     if(parts.length){const nm=A.map(id=>steps().find(x=>x.id===id)).filter(Boolean).map(x=>x.t);const lst=nm.length>4?nm.slice(0,3).join(', ')+' et '+(nm.length-3)+' autres':nm.join(', ');welcome={undoL:A.length>1?'Je ne les ai pas faites':'Je ne l\'ai pas faite',t:A.length?'On a coché pour toi : '+lst+'.'+(autoP.length?' '+parts.slice(1).join(''):''):'On a coché pour toi '+parts.join(' et ')+'.',undo:()=>{A.forEach(id=>{delete S.done[id]});autoP.forEach(id=>{delete S.received[id]});save();render()}};render();window.scrollTo(0,0)}}
   } else if(e.target.id==='matForm'){
     const tel=document.getElementById('mat-tel').value.trim(), name=document.getElementById('mat-name').value.trim();
     if(!telOk(tel)){document.getElementById('mat-msg').textContent='Indique un numéro à 10 chiffres.';document.getElementById('mat-tel').focus();return}
@@ -2321,19 +2323,24 @@ view.addEventListener('submit',e=>{
 /* ---------- Mes dates ---------- */
 const sheet=document.getElementById('settings');
 const opener=document.getElementById('openSettings');
-function openSettings(){document.getElementById('f-nb').value=String(S.nb);document.getElementById('f-rank').value=String(S.rank);document.getElementById('f-dpa').value=S.dpa;document.getElementById('f-birth').value=S.birth||'';document.getElementById('f-job').innerHTML=jobOpts(jobK());document.getElementById('f-job2').innerHTML=jobOpts2(job2K());document.getElementById('f-sa-l').hidden=!!S.birth;document.getElementById('f-sa').value=S.birth?'':String(saNow());document.getElementById('f-sa').dataset.was=document.getElementById('f-sa').value;delete document.getElementById('f-sa').dataset.auto;document.getElementById('f-sa-h').textContent='';document.getElementById('resetMsg').textContent='';document.getElementById('f-more').open=false;setBornLayout(!!S.birth);if(sheet.hidden){try{history.pushState({sheet:1},'',location.href)}catch(_){}}sheet.hidden=false;document.getElementById('app').inert=true;document.getElementById('tabbar').inert=true;document.getElementById('settingsTitle').focus()}
+function openSettings(){document.getElementById('f-nb').value=String(S.nb);document.getElementById('f-rank').value=String(S.rank);document.getElementById('f-dpa').value=S.dpa;document.getElementById('f-birth').value=S.birth||'';document.getElementById('f-job').innerHTML=jobOpts(jobK());document.getElementById('f-job2').innerHTML=jobOpts2(job2K());document.getElementById('f-sa-l').hidden=!!S.birth;document.getElementById('f-m-g').hidden=!!S.birth;fnbSync();fmSync(0);document.getElementById('f-sa').value=S.birth?'':String(saNow());document.getElementById('f-sa').dataset.was=document.getElementById('f-sa').value;delete document.getElementById('f-sa').dataset.auto;document.getElementById('f-sa-h').textContent='';document.getElementById('resetMsg').textContent='';document.getElementById('f-more').open=false;setBornLayout(!!S.birth);if(sheet.hidden){try{history.pushState({sheet:1},'',location.href)}catch(_){}}sheet.hidden=false;document.getElementById('app').inert=true;document.getElementById('tabbar').inert=true;document.getElementById('settingsTitle').focus()}
 /* Bébé né : sa date de naissance passe en premier, la date prévue va dans « Plus de précisions » (tour du 3/12) */
 function setBornLayout(born){const a=document.getElementById('f-dpa-l'),b=document.getElementById('f-birth-l');if((sheet.dataset.born==='1')!==born){const pa=a.parentNode,na=a.nextSibling;b.parentNode.insertBefore(a,b);pa.insertBefore(b,na);sheet.dataset.born=born?'1':''}
   document.getElementById('f-birth-t').textContent=born?'Date de naissance de ton bébé':'Ton bébé est déjà né ? Sa date de naissance';document.getElementById('f-dpa-t').textContent=born?'Date prévue d\'accouchement (au départ)':'Date prévue d\'accouchement'}
 function closeSettings(fromPop){if(sheet.hidden)return;sheet.hidden=true;if(fromPop!==true&&history.state&&history.state.sheet){pendingBack=true;try{history.back()}catch(_){pendingBack=false}setTimeout(endBack,500)}document.getElementById('app').inert=false;document.getElementById('tabbar').inert=false;resetArmed=false;document.getElementById('resetAll').textContent='Tout effacer';if(!opener.hidden)opener.focus()}
 opener.addEventListener('click',openSettings);
 const tsSync=()=>document.querySelectorAll('#settingsForm [data-tsize]').forEach(x=>x.setAttribute('aria-pressed',String((x.dataset.tsize==='1')===!!S.big)));
+/* Tour du 27/12 (3) : « Mes dates » comme au premier lancement (bébés et mois en une touche) */
+function fnbSync(){const v=document.getElementById('f-nb').value;document.querySelectorAll('#settingsForm [data-fnb]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.fnb===v)))}
+function fmSync(m){document.querySelectorAll('#settingsForm [data-fm]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.fm===m)))}
+document.getElementById('settingsForm').addEventListener('click',e=>{const n=e.target.closest('[data-fnb]');if(n){document.getElementById('f-nb').value=n.dataset.fnb;fnbSync();say(n.textContent);return}
+  const m=e.target.closest('[data-fm]');if(m){const mo=+m.dataset.fm,d=add(today,Math.round((9-mo)*30.44+15)),fd=document.getElementById('f-dpa');fd.value=iso(d);fd.dispatchEvent(new Event('input'));fmSync(mo);const h=document.getElementById('f-sa-h');if(h)h.textContent='Ta date prévue devient environ le '+fmtY(d)+'.';say('Date prévue : environ le '+fmtY(d));return}});
 document.getElementById('settingsForm').addEventListener('click',e=>{const b=e.target.closest('[data-tsize]');if(!b)return;S.big=b.dataset.tsize==='1';save();document.documentElement.classList.toggle('big',S.big);tsSync();say(S.big?'Texte plus grand':'Texte normal')});
 
 /* Nouvelle date prévue : les semaines se recalculent toutes seules */
-document.getElementById('f-dpa').addEventListener('input',e=>{const v=e.target.value,f=document.getElementById('f-sa');if(!v||document.getElementById('f-birth').value)return;const w=String(Math.max(0,Math.floor(diff(today,add(parse(v),-287))/7)));f.value=w;f.dataset.auto=w;const h=document.getElementById('f-sa-h');if(h)h.textContent=''});
+document.getElementById('f-dpa').addEventListener('input',e=>{if(e.isTrusted)fmSync(0);const v=e.target.value,f=document.getElementById('f-sa');if(!v||document.getElementById('f-birth').value)return;const w=String(Math.max(0,Math.floor(diff(today,add(parse(v),-287))/7)));f.value=w;f.dataset.auto=w;const h=document.getElementById('f-sa-h');if(h)h.textContent=''});
 /* Tour du 6/12 (3) : taper les semaines met la date prévue à jour (terme à 41 semaines, santé.fr) */
-document.getElementById('f-sa').addEventListener('input',e=>{const w=parseInt(e.target.value,10),fd=document.getElementById('f-dpa'),h=document.getElementById('f-sa-h');if(document.getElementById('f-birth').value)return;if(w>=3&&w<=42){const d=add(today,(41-w)*7);fd.value=iso(d);if(h)h.textContent='Ta date prévue devient le '+fmtY(d)+'.'}else if(h)h.textContent=''});
+document.getElementById('f-sa').addEventListener('input',e=>{fmSync(0);const w=parseInt(e.target.value,10),fd=document.getElementById('f-dpa'),h=document.getElementById('f-sa-h');if(document.getElementById('f-birth').value)return;if(w>=3&&w<=42){const d=add(today,(41-w)*7);fd.value=iso(d);if(h)h.textContent='Ta date prévue devient le '+fmtY(d)+'.'}else if(h)h.textContent=''});
 document.getElementById('fabHelp').addEventListener('click',()=>go('aide'));
 document.getElementById('openHelp').addEventListener('click',()=>{if(isFull()){go('aide');return}
   /* Pendant le démarrage : l'Aide s'ouvre par-dessus, « ‹ Retour » ramène au même écran */

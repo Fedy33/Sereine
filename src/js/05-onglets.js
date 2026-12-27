@@ -9,7 +9,7 @@ const ICONS={
   care:sv('<path d="M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z"/>'),
   gift:sv('<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3.5 9h17M12 9v11M12 9c-1.5-3.5-5.5-4-5.5-1.5S10 9 12 9zm0 0c1.5-3.5 5.5-4 5.5-1.5S14 9 12 9z"/>')
 };
-const TABS=[['accueil','Accueil','home'],['demarches','Démarches','steps'],['garde','Garde','garde'],['argent','Argent','money'],['manger','Je peux ?','plate']];
+const TABS=[['accueil','Accueil','home'],['demarches','Démarches','steps'],['garde','Garde','garde'],['argent','Argent','money'],['manger','Manger ?','plate']];
 let tab=(location.hash||'').slice(1); if(tab==='soutien')tab='aide'; if(!TABS.some(t=>t[0]===tab)&&tab!=='aide'&&tab!=='suivi'&&tab!=='rembourse'&&tab!=='bonsplans'&&tab!=='reglages')tab='accueil';
 let stepFilter='todo', stepMore=false;
 
@@ -20,7 +20,7 @@ function renderTabs(){
   const badges={accueil:toAsk().length,demarches:dueSteps,argent:latePay,garde:relanceDue().length};
   const soft={accueil:1,garde:1,demarches:lateSteps?0:1};
   document.getElementById('tabs').innerHTML=TABS.map(([id,lab,ic])=>
-    `<button type="button" id="tab-${id}" data-tab="${id}" ${tab===id?'aria-current="page"':''}><span class="ic">${ICONS[ic]}${badges[id]?`<span class="pip${soft[id]?' soft':''}"></span>`:''}</span><span class="tlab">${lab}</span>${id==='manger'?'<span class="sr">, manger ou utiliser pendant la grossesse</span>':''}${badges[id]?`<span class="sr"> (${badges[id]} à voir)</span>`:''}</button>`).join('');
+    `<button type="button" id="tab-${id}" data-tab="${id}" ${tab===id?'aria-current="page"':''}><span class="ic">${ICONS[ic]}${badges[id]?`<span class="pip${soft[id]?' soft':''}"></span>`:''}</span><span class="tlab">${lab}</span>${id==='manger'?'<span class="sr"> : ce que je peux manger ou utiliser enceinte</span>':''}${badges[id]?`<span class="sr"> (${badges[id]} à voir)</span>`:''}</button>`).join('');
 }
 /* Tour du 26/12 (2) : le geste Retour du téléphone revient à l'écran d'avant au lieu de quitter l'app */
 const SUBT=['aide','suivi','rembourse','bonsplans','reglages'];

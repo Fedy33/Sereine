@@ -164,12 +164,12 @@ function vManger(){
   return `<div class="panel">
     ${phero('--c-rose','plate','Au quotidien','Je peux manger ou utiliser ça ?','Tape un aliment, un plat ou un produit de beauté. Réponses tirées des conseils officiels de Santé publique France et de l\'Assurance Maladie.',null)}
     <label class="sr" for="food-q">Aliment, plat ou produit de beauté</label>
-    <input type="search" class="fq" id="food-q" placeholder="Ex. sushi, café, coloration" autocomplete="off" enterkeyhint="search" value="${esc(foodQ)}">
+    <input type="search" class="fq" id="food-q" placeholder="Ex. sushi, café…" autocomplete="off" enterkeyhint="search" value="${esc(foodQ)}">
+    <button type="button" class="btn ghost wide" id="bc-scan" data-bcscan="1">Scanner un produit du magasin</button>
     <div class="fres" id="food-res" aria-live="polite">${foodResHTML()}</div>
     <section class="card" aria-labelledby="bc-t" style="gap:12px">
       <h3 id="bc-t">Un aliment du magasin ?</h3>
       <p class="small muted" style="margin:0">Vise son code-barres avec la caméra : l'app lit ses ingrédients et te signale ceux à éviter.</p>
-      <button type="button" class="btn wide" id="bc-scan" data-bcscan="1">Scanner le code-barres</button>
       <button type="button" class="lnk" id="bc-snap" data-bcphoto="1" style="align-self:center">Ou prendre une photo</button><input type="file" accept="image/*" capture="environment" id="bc-photo" class="photo-in" tabindex="-1" aria-hidden="true">
       <div class="grid2" style="align-items:end;grid-template-columns:minmax(0,1fr) auto"><label class="field">Ou tape ses chiffres<input type="text" inputmode="numeric" id="bc-code" autocomplete="off" placeholder="Ex. 3017620422003"></label><button type="button" class="btn ghost" id="bc-go" data-bcgo="1">Chercher</button></div>
       <div class="fres" id="bc-res" aria-live="polite">${bcHTML}</div>

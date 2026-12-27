@@ -22,12 +22,14 @@
     <p class="muted small" style="margin:0">Tout le calendrier se calcule à partir de ces informations. Elles restent sur ton téléphone.</p>
     <label class="field" id="f-dpa-l"><span id="f-dpa-t">Date prévue d'accouchement</span>
       <input type="date" id="f-dpa" required></label>
+    <div class="field" role="group" aria-labelledby="f-m-l" id="f-m-g"><span id="f-m-l">Tu ne connais pas ta date ? Touche ton mois de grossesse</span>
+      <div class="choices" style="grid-template-columns:repeat(5,1fr)"><button type="button" id="f-m-1" data-fm="1" aria-pressed="false" aria-label="1er mois" style="min-height:48px">1</button><button type="button" id="f-m-2" data-fm="2" aria-pressed="false" aria-label="2e mois" style="min-height:48px">2</button><button type="button" id="f-m-3" data-fm="3" aria-pressed="false" aria-label="3e mois" style="min-height:48px">3</button><button type="button" id="f-m-4" data-fm="4" aria-pressed="false" aria-label="4e mois" style="min-height:48px">4</button><button type="button" id="f-m-5" data-fm="5" aria-pressed="false" aria-label="5e mois" style="min-height:48px">5</button><button type="button" id="f-m-6" data-fm="6" aria-pressed="false" aria-label="6e mois" style="min-height:48px">6</button><button type="button" id="f-m-7" data-fm="7" aria-pressed="false" aria-label="7e mois" style="min-height:48px">7</button><button type="button" id="f-m-8" data-fm="8" aria-pressed="false" aria-label="8e mois" style="min-height:48px">8</button><button type="button" id="f-m-9" data-fm="9" aria-pressed="false" aria-label="9e mois" style="min-height:48px">9</button></div></div>
     <label class="field" id="f-sa-l">Tu en es à combien de semaines ?
       <input type="number" inputmode="numeric" id="f-sa" min="3" max="42" step="1">
       <span class="hint">Le chiffre noté sur ton échographie, ou donné par ta sage-femme. La date prévue se met à jour toute seule.</span>
       <span class="small" id="f-sa-h" aria-live="polite" style="font-weight:700;color:var(--accent-ink)"></span></label>
-    <label class="field">Bébés attendus
-      <select id="f-nb"><option value="1">1 bébé</option><option value="2">Jumeaux</option><option value="3">Triplés ou plus</option></select></label>
+    <div class="field" role="group" aria-labelledby="f-nb-l"><span id="f-nb-l">Bébés attendus</span><input type="hidden" id="f-nb" value="1">
+      <div class="choices"><button type="button" id="f-nb-1" data-fnb="1" aria-pressed="false">1 bébé</button><button type="button" id="f-nb-2" data-fnb="2" aria-pressed="false">Jumeaux</button><button type="button" id="f-nb-3" data-fnb="3" aria-pressed="false">Triplés ou plus</button></div></div>
     <div class="field" role="group" aria-labelledby="f-ts-l"><span id="f-ts-l">Taille du texte</span>
       <div class="choices seg" style="grid-template-columns:1fr 1fr"><button type="button" id="f-ts-n" data-tsize="0" aria-pressed="true">Normal</button><button type="button" id="f-ts-g" data-tsize="1" aria-pressed="false">Plus grand</button></div></div>
     <div class="btns two">
