@@ -200,8 +200,8 @@ function vGarde(){
   const rows=S.garde.map(g=>{
     const due=g.relance&&g.status!=='À contacter'&&parse(g.relance)<=today&&g.status!=='Refusée'&&g.status!=='Acceptée';
     const c=g.status==='Acceptée'?'ok':g.status==='Refusée'?'late':due?'soon':'idle';
-    return `<div class="item"><div class="body">
-      <div class="title">${esc(g.name)}</div>
+    return `<div class="item${g.id===gJust?' hot':''}" id="gi-${g.id}"><div class="body">
+      <div class="title">${esc(g.name)}${g.id===gJust?' <span class="st ok">Ajoutée ✓</span>':''}</div>
       <div class="meta"><span class="st ${c}">${esc(g.status)}</span><span>· ${esc(g.type)}</span>${g.status==='À contacter'?'<span>· à appeler</span>':g.relance&&c!=='ok'&&c!=='late'?`<span>· ${due?'relance à faire':'relance le '+fmt(parse(g.relance))}</span>`:''}</div>
       <div class="btns" style="margin-top:6px;align-items:center">
         <select class="inl" data-gstat="${g.id}" id="gs-${g.id}" aria-label="Statut : ${esc(g.name)}">${STATUSES.map(s=>`<option ${s===g.status?'selected':''}>${s}</option>`).join('')}</select>
@@ -237,9 +237,10 @@ function vGarde(){
     ${phero('--c-sky','garde','Garde',acc?'Une place est trouvée':act?'Tu cherches, c\'est bien':'Trouvons une garde',summary,null)}
     ${gSeg()}
     ${form}
+    ${gJust&&rows?`<section class="sect"><span class="label">Tes gardes</span><p class="sr" role="status">Garde ajoutée à ta liste.</p><div class="list">${rows}</div></section>`:''}
     ${NEAR}
     ${multi()?`<div class="note"><b>${S.nb} places en même temps</b><span>Dis-le dans chaque demande. Une nounou agréée doit avoir le droit d'accueillir ${S.nb} bébés ensemble : demande-le-lui.</span></div>`:''}
-    ${rows?`<section class="sect"><span class="label">Tes gardes</span><div class="list">${rows}</div></section>`:''}
+    ${rows&&!gJust?`<section class="sect"><span class="label">Tes gardes</span><div class="list">${rows}</div></section>`:''}
     ${crecheHTML()}
   </div>`;
 }

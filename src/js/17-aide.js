@@ -127,7 +127,7 @@ function render(){
   if(full)renderTabs();
   /* Tour du 27/12 : « Besoin d'aide ? » en bas de chaque écran, à portée du pouce (le bouton du haut reste) */
   if(full&&tab!=='aide')document.getElementById('view').insertAdjacentHTML('beforeend','<button type="button" class="btn ghost wide helpfoot" id="helpFoot" data-go="aide"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4h3l1.5 4-2 1.2a10 10 0 0 0 5.8 5.8L16 13l4 1.5v3A2 2 0 0 1 18 19.5 15.5 15.5 0 0 1 4.5 6 2 2 0 0 1 6.5 4z"/></svg>Besoin d\'aide ? Numéros utiles</button>');
-  /* Tour du 15/12 : un seul bouton Aide, celui du haut (toujours visible). La bulle du bas cachait du contenu. */document.getElementById('fabHelp').hidden=true;
+  /* Tour du 29/12 (choix du fondateur) : la bulle « Aide » revient en bas à droite, sous le pouce, sauf sur l'écran Aide. La page garde assez de place en bas pour qu'elle ne cache rien. */document.getElementById('fabHelp').hidden=!(full&&tab!=='aide');
   if(full&&tab==='garde'&&gView==='find')fillNear();
   if(fid||inView){const el=fid&&document.getElementById(fid);if(el)el.focus({preventScroll:true});else{const h=document.querySelector('#view h1,#view h2,#view h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
 }

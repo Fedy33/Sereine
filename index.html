@@ -505,6 +505,16 @@ html.photo body.is-home .heroH{padding-top:180px;background:linear-gradient(180d
 html.photo .heroH::before,html.photo body.is-home .heroH::after{display:none}
 @media (prefers-color-scheme:dark){html.photo #bgph::before{filter:saturate(.8) brightness(.7)}}
 :root[data-theme="dark"].photo #bgph::before{filter:saturate(.8) brightness(.7)}
+/* Tour du 29/12 (choix du fondateur) : écran plus doux. Une seule ombre légère pour toutes les cartes blanches (bordure gardée), et le choix actif sans gros cadre brun : fond blanc, ombre douce, fin liseré, texte en gras. */
+:root{--sh-card:0 1px 2px rgba(60,40,30,.04),0 6px 20px rgba(90,60,35,.06)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--sh-card:none}}
+:root[data-theme="dark"]{--sh-card:none}
+.card,.list,.newrow,.tile,body.is-home .tiles.big .tile{box-shadow:var(--sh-card)}
+nav.tabs button.fabhelp{width:48px;height:48px;padding:0;justify-content:center;right:10px}
+nav.tabs button.fabhelp span{display:none}
+.choices.seg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 3px rgba(46,40,34,.12),inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent);font-weight:700}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .choices.seg button[aria-pressed="true"]{background:#3A3129;box-shadow:inset 0 0 0 1px rgba(211,182,144,.55)}}
+:root[data-theme="dark"] .choices.seg button[aria-pressed="true"]{background:#3A3129;box-shadow:inset 0 0 0 1px rgba(211,182,144,.55)}
 </style>
 
 <div class="app" id="app">
@@ -782,7 +792,7 @@ const activeGarde=()=>S.garde.filter(g=>g.status!=='Refusée'&&g.status!=='Accep
 let crOpen=false;
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='cr-det')crOpen=e.target.open},true);
 let justPas=null;
-let gAdding=false, gType='Crèche', gView='find', gSent=false;
+let gAdding=false, gType='Crèche', gView='find', gSent=false, gJust=null;
 const gSeg=()=>`<div class="choices seg" style="grid-template-columns:1fr 1fr" role="group" aria-label="Section"><button type="button" id="gv-find" data-gv="find" aria-pressed="${gView==='find'}">Trouver une garde</button><button type="button" id="gv-nounou" data-gv="nounou" aria-pressed="${gView==='nounou'}">Ma nounou</button></div>`;
 const ckRow=(key,id,t,x)=>`<div class="item ${S[key][id]?'done':''}"><input type="checkbox" class="check" id="${key}-${id}" data-ck="${key}" data-ckid="${id}" ${S[key][id]?'checked':''}><div class="body"><label class="title" for="${key}-${id}">${t}</label>${x?`<span class="small muted">${x}</span>`:''}</div></div>`;
 /* Aide de la Caf (CMG) depuis le 1er sept. 2025 : coût × (1 − revenus mensuels × taux d'effort ÷ 4,91 €), coût horaire retenu jusqu'à 8 €, revenus entre 814,02 € et 8 500 € par mois. Frais d'entretien minimum au 1er juin 2026 : 0,435 € par heure, au moins 2,65 € par jour. */
@@ -916,7 +926,7 @@ function renderTabs(){
 }
 /* Tour du 26/12 (2) : le geste Retour du téléphone revient à l'écran d'avant au lieu de quitter l'app */
 const SUBT=['aide','suivi','rembourse','bonsplans','reglages'];
-function go(t){if(pendingBack){afterBack=()=>go(t);return}scanStop();welcome=null;bornOpen=false;bornOther=false;{const te=document.getElementById('toast');if(te&&!te.hidden){te.hidden=true;clearTimeout(toastT);toastUndo=null}}{const prev=tab,st=history.state||{};tab=t;try{if(SUBT.includes(t)&&!SUBT.includes(prev))history.pushState({sub:1,from:prev},'','#'+t);else if(SUBT.includes(t))history.replaceState(st,'','#'+t);else if(st.sub&&st.from===t)history.back();else history.replaceState(null,'','#'+t)}catch(_){location.hash=t}}render();window.scrollTo(0,0);/* Le focus va au titre de l'écran : la lecture vocale commence par le contenu (tour du 4/12) */const hd=document.querySelector('#view h1,#view h2');if(hd){hd.tabIndex=-1;hd.focus({preventScroll:true})}else{const tb=document.getElementById('tab-'+t);if(tb)tb.focus({preventScroll:true})}say(t==='aide'?'Aide':t==='reglages'?'Mes réglages':t==='suivi'?'Mon suivi':t==='rembourse'?'Ce qui est remboursé':t==='bonsplans'?'Bons plans':(TABS.find(x=>x[0]===t)||[])[1]||'')}
+function go(t){if(pendingBack){afterBack=()=>go(t);return}scanStop();gJust=null;welcome=null;bornOpen=false;bornOther=false;{const te=document.getElementById('toast');if(te&&!te.hidden){te.hidden=true;clearTimeout(toastT);toastUndo=null}}{const prev=tab,st=history.state||{};tab=t;try{if(SUBT.includes(t)&&!SUBT.includes(prev))history.pushState({sub:1,from:prev},'','#'+t);else if(SUBT.includes(t))history.replaceState(st,'','#'+t);else if(st.sub&&st.from===t)history.back();else history.replaceState(null,'','#'+t)}catch(_){location.hash=t}}render();window.scrollTo(0,0);/* Le focus va au titre de l'écran : la lecture vocale commence par le contenu (tour du 4/12) */const hd=document.querySelector('#view h1,#view h2');if(hd){hd.tabIndex=-1;hd.focus({preventScroll:true})}else{const tb=document.getElementById('tab-'+t);if(tb)tb.focus({preventScroll:true})}say(t==='aide'?'Aide':t==='reglages'?'Mes réglages':t==='suivi'?'Mon suivi':t==='rembourse'?'Ce qui est remboursé':t==='bonsplans'?'Bons plans':(TABS.find(x=>x[0]===t)||[])[1]||'')}
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)go(b.dataset.tab)});
 window.addEventListener('hashchange',()=>{let h=location.hash.slice(1);if(h==='soutien')h='aide';if((TABS.some(t=>t[0]===h)||h==='aide'||h==='suivi'||h==='rembourse'||h==='bonsplans'||h==='reglages')&&h!==tab){tab=h;welcome=null;render();window.scrollTo(0,0)}});
 let pendingBack=false,afterBack=null;
@@ -1329,8 +1339,8 @@ function vGarde(){
   const rows=S.garde.map(g=>{
     const due=g.relance&&g.status!=='À contacter'&&parse(g.relance)<=today&&g.status!=='Refusée'&&g.status!=='Acceptée';
     const c=g.status==='Acceptée'?'ok':g.status==='Refusée'?'late':due?'soon':'idle';
-    return `<div class="item"><div class="body">
-      <div class="title">${esc(g.name)}</div>
+    return `<div class="item${g.id===gJust?' hot':''}" id="gi-${g.id}"><div class="body">
+      <div class="title">${esc(g.name)}${g.id===gJust?' <span class="st ok">Ajoutée ✓</span>':''}</div>
       <div class="meta"><span class="st ${c}">${esc(g.status)}</span><span>· ${esc(g.type)}</span>${g.status==='À contacter'?'<span>· à appeler</span>':g.relance&&c!=='ok'&&c!=='late'?`<span>· ${due?'relance à faire':'relance le '+fmt(parse(g.relance))}</span>`:''}</div>
       <div class="btns" style="margin-top:6px;align-items:center">
         <select class="inl" data-gstat="${g.id}" id="gs-${g.id}" aria-label="Statut : ${esc(g.name)}">${STATUSES.map(s=>`<option ${s===g.status?'selected':''}>${s}</option>`).join('')}</select>
@@ -1366,9 +1376,10 @@ function vGarde(){
     ${phero('--c-sky','garde','Garde',acc?'Une place est trouvée':act?'Tu cherches, c\'est bien':'Trouvons une garde',summary,null)}
     ${gSeg()}
     ${form}
+    ${gJust&&rows?`<section class="sect"><span class="label">Tes gardes</span><p class="sr" role="status">Garde ajoutée à ta liste.</p><div class="list">${rows}</div></section>`:''}
     ${NEAR}
     ${multi()?`<div class="note"><b>${S.nb} places en même temps</b><span>Dis-le dans chaque demande. Une nounou agréée doit avoir le droit d'accueillir ${S.nb} bébés ensemble : demande-le-lui.</span></div>`:''}
-    ${rows?`<section class="sect"><span class="label">Tes gardes</span><div class="list">${rows}</div></section>`:''}
+    ${rows&&!gJust?`<section class="sect"><span class="label">Tes gardes</span><div class="list">${rows}</div></section>`:''}
     ${crecheHTML()}
   </div>`;
 }
@@ -1386,7 +1397,7 @@ function payRow(p){
   return `<div class="item ${got?'done':''}"><div class="body">
     <span class="title">${esc(p.t)}</span>
     <div class="meta"><span class="st ${c}">${l}</span><span>· ${p.org}${c!=='idle'?' · '+fmt(p.d):''}</span>${payAmt(p)?`<span>· ${payAmt(p)}</span>`:''}</div>${p.d>today&&!got?'':''}
-    ${!got&&p.d>add(today,3)?`<p class="small muted" style="margin:2px 0 0">Rien à faire d'ici là : le bouton « C'est arrivé » viendra quelques jours avant.</p><div class="btns"><button class="lnk" type="button" id="pr-${p.id}" data-pay="${p.id}" aria-label="Déjà reçu : ${esc(p.t)}">Déjà reçu ?</button></div>`:`<div class="btns" style="margin-top:6px">${got
+    ${!got&&p.d>add(today,3)?`<p class="small muted" style="margin:2px 0 0">Rien à faire d'ici là. L'argent est déjà sur ton compte ? Touche « C'est arrivé ».</p><div class="btns" style="margin-top:6px"><button class="btn ghost sm" type="button" id="pr-${p.id}" data-pay="${p.id}" aria-label="C'est arrivé : ${esc(p.t)}">C'est arrivé</button></div>`:`<div class="btns" style="margin-top:6px">${got
       ?`<button class="btn ghost sm" type="button" id="pu-${p.id}" data-unpay="${p.id}" aria-label="Annuler : ${esc(p.t)}">Annuler</button>`
       :`<button class="btn ghost sm" type="button" id="pr-${p.id}" data-pay="${p.id}" aria-label="C'est arrivé : ${esc(p.t)}">C'est arrivé</button>${due&&!S.asked[p.id]?`<button class="btn ghost sm" type="button" id="pn-${p.id}" data-ans-no="${p.id}">Pas encore</button>`:''}`}</div>`}
     ${c==='late'?`<details class="more"><summary>Que faire ?</summary><div class="detail">
@@ -2122,7 +2133,7 @@ function render(){
   if(full)renderTabs();
   /* Tour du 27/12 : « Besoin d'aide ? » en bas de chaque écran, à portée du pouce (le bouton du haut reste) */
   if(full&&tab!=='aide')document.getElementById('view').insertAdjacentHTML('beforeend','<button type="button" class="btn ghost wide helpfoot" id="helpFoot" data-go="aide"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4h3l1.5 4-2 1.2a10 10 0 0 0 5.8 5.8L16 13l4 1.5v3A2 2 0 0 1 18 19.5 15.5 15.5 0 0 1 4.5 6 2 2 0 0 1 6.5 4z"/></svg>Besoin d\'aide ? Numéros utiles</button>');
-  /* Tour du 15/12 : un seul bouton Aide, celui du haut (toujours visible). La bulle du bas cachait du contenu. */document.getElementById('fabHelp').hidden=true;
+  /* Tour du 29/12 (choix du fondateur) : la bulle « Aide » revient en bas à droite, sous le pouce, sauf sur l'écran Aide. La page garde assez de place en bas pour qu'elle ne cache rien. */document.getElementById('fabHelp').hidden=!(full&&tab!=='aide');
   if(full&&tab==='garde'&&gView==='find')fillNear();
   if(fid||inView){const el=fid&&document.getElementById(fid);if(el)el.focus({preventScroll:true});else{const h=document.querySelector('#view h1,#view h2,#view h3');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}}
 }
@@ -2204,7 +2215,7 @@ view.addEventListener('click',e=>{
   else if(b.dataset.bornwait){if(!bornOpen)S.bornLater=iso(today);bornOpen=false;bornOther=false;save();render();say('D\'accord. On te reposera la question dans 2 jours.')}
   else if(b.dataset.welcomeundo){const u=welcome&&welcome.undo;welcome=null;if(u)u();else render();say('Annulé')}
   else if(b.dataset.welcomeok){welcome=null;render();const h=document.querySelector('#view h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
-  else if(b.dataset.gadd){gAdding=true;gSent=false;render();const fb=document.querySelector('#gForm .btns');const i0=document.getElementById('g-name');if(i0)i0.addEventListener('focus',()=>setTimeout(()=>{const a=document.querySelector('#gForm [type=submit]');if(a)a.scrollIntoView({block:'center',behavior:'smooth'})},300),{once:true});const i=document.getElementById('g-name');if(i)i.focus()}
+  else if(b.dataset.gadd){gAdding=true;gSent=false;gJust=null;render();const fb=document.querySelector('#gForm .btns');const i0=document.getElementById('g-name');if(i0)i0.addEventListener('focus',()=>setTimeout(()=>{const a=document.querySelector('#gForm [type=submit]');if(a)a.scrollIntoView({block:'center',behavior:'smooth'})},300),{once:true});const i=document.getElementById('g-name');if(i)i.focus()}
   else if(b.dataset.gcancel){gAdding=false;render()}
   else if(b.dataset.gsent){gSent=b.dataset.gsent==='1';const v=document.getElementById('g-name').value;render();const i=document.getElementById('g-name');i.value=v;document.getElementById(gSent?'gs-oui':'gs-non').focus()}
   else if(b.dataset.gtype){gType=b.dataset.gtype;const v=document.getElementById('g-name').value;render();const i=document.getElementById('g-name');i.value=v;i.focus()}
@@ -2278,8 +2289,11 @@ view.addEventListener('submit',e=>{
     const name=document.getElementById('g-name').value.trim(); if(!name)return;
     /* Tour du 15/12 (2) : une demande notée est un dossier envoyé, la relance dans 2 semaines arrive bien */
     /* Tour du 26/12 : « Pas encore » donne le statut « À contacter » */
-    S.garde.push({id:'g'+Date.now(),name,type:gType,status:gSent?'Dossier envoyé':'À contacter',relance:iso(add(today,14))});
-    gAdding=false;gSent=false;save();render();
+    const nid='g'+Date.now();
+    S.garde.push({id:nid,name,type:gType,status:gSent?'Dossier envoyé':'À contacter',relance:iso(add(today,14))});
+    /* Tour du 29/12 : la garde ajoutée s'affiche tout de suite en haut, marquée « Ajoutée ✓ » */
+    gAdding=false;gSent=false;gJust=nid;save();render();
+    const ni=document.getElementById('gi-'+nid);if(ni)ni.scrollIntoView({block:'center'});
   } else if(e.target.id==='onbForm'){
     keepOnb(); let d=onb.dpa;
     if(!d&&!onb.born&&onb.ddr)d=iso(add(parse(onb.ddr),287));
@@ -2372,6 +2386,7 @@ notifyDue();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')notifyDue()});
 })();
 </script>
+
 
 
 
