@@ -24,8 +24,8 @@ function payRow(p){
   </div></div>`;
 }
 let argView=null, aCalc=false;
-/* Barèmes Caf au 1er avril 2026 (revenus 2024) */
-const PL={partiel:{b:[37118,44542,53450,62358],m:[49054,56478,65386,74294],s:8908},plein:{b:[31066,37279,44735,52191],m:[41055,47268,54724,62180],s:7456}};
+/* Plafonds de ressources PAJE du 1/1 au 31/12/2027, sur les revenus de 2025 : prime et taux partiel 29 961 € (+12 043 € si 2 revenus ou parent isolé), taux plein 25 077 € (+10 079 €) ; +25 % par enfant pour les 2 premiers, +30 % ensuite (arrêté du 18/12/2026, JO n° 301 du 26/12/2026, NOR SFHS2634573A ; tour du 1/1/2027). Avant : barème Caf 2026 sur revenus 2024 (37 118 €…). */
+const PL={partiel:{b:[37451,44942,53930,62918],m:[49494,56985,65973,74961],s:8988},plein:{b:[31346,37616,45139,52662],m:[41425,47695,55218,62741],s:7523}};
 const plaf=(t,n,maj)=>{const a=PL[t][maj?'m':'b'];return n<=4?a[n-1]:a[3]+(n-4)*PL[t].s};
 const AFP={max:[79980,86644,93308],med:[106604,113268,119932]};
 const AFM={2:[152.25,76.13,38.06],3:[347.32,173.66,86.83],4:[542.38,271.19,135.60]}, AFX=[195.07,97.53,48.77];
@@ -141,7 +141,7 @@ function aidesResults(){
     const first=L.shift();
     sum=`<div class="heroA" aria-live="polite"><span class="label">Pour toi</span>${first?`<span class="midA">${first}</span>`:''}${L.map(x=>`<p style="margin:0">${x}</p>`).join('')}</div>`;
   } else if(A.rev==='ns'){const pp=plaf('partiel',n,maj), pl=plaf('plein',n,maj);
-    sum=`<div class="heroA"><span class="label">Pour toi, selon tes revenus 2024</span>
+    sum=`<div class="heroA"><span class="label">Pour toi, selon tes revenus 2025</span>
       <p style="margin:0">Moins de <b>${eur0(pl)}</b> par an : prime de <b>${eur(1093.08*S.nb)}</b> et allocation de base de <b>${eur(198.16*S.nb)}</b> par mois.</p>
       <p style="margin:0">Entre <b>${eur0(pl)}</b> et <b>${eur0(pp)}</b> : prime de <b>${eur(1093.08*S.nb)}</b> et allocation de base de <b>${eur(99.09*S.nb)}</b> par mois.</p>
       <p style="margin:0">Plus de ${eur0(pp)} : pas de prime ni d'allocation de base.</p>
@@ -173,8 +173,8 @@ function vAides(){
     <form class="card" id="aForm" onsubmit="return false"${!A.sit&&A.rev===''&&!aCalc?' hidden':''}>
       <div class="field" role="group" aria-labelledby="a-sit-l"><span id="a-sit-l">1. Ta situation</span>
         <div class="choices" style="grid-template-columns:1fr">${[['couple2','En couple, on travaille tous les deux'],['couple1','En couple, un seul de nous travaille'],['seule','Seule avec mon ou mes enfants']].map(([v,l])=>`<button type="button" id="as-${v}" data-asit="${v}" aria-pressed="${A.sit===v}" style="min-height:52px">${l}</button>`).join('')}</div>
-        <details class="more"><summary>Comment savoir ?</summary><span class="hint">« Tous les deux » : chacun a gagné au moins 6 306 € en 2024.</span></details></div>
-      <label class="field">2. Les revenus de ton foyer en 2024 (en € sur l'année)<input type="number" inputmode="numeric" id="a-rev" min="0" step="100" placeholder="${ns?'Je ne sais pas':'Ex. 42000'}" value="${ns?'':esc(A.rev)}"></label>
+        <details class="more"><summary>Comment savoir ?</summary><span class="hint">« Tous les deux » : chacun a gagné au moins 6 306 € dans l'année (chiffre de la Caf).</span></details></div>
+      <label class="field">2. Les revenus de ton foyer en 2025 (en € sur l'année)<input type="number" inputmode="numeric" id="a-rev" min="0" step="100" placeholder="${ns?'Je ne sais pas':'Ex. 42000'}" value="${ns?'':esc(A.rev)}"></label>
       <details class="more" style="margin-top:-10px"><summary>Où trouver ce chiffre ?</summary><span class="hint">Sur ton avis d'impôt 2025, à la ligne « revenu net imposable ». En couple, additionne les deux.</span></details>
       <button type="button" class="btn ghost sm" style="align-self:flex-start" id="a-ns" data-ans-ns="1" aria-pressed="${ns}">${ns?'✓ Je ne sais pas : on te montre les cas possibles':'Je ne sais pas'}</button>
       <details class="more"><summary>${jobK()?'Ton travail : '+esc(jobName().toLowerCase())+' · changer':'Ton travail (facultatif)'}</summary><div class="detail" style="gap:14px">

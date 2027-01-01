@@ -25,7 +25,7 @@ function nnCalc(){
 }
 function nnResteHTML(){
   const c=nnCalc();
-  if(c.cmg===null)return `<label class="field">Combien ton foyer a gagné en 2024 ? (en €, sur l'année)<input type="number" inputmode="numeric" id="nr-rev" min="0" step="100" placeholder="Ex. 42000">
+  if(c.cmg===null)return `<label class="field">Combien ton foyer a gagné en 2025 ? (en €, sur l'année)<input type="number" inputmode="numeric" id="nr-rev" min="0" step="100" placeholder="Ex. 42000">
     <span class="hint">Sur ton avis d'impôt 2025 : la ligne « revenu net imposable ». En couple, additionne les deux.</span></label>
     <p class="small muted" style="margin:0">Salaire ≈ ${eur0(c.sal)} et frais d'entretien ≈ ${eur0(c.ent)} par mois. Indique tes revenus pour voir l'aide de la Caf.</p>`;
   return `<div class="heroA" style="padding:20px"><span class="label">Ce qu'elle te coûte vraiment</span>

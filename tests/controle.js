@@ -100,7 +100,11 @@ const ETAT = (o) => Object.assign({dpa: '', birth: '', nb: 1, rank: 0, job: 'sal
   {
     const {c, p} = await ouvrir(ETAT({dpa: '2027-04-10', nb: 2, aides: {sit: 'couple2', rev: '30000', kids: '0', brut: '2000', brut2: ''}}));
     for (const b of [100, 1500, 2000, 4005, 6000]) proche(await T(p, (x) => window.__T.ijSal(x), b), IJ(b), 'indemnité journalière pour ' + b + ' € par mois');
-    const PL = {partiel: {b: [37118, 44542, 53450, 62358], m: [49054, 56478, 65386, 74294], s: 8908}, plein: {b: [31066, 37279, 44735, 52191], m: [41055, 47268, 54724, 62180], s: 7456}};
+    /* Plafonds 2027 (revenus 2025), arrêté du 18/12/2026, JO n° 301 du 26/12/2026 : base et majoration,
+       +25 % par enfant pour les 2 premiers, +30 % à partir du 3e. Recalculés ici depuis les paramètres du texte. */
+    const BASE = {partiel: [29961, 12043], plein: [25077, 10079]}, COEF = [1.25, 1.5, 1.8, 2.1];
+    const PL = {};
+    for (const t in BASE) { const [x, mj] = BASE[t]; const bb = COEF.map(k => Math.round(x * k)); PL[t] = {b: bb, m: bb.map(v => v + mj), s: Math.round(x * 0.3)}; }
     for (const t of ['partiel', 'plein']) for (const maj of [false, true]) for (const n of [1, 2, 3, 4, 5, 6]) {
       if (t === 'plein' && maj && n > 4) continue;   // + par enfant en plus « à vérifier » dans le guide des aides
       const att = n <= 4 ? PL[t][maj ? 'm' : 'b'][n - 1] : PL[t][maj ? 'm' : 'b'][3] + (n - 4) * PL[t].s;

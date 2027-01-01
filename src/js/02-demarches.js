@@ -1,6 +1,6 @@
 /* ---------- Démarches ---------- */
 /* Droits estimés d'après « Mes aides » : true, false, ou null si inconnu / trop proche du plafond */
-const PL0={partiel:{b:[37118,44542,53450,62358],m:[49054,56478,65386,74294],s:8908},plein:{b:[31066,37279,44735,52191],m:[41055,47268,54724,62180],s:7456}};
+const PL0={partiel:{b:[37451,44942,53930,62918],m:[49494,56985,65973,74961],s:8988},plein:{b:[31346,37616,45139,52662],m:[41425,47695,55218,62741],s:7523}}; /* plafonds 2027, revenus 2025 (JO du 26/12/2026) */
 const plaf0=(t,n,maj)=>{const a=PL0[t][maj?'m':'b'];return n<=4?a[n-1]:a[3]+(n-4)*PL0[t].s};
 function elig(){
   const A=S.aides; if(!A||!A.sit||A.rev===''||A.rev==='ns')return {prime:null,ab:null};
